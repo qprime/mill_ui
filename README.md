@@ -216,6 +216,8 @@ return outside the machine envelope prevents the export. See the
 
 Plot output accepts one front-face rectangle, circle, or simple polygon from an existing PML file. Use a new output directory and select the target with `--machine`, for example `--machine genmitsu_4040_pro`. Plotting uses that profile's XY envelope. The program traces the design centerline at 300 mm/min. Position the fixed-height tip at the G54 start shown in the preview before running. `--plot-stroke-width` sets the centered SVG stroke in millimeters. The default is 1.0 mm, and the XY program is identical for different stroke widths.
 
+With `--plot`, use `--pen whiteboard-fine` or `--pen whiteboard-medium` to take the preview width from the [pen library](machines/pens.yml). The initial widths are nominal estimates of 0.5 mm and 1.0 mm. Use either `--pen` or `--plot-stroke-width` to set the preview width.
+
 To plot a generated blueprint, use `--input blueprint.svg --out plot-output --plot --plot-svg-stroke <path-id>`. Select a unique, closed SVG path by its `id`. The preview shows the selected outline at physical scale with its lower-left bounds as the plot origin. This mode accepts generated blueprints with uniform millimeter scale and an untransformed path.
 
 ## Project Structure

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from ruamel.yaml import YAML
+from ruamel.yaml.error import YAMLError
 
 
 @dataclass(frozen=True)
@@ -229,6 +230,13 @@ class Endmill:
     @property
     def radius_mm(self) -> float:
         return self.diameter_mm / 2.0
+
+
+@dataclass(frozen=True)
+class Pen:
+    tool_id: str
+    name: str
+    mark_width_mm: float
 
 
 @dataclass(frozen=True)
@@ -504,6 +512,29 @@ def get_machines_dir() -> Path:
     return Path(configured).expanduser().resolve() if configured else Path(__file__).parent.parent / "machines"
 
 
+def load_pen(tool_id: str) -> Pen:
+    path = get_machines_dir() / "pens.yml"
+    try:
+        data = YAML(typ="safe").load(path)
+    except (OSError, YAMLError) as error:
+        raise ValueError(f"Could not load pen library {path}: {error}") from error
+    pens = data.get("pens") if isinstance(data, dict) else None
+    if not isinstance(pens, dict) or not pens or not all(isinstance(key, str) and key for key in pens):
+        raise ValueError(f"{path}: expected a nonempty 'pens' mapping keyed by pen ID")
+    if tool_id not in pens:
+        raise ValueError(f"Unknown pen {tool_id!r}. Available pens: {', '.join(sorted(pens))}")
+    item = pens[tool_id]
+    if not isinstance(item, dict):
+        raise ValueError(f"{path}: expected a record for pen {tool_id!r}")
+    name = item.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError(f"{path}: pen {tool_id!r} requires a name")
+    width = item.get("mark_width_mm")
+    if isinstance(width, bool) or not isinstance(width, (int, float)) or not math.isfinite(width) or width <= 0:
+        raise ValueError(f"{path}: pen {tool_id!r} requires a finite positive mark_width_mm")
+    return Pen(tool_id, name, float(width))
+
+
 def list_available_machines() -> list[str]:
     machines_dir = get_machines_dir() / "cnc"
     if not machines_dir.exists():
@@ -525,6 +556,7 @@ __all__ = [
     "FeedsEntry",
     "MachineConfig",
     "MachineDefaults",
+    "Pen",
     "SoftLimits",
     "Spindle",
     "Spoilboard2D",
@@ -536,6 +568,7 @@ __all__ = [
     "load_endmills",
     "load_feeds",
     "load_machine_by_name",
+    "load_pen",
     "load_spindles",
     "resolve_tool_selection",
 ]

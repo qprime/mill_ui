@@ -1,6 +1,6 @@
 # Machine Configuration
 
-This directory contains configuration files for CNC machines, endmills, and spindles.
+This directory contains configuration files for CNC machines, endmills, pens, and spindles.
 
 ## Directory Structure
 
@@ -8,6 +8,7 @@ This directory contains configuration files for CNC machines, endmills, and spin
 machines/
 ├── README.md           # This file
 ├── endmills.yml        # Endmill/bit library
+├── pens.yml            # Pen library with nominal mark widths
 ├── spindles.yml        # Spindle specifications
 ├── defaults.yml        # Production/recipe machine selection
 ├── cutting_presets/    # Material role assignments and cutting parameters

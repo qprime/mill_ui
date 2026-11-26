@@ -272,6 +272,31 @@ def test_plot_circle_stroke_width_only_changes_svg(tmp_path: Path, size: str):
     assert float(wide_view.attrib["height"].removesuffix("mm")) == height
 
 
+def test_plot_selects_pen_from_library(tmp_path: Path, machining_config: Path):
+    (machining_config / "pens.yml").write_text(
+        "pens:\n"
+        "  test-fine: {name: Test fine pen, mark_width_mm: 0.4}\n"
+        "  test-medium: {name: Test medium pen, mark_width_mm: 0.9}\n"
+    )
+    source = _write_simple_profile(tmp_path)
+    args = ["-m", "cli.mill", "--input", str(source), "--plot"]
+    fine, medium = tmp_path / "fine", tmp_path / "medium"
+    fine_result = _run_cli([*args, "--out", str(fine), "--pen", "test-fine"])
+    medium_result = _run_cli([*args, "--out", str(medium), "--pen", "test-medium"])
+
+    assert "Test fine pen" in fine_result.stderr
+    assert "Test medium pen" in medium_result.stderr
+    assert 'stroke-width="0.4"' in (fine / "part.pml.plot.svg").read_text()
+    assert 'stroke-width="0.9"' in (medium / "part.pml.plot.svg").read_text()
+    assert (fine / "part.pml.plot.nc").read_bytes() == (medium / "part.pml.plot.nc").read_bytes()
+
+    rejected = tmp_path / "rejected"
+    result = _run_cli([*args, "--out", str(rejected), "--pen", "missing"], check=False)
+    assert result.returncode == 1
+    assert "Available pens: test-fine, test-medium" in result.stderr
+    assert not rejected.exists()
+
+
 def test_plot_rejection_never_emits_a_program(tmp_path: Path):
     source = tmp_path / "part.pml.yml"
     source.write_text(OUT_OF_BOUNDS_PML.replace("x: 52mm", "x: 40mm"))

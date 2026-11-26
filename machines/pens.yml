@@ -1,0 +1,8 @@
+# Nominal line widths for previews. Use measured marks to calibrate them.
+pens:
+  whiteboard-fine:
+    name: Fine whiteboard marker
+    mark_width_mm: 0.5
+  whiteboard-medium:
+    name: Medium whiteboard marker
+    mark_width_mm: 1.0

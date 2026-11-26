@@ -32,6 +32,7 @@ from config.machine_loader import (
     load_endmills,
     load_feeds,
     load_machine_by_name,
+    load_pen,
 )
 from layout_ast.layout import LayoutAST
 from pml.revision_header import build_provenance, format_pml_header
@@ -336,8 +337,12 @@ def _write_plot(input_files: list[Path], output_dir: Path, args: argparse.Namesp
     machine = _load_machine(args.machine or default_machine_name())
     if machine is None:
         raise PlotInputError("Plot output requires a machine configuration")
+    try:
+        pen = load_pen(args.pen) if args.pen is not None else None
+    except ValueError as error:
+        raise PlotInputError(str(error)) from error
     ast = _plot_layout(input_path, args.plot_svg_stroke)
-    stroke = args.plot_stroke_width
+    stroke = pen.mark_width_mm if pen is not None else args.plot_stroke_width
     options = PlotOptions(
         DEFAULT_STROKE_WIDTH_MM if stroke is None else stroke,
         args.y_origin,
@@ -357,12 +362,14 @@ def _write_plot(input_files: list[Path], output_dir: Path, args: argparse.Namesp
         staged.replace(program)
     finally:
         staged.unlink(missing_ok=True)
+    if pen is not None:
+        print(f"  Pen: {pen.name} ({pen.tool_id}, {pen.mark_width_mm:g} mm)", file=sys.stderr)
     print(f"  {result.start}\n  Outputs: {program.name}, {svg.name}", file=sys.stderr)
 
 
 def _validate_plot_args(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
-    if (args.plot_stroke_width is not None or args.plot_svg_stroke is not None) and not args.plot:
-        parser.error("Plot stroke options require --plot")
+    if not args.plot and any(value is not None for value in (args.pen, args.plot_stroke_width, args.plot_svg_stroke)):
+        parser.error("Pen and plot stroke options require --plot")
     if args.plot and (not args.out or args.recipe or args.init_project or args.no_svg or args.no_clean):
         parser.error("--plot requires a new --out directory and writes an SVG preview")
     width = args.plot_stroke_width
@@ -638,7 +645,11 @@ Exit codes:
         help="Machine coordinates of the setup work zero in mm, required with --park",
     )
     parser.add_argument("--plot", action="store_true", help="Compile a fixed-Z centerline plot")
-    parser.add_argument("--plot-stroke-width", type=float, help="Plot preview stroke width in millimeters (default: 1)")
+    pen_group = parser.add_mutually_exclusive_group()
+    pen_group.add_argument("--pen", metavar="ID", help="Select a pen from machines/pens.yml for the plot preview")
+    pen_group.add_argument(
+        "--plot-stroke-width", type=float, help="Plot preview stroke width in millimeters (default: 1)"
+    )
     parser.add_argument("--plot-svg-stroke", help="Select a closed path by its ID from a mill_ui blueprint SVG")
     parser.add_argument(
         "--no-clean",

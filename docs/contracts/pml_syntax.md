@@ -1683,7 +1683,7 @@ children:
 
 **Constraints:**
 - Assembly panels are never rotated (joinery is edge-specific)
-- Mixed content (shapes + overflowing src/python/assembly) is an error — move the assembly to its own PML file
+- Mixed content (shapes + overflowing assembly) is an error — move the assembly to its own PML file
 - Beam assemblies do not support multi-sheet partitioning
 - Panels too large for a single sheet produce a hard error
 

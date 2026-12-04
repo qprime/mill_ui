@@ -103,7 +103,7 @@ These are **separate sub-assemblies** (their own Assembly objects) consisting of
 **Post-to-Infill Joinery:**
 - Captured in groove (dado in post face)
 - Finger/box joint
-- Butt with glue (permanent src/python/assembly)
+- Butt with glue (permanent assembly)
 
 Headboard and footboard can have different styles in the same bed.
 

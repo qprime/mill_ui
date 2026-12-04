@@ -94,8 +94,8 @@ def voronoi_generator(domain: Domain, params: VoronoiParams, *, allow_empty: boo
 ## Import Layering
 
 No backward imports across layer boundaries:
-- Generators import from `generators.core` and `core.*` — never from `src/python/resolution`
-- Adapters import from both sides of the boundary they bridge (e.g., `src/python/layout_ast` and `src/python/ir`)
+- Generators import from `generators.core` and `core.*` — never from `resolution`
+- Adapters import from both sides of the boundary they bridge (e.g., `layout_ast` and `ir`)
 - Planner passes import from `cam.ops.*` and sibling modules — never from adapters
 - Layout resolver imports generators — generators never import from resolver
 
@@ -158,7 +158,7 @@ unplanned references. Keep planner geometry out of semantic Feature/RemovalInten
 fields; the computed plan belongs to the planner and drawing context.
 
 RaisedPanel extends this shared plan with typed `PocketCutPlan` entries for its
-gutter/field. `RaisedPanelSpec` lives in the dependency-light `src/python/layout_ast` package
+gutter/field. `RaisedPanelSpec` lives in the dependency-light `layout_ast` package
 and stores only profile dimensions and included angle. Computed Shapely regions
 remain in the planner. Reuse offset-pocket and closed-profile operations for the
 actual moves; do not introduce a second relief/surface implementation.

@@ -1,6 +1,6 @@
 # Domain/Generator System
 
-The domain/generator system separates **where** to machine (src/python/domains) from **what** to machine (src/python/generators). This enables hundreds of SKUs from a small set of composable primitives.
+The domain/generator system separates **where** to machine (domains) from **what** to machine (generators). This enables hundreds of SKUs from a small set of composable primitives.
 
 ```
 Domain Composition → Generators → LayoutAST → RemovalIntent → G-code
@@ -42,7 +42,7 @@ intents = ast_to_removal_intents(ast)
 
 ### Algebraic Operations
 
-All operations return `MultiDomain` (may contain 0, 1, or many src/python/domains).
+All operations return `MultiDomain` (may contain 0, 1, or many domains).
 
 | Operation | Description | Example |
 |-----------|-------------|---------|

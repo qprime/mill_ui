@@ -116,7 +116,7 @@ Automatic resolution runs these checks before returning any packed sheets.
 
 ## Source-based Compilation
 
-`cam.compilation` resolves current authored PML/nest, referenced src/python/templates/assets,
+`cam.compilation` resolves current authored PML/nest, referenced templates/assets,
 machine, cutting preset and tool library on each invocation. `CompilationContext`
 is an immutable in-memory handoff passed alongside the AST to compilation and
 planning. LayoutAST contains no CAM context. No context, layout, flattened PML, library

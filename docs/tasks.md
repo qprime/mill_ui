@@ -294,7 +294,7 @@ together in the front authoring frame; back setups retain the registered
 whole-sheet mirror. Do not shrink sheets solely to improve presentation.
 
 Manually positioned recipe groups use lower-left placement with the complete
-selected cutter sweep inside the margin. Automatic src/python/assembly/nesting layouts
+selected cutter sweep inside the margin. Automatic assembly/nesting layouts
 retain their packer's cutter padding. Full-bed surfacing and the production
 sheet's sheet-wide waste-cut workflow retain their intentional sheet alignment.
 Keep temporary diagnostic and review drawings outside recipe directories and out
@@ -343,7 +343,7 @@ children:
             depth: through
 """
 
-ast = parse_pml(src/python/pml)
+ast = parse_pml(pml)
 
 result = run_pipeline(ast, kerf_mm=3.175)
 
@@ -435,7 +435,7 @@ children:
     show_labels: true
 """
 
-comp_ast = parse_pml_yaml(src/python/pml)
+comp_ast = parse_pml_yaml(pml)
 asts = resolve_layout_multi(comp_ast)
 
 for i, ast in enumerate(asts):
@@ -444,7 +444,7 @@ for i, ast in enumerate(asts):
     write_pipeline_outputs(result, output_dir=Path("output"), job_name=f"box{suffix}")
 ```
 
-**Key point:** Use `resolve_layout_multi()` instead of `resolve_layout()`. The latter raises `ValueError` when the assembly requires multiple sheets. Partitioning is automatic — no PML syntax change needed. Mixed content (shapes + overflowing src/python/assembly) is an error.
+**Key point:** Use `resolve_layout_multi()` instead of `resolve_layout()`. The latter raises `ValueError` when the assembly requires multiple sheets. Partitioning is automatic — no PML syntax change needed. Mixed content (shapes + overflowing assembly) is an error.
 
 ### Production source builds
 

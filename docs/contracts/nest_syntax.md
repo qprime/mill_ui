@@ -48,9 +48,9 @@ Nest:
 
 ## Closed Key Sets
 
-`parse_nest_yaml` in `pml/yaml_parser.py` validates nest documents, including
+`parse_nest_yaml` in `src/python/pml/yaml_parser.py` validates nest documents, including
 required fields and supported value shapes. The parser is the validation
-authority; see [PM-18](../docs/invariants/pml.md#closed-key-sets-pm-18) for the
+authority; see [PM-18](../invariants/pml.md#closed-key-sets-pm-18) for the
 shared PML, nest and template contract. Tool and preset resolution happens during
 compilation.
 
@@ -270,7 +270,7 @@ parts:
 
 ### Template Resolution
 
-- Template names are case-insensitive for file lookup (e.g., `shaker` finds `templates/shaker.pml.yml`)
+- Template names are case-insensitive for file lookup (e.g., `shaker` finds `src/python/templates/shaker.pml.yml`)
 - Parameters override the template's default values
 - Part dimensions (`outer_w`, `outer_h`) are automatically passed to the template
 
@@ -442,8 +442,8 @@ python -m pml.convert_to_yaml job.nest.yml            # Convert in place
 ---
 
 **See Also:**
-- [PML Syntax Specification](syntax_spec.md) - For single-sheet layouts
-- [Feature guide](../recipes/feature_guide.md#cutting-parts-out) - Nesting recipes
+- [PML Syntax Specification](pml_syntax.md) - For single-sheet layouts
+- [Feature guide](../../recipes/feature_guide.md#cutting-parts-out) - Nesting recipes
 
 ## Cutter and holding clearance
 

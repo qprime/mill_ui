@@ -41,7 +41,7 @@ result for callers that explicitly allow it.
 
 ## Dispatch Patterns
 
-- **Feature-type dispatch in adapters**: `@register_feature` decorator populates `FEATURE_HANDLERS` dict; handler looked up via `FEATURE_HANDLERS.get(feature_type)`. Layer routing uses `FEATURE_LAYER` dict (feature_type → layer name), with `WASTE_LAYER` override for waste items. Both registries live in `adapters/layoutast_to_ir.py`. New feature types can pass `layer=` to `@register_feature` to register both handler and layer in one call.
+- **Feature-type dispatch in adapters**: `@register_feature` decorator populates `FEATURE_HANDLERS` dict; handler looked up via `FEATURE_HANDLERS.get(feature_type)`. Layer routing uses `FEATURE_LAYER` dict (feature_type → layer name), with `WASTE_LAYER` override for waste items. Both registries live in `src/python/adapters/layoutast_to_ir.py`. New feature types can pass `layer=` to `@register_feature` to register both handler and layer in one call.
 - **PML node-type dispatch**: Currently a large if/elif chain in `parse_node()`. Not registry-based, known debt, deferred.
 - **Generator dispatch**: No central registry. Layout resolver imports generators individually and dispatches by AST node type.
 - **Shape-type dispatch in planner**: Currently if/elif chains with `.lower()` comparison. Not registry-based, known debt, deferred.
@@ -89,13 +89,13 @@ def voronoi_generator(domain: Domain, params: VoronoiParams, *, allow_empty: boo
 - `seed: int = 0` is the params field. The PML key is `seed`. The formatter emits it only when non-default.
 - Construct `numpy.random.default_rng(seed)` inside the generator call. Never call `random.*` or `np.random.*` module functions.
 - Draw order is part of the contract. Two calls with the same seed must consume the RNG in the same sequence, so reordering the sampling of an existing generator is a golden-output change.
-- Reference implementation: `_sample_seeds` in `generators/area/voronoi.py`.
+- Reference implementation: `_sample_seeds` in `src/python/generators/area/voronoi.py`.
 
 ## Import Layering
 
 No backward imports across layer boundaries:
-- Generators import from `generators.core` and `core.*` — never from `resolution`
-- Adapters import from both sides of the boundary they bridge (e.g., `layout_ast` and `ir`)
+- Generators import from `generators.core` and `core.*` — never from `src/python/resolution`
+- Adapters import from both sides of the boundary they bridge (e.g., `src/python/layout_ast` and `src/python/ir`)
 - Planner passes import from `cam.ops.*` and sibling modules — never from adapters
 - Layout resolver imports generators — generators never import from resolver
 
@@ -106,19 +106,19 @@ No backward imports across layer boundaries:
 ## DiagramIR Metadata
 
 - `DiagramIR.metadata` is `dict[str, Any]` with JSON-serializable values
-- Adapter collects raw data; renderer (`diagram_render/render_svg.py`) builds presentation chrome
+- Adapter collects raw data; renderer (`src/python/diagram_render/render_svg.py`) builds presentation chrome
 - Metadata keys are descriptive strings: `"sheet_width"`, `"feature_counts"`, `"depth_info"`
 
 ## Coordinate Transform Timing
 
 Two pipelines apply margin and y-flip at different points. Never mix.
 
-**Diagram pipeline** — transforms early, in the adapter (`adapters/layoutast_to_ir.py`):
+**Diagram pipeline** — transforms early, in the adapter (`src/python/adapters/layoutast_to_ir.py`):
 - X: `sx = margin + cx`
 - Y: `sy = margin + working_height - y` (back origin, the default)
 - Renderer receives `ViewportSpec(y_flip=False)` — no second flip
 
-**CAM pipeline** — transforms late, at G-code export (`cam/post/gcode.py`):
+**CAM pipeline** — transforms late, at G-code export (`src/python/cam/post/gcode.py`):
 - `_move_to_dict()` folds margin and optional Y-flip into the native-call dict in a single pass
 - X: `x + margin_mm`
 - Y: `sheet_height - (y + margin_mm)` when `y_origin="front"`, else `y + margin_mm`
@@ -139,7 +139,7 @@ When adding a new Feature field: add it to the source parser, formatter, and rou
 
 `PassAccumulator` deduplicates by `pass_key = (operation, diameter, kind, rotation, v_angle_deg, roundover_radius_mm)`. Multiple features with identical tool + operation share one `PassRecord` — moves are appended to the same record.
 
-Each `plan_X_passes()` function: pick tool → call ops function → append moves to accumulator record. Ops functions (`cam/ops/`) are pure: `(geometry, setup, **params) → list[Move]`.
+Each `plan_X_passes()` function: pick tool → call ops function → append moves to accumulator record. Ops functions (`src/python/cam/ops/`) are pure: `(geometry, setup, **params) → list[Move]`.
 
 `PassAccumulator` collects warnings and errors separately. `plan_passes()` returns
 `(passes, summary, warnings, errors)`. Callers must inspect errors before emitting
@@ -158,7 +158,7 @@ unplanned references. Keep planner geometry out of semantic Feature/RemovalInten
 fields; the computed plan belongs to the planner and drawing context.
 
 RaisedPanel extends this shared plan with typed `PocketCutPlan` entries for its
-gutter/field. `RaisedPanelSpec` lives in the dependency-light `layout_ast` package
+gutter/field. `RaisedPanelSpec` lives in the dependency-light `src/python/layout_ast` package
 and stores only profile dimensions and included angle. Computed Shapely regions
 remain in the planner. Reuse offset-pocket and closed-profile operations for the
 actual moves; do not introduce a second relief/surface implementation.

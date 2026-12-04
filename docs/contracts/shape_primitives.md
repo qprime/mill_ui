@@ -209,7 +209,7 @@ Resolution:
 
 ## Nest Job Availability
 
-Shape primitives `Rect`, `RoundedRect`, `Circle`, `Polygon`, and `Triangle` are available in `.nest.yml` files via the `shape` field on part definitions. Packing is always by bounding box. See [Nest Syntax Spec](../../pml/nest_syntax_spec.md#parts-with-shape-primitives) for syntax and examples.
+Shape primitives `Rect`, `RoundedRect`, `Circle`, `Polygon`, and `Triangle` are available in `.nest.yml` files via the `shape` field on part definitions. Packing is always by bounding box. See [Nest Syntax Spec](nest_syntax.md#parts-with-shape-primitives) for syntax and examples.
 
 `Line` and `Polyline` are open paths and are not supported as nest parts.
 
@@ -219,8 +219,8 @@ Shape primitives `Rect`, `RoundedRect`, `Circle`, `Polygon`, and `Triangle` are 
 
 | File | Purpose |
 |------|---------|
-| layout_ast/compositional.py | Circle, RoundedRect, Line, Polyline, Polygon, Triangle nodes |
-| resolution/layout_resolver.py | Shape resolution logic |
-| pml/yaml_parser.py | PML YAML parsing |
-| pml/yaml_formatter.py | PML YAML formatting |
-| nesting/template_expander.py | Shape dispatch for nest parts (`_build_geometry_data`) |
+| src/python/layout_ast/compositional.py | Circle, RoundedRect, Line, Polyline, Polygon, Triangle nodes |
+| src/python/resolution/layout_resolver.py | Shape resolution logic |
+| src/python/pml/yaml_parser.py | PML YAML parsing |
+| src/python/pml/yaml_formatter.py | PML YAML formatting |
+| src/python/nesting/template_expander.py | Shape dispatch for nest parts (`_build_geometry_data`) |

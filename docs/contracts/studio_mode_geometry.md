@@ -137,6 +137,6 @@ Spline-derived polylines emit standard RemovalIntent:
 
 | File | Purpose |
 |------|---------|
-| layout_ast/compositional.py | SplinePath dataclass |
-| pml/yaml_parser.py | Spline parsing |
-| resolution/layout_resolver.py | Spline lowering logic |
+| src/python/layout_ast/compositional.py | SplinePath dataclass |
+| src/python/pml/yaml_parser.py | Spline parsing |
+| src/python/resolution/layout_resolver.py | Spline lowering logic |

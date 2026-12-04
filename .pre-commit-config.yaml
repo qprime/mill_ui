@@ -15,16 +15,16 @@ repos:
   - repo: local
     hooks:
       - id: clang-format
-        name: clang-format (cam/native/cpp)
+        name: clang-format (src/cpp)
         entry: .venv/bin/python tools/run_clang_format.py --check
         language: system
-        files: ^cam/native/cpp/.*\.(cpp|hpp)$
+        files: ^src/cpp/.*\.(cpp|hpp)$
         pass_filenames: false
       - id: clang-tidy
-        name: clang-tidy (cam/native/cpp)
+        name: clang-tidy (src/cpp)
         entry: .venv/bin/python tools/run_clang_tidy.py
         language: system
-        files: ^cam/native/cpp/.*\.(cpp|hpp)$
+        files: ^src/cpp/.*\.(cpp|hpp)$
         pass_filenames: false
       - id: recipe-outputs
         name: recipe outputs match current code

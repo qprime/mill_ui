@@ -1,6 +1,6 @@
 # SVG Generation Invariants
 
-**Applies to:** Blueprint SVG output (`diagram_render/render_svg.py`, `adapters/layoutast_to_ir.py`)
+**Applies to:** Blueprint SVG output (`src/python/diagram_render/render_svg.py`, `src/python/adapters/layoutast_to_ir.py`)
 
 ---
 
@@ -36,7 +36,7 @@ SVG-5 applies to layout blueprints. A pen preview uses one SVG `polyline` per or
 
 ## Shape Types
 
-Registered shape renderers in `diagram_render/render_svg.py`:
+Registered shape renderers in `src/python/diagram_render/render_svg.py`:
 
 | Shape Type | SVG Element | Required Params |
 |------------|-------------|-----------------|
@@ -83,7 +83,7 @@ field-height labels. Region fills preserve holes and draw beneath centerlines.
 They describe intended clearing regions, not finite-cutter corner coverage;
 assess that coverage separately from the emitted machining paths.
 
-Defined in `adapters/layoutast_to_ir.py`:
+Defined in `src/python/adapters/layoutast_to_ir.py`:
 
 | Feature Type | DiagramIR Layer |
 |--------------|-----------------|
@@ -105,7 +105,7 @@ Defined in `adapters/layoutast_to_ir.py`:
 
 ## Style Tokens
 
-Defined in `diagram_render/render_svg.py` DiagramTheme:
+Defined in `src/python/diagram_render/render_svg.py` DiagramTheme:
 
 Sheet clamp margins and fixture keepouts share the theme's red no-cut color
 and 15% fill opacity. This is the standard for every generated blueprint,

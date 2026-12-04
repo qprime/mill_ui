@@ -56,7 +56,7 @@ y_max = center_y + height / 2
 
 An Item's `points`, `holes`, `start` and `end` are relative to `placement.center_xy_mm`, which is often not the bounds center: `shapely_to_item` uses the centroid, and `polyline_engrave_item` uses the mean of the points. Every planner pass adds these fields to `FeatureInput.center_xy_mm`, which the adapter takes from `RemovalIntent.bounds.center`.
 
-`_geometry_dict_to_shape_geometry` (`adapters/hints_to_removal.py`) therefore re-bases them onto the bounds center when an Item becomes a RemovalIntent. Offsets below 1e-9 mm are float noise and are treated as zero, so shapes already centered on their bounds keep their exact coordinates.
+`_geometry_dict_to_shape_geometry` (`src/python/adapters/hints_to_removal.py`) therefore re-bases them onto the bounds center when an Item becomes a RemovalIntent. Offsets below 1e-9 mm are float noise and are treated as zero, so shapes already centered on their bounds keep their exact coordinates.
 
 ---
 

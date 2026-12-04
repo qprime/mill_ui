@@ -13,6 +13,7 @@ from cam.compilation import default_machine_name
 from cli.mill import write_recipe_outputs
 from cli.nest import nest_machining_job
 from config.machine_loader import MachineConfig, load_machine_by_name
+from core.paths import REPO_ROOT
 from ir.removal_intent import Bounds2D
 from pml.yaml_parser import parse_nest_yaml
 from validation.core import InvariantResult
@@ -28,7 +29,6 @@ from validation.recipe_docs import (
 )
 from validation.recipes import OUTPUT_DIR_NAME, RECIPES_ROOT, Recipe, find_recipes, misplaced_inputs
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
 MIN_NEST_UTILIZATION = 0.3
 REGEN_HINT = "run `python -m cli.recipes --regen`"
 

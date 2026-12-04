@@ -1,5 +1,10 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "mill_ui"
+version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "shapely>=2.0.0",
@@ -22,6 +27,12 @@ dev = [
     "pre-commit",
     "pybind11>=3.0.1",
 ]
+
+[tool.setuptools.packages.find]
+where = ["src/python"]
+
+[tool.setuptools.package-data]
+templates = ["*.pml.yml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -46,6 +57,7 @@ exclude_lines = [
 [tool.ruff]
 target-version = "py312"
 line-length = 120
+src = [".", "src/python"]
 
 [tool.ruff.lint]
 select = [
@@ -81,9 +93,9 @@ no_implicit_optional = true
 warn_redundant_casts = true
 warn_unused_ignores = true
 explicit_package_bases = true
-# tools/ holds standalone scripts, not a package; they import siblings via the
-# script-directory sys.path entry, which mypy does not emulate.
-mypy_path = "tools"
+# The mypy hook uses its own environment. Resolve source packages and standalone
+# tool imports without relying on the checkout's editable install.
+mypy_path = ["src/python", "tools"]
 exclude = ["^docs/", "^recipes/", "^build/"]
 # Suppress annotation-noise errors codebase-wide; real logic errors are fixed explicitly
 disable_error_code = [
@@ -100,6 +112,6 @@ module = ["cairosvg", "HersheyFonts", "PIL", "PIL.Image", "pybind11"]
 ignore_missing_imports = true
 
 # Mutation testing (run manually, not in CI):
-#   mutmut run --paths-to-mutate=ir/
-#   mutmut run --paths-to-mutate=domains/
+#   mutmut run --paths-to-mutate=src/python/ir/
+#   mutmut run --paths-to-mutate=src/python/domains/
 #   mutmut results

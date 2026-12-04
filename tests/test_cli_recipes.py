@@ -10,7 +10,6 @@ import pytest
 
 from cli.mill import write_recipe_outputs
 from cli.recipes import (
-    REPO_ROOT,
     check_nest_recipe,
     check_recipe_outputs,
     check_tree,
@@ -21,6 +20,7 @@ from cli.recipes import (
     untracked_recipe_files,
 )
 from config.machine_loader import MachineConfig, load_machine_by_name
+from core.paths import REPO_ROOT
 from validation.recipe_docs import parse_detect_rule, readme_problems, rule_matches
 from validation.recipes import find_recipe, find_recipes, misplaced_inputs, recipe_at, recipe_job_stem
 from validation.runner import validate_recipe
@@ -39,11 +39,11 @@ guide:
     capabilities:
       - name: Tabs
         summary: Bridges that hold a part in the sheet.
-        spec: pml/syntax_spec.md#profile
+        spec: docs/contracts/pml_syntax.md#profile
         detect: [{param: tab_count}]
       - name: Multi-sheet partitioning
         summary: Panels split across sheets.
-        spec: pml/syntax_spec.md#multi-sheet-partitioning
+        spec: docs/contracts/pml_syntax.md#multi-sheet-partitioning
 """
 
 PART_PML = """Sheet:
@@ -384,7 +384,7 @@ def test_recipe_docs_render_index_category_and_guide(tmp_path: Path):
     assert "## [door](door/)" in (root / "doors" / "README.md").read_text()
     assert not (root / "panels" / "README.md").exists()
     assert "Recipes: [door](doors/door/)" in guide
-    assert "Spec: [pml/syntax_spec.md#profile](../pml/syntax_spec.md#profile)" in guide
+    assert "Spec: [docs/contracts/pml_syntax.md#profile](../docs/contracts/pml_syntax.md#profile)" in guide
     assert guide.endswith("## No recipe yet\n\n- Multi-sheet partitioning (Cutting parts out)\n")
 
 

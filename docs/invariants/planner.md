@@ -17,7 +17,7 @@
 
 ## Constraint Support Matrix
 
-The adapter (`adapters/removal_to_planner.py`) converts RemovalIntent to PlannerInput. This table documents what is honored vs. ignored.
+The adapter (`src/python/adapters/removal_to_planner.py`) converts RemovalIntent to PlannerInput. This table documents what is honored vs. ignored.
 
 | RemovalIntent Field | Support Status | Safety | Notes |
 |---------------------|----------------|--------|-------|

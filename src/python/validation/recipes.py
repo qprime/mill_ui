@@ -3,7 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-RECIPES_ROOT = Path(__file__).resolve().parent.parent / "recipes"
+from core.paths import REPO_ROOT
+
+RECIPES_ROOT = REPO_ROOT / "recipes"
 PML_SUFFIX = ".pml.yml"
 NEST_SUFFIX = ".nest.yml"
 OUTPUT_DIR_NAME = "output"

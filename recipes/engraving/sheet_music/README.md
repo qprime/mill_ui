@@ -35,7 +35,7 @@ The preparation script expands the SVG glyph references, applies the layout tran
 
 ```sh
 python -m pip install svgelements==1.9.6 tinycss2==1.5.1
-PYTHONPATH=. python recipes/engraving/sheet_music/prepare_sheet_music.py \
+python recipes/engraving/sheet_music/prepare_sheet_music.py \
   recipes/engraving/sheet_music/first-light-source.svg prepared-score --staff-width 210
 ```
 

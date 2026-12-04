@@ -8,9 +8,10 @@ from dataclasses import dataclass, fields, replace
 from pathlib import Path
 from typing import Any, Literal
 
-_PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-_REPO_ROOT = _PACKAGE_ROOT.parent.parent
-_DEFAULT_PROJECT_ROOT = (_REPO_ROOT / "memories" / "cam_projects" / "sheet_layouts").resolve()
+from core.paths import REPO_ROOT
+
+_WORKSPACE_ROOT = REPO_ROOT.parent.parent
+_DEFAULT_PROJECT_ROOT = (_WORKSPACE_ROOT / "memories" / "cam_projects" / "sheet_layouts").resolve()
 
 
 @dataclass(frozen=True)
@@ -237,7 +238,7 @@ def find_config_file(search_paths: Sequence[Path | str] | None = None) -> Path |
         for item in search_paths:
             roots.append(Path(item).expanduser())
     else:
-        roots.extend([Path.cwd(), _REPO_ROOT, _PACKAGE_ROOT])
+        roots.extend([Path.cwd(), _WORKSPACE_ROOT, REPO_ROOT])
 
     seen: set[Path] = set()
     for root in roots:

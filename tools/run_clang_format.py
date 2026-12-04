@@ -11,7 +11,7 @@ Examples:
     python tools/run_clang_format.py --check    # verify, exit non-zero on drift
     python tools/run_clang_format.py --diff     # show what would change
     python tools/run_clang_format.py            # apply formatting in place
-    python tools/run_clang_format.py cam/native/cpp/algo/plan_2d.cpp
+    python tools/run_clang_format.py src/cpp/algo/plan_2d.cpp
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from pathlib import Path
 from clang_toolchain import resolve
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-NATIVE_ROOT = REPO_ROOT / "cam" / "native" / "cpp"
+NATIVE_ROOT = REPO_ROOT / "src" / "cpp"
 SOURCE_SUFFIXES = (".cpp", ".hpp")
 
 
@@ -50,7 +50,7 @@ def main(argv: list[str]) -> int:
         prog="run_clang_format.py",
         description="Wrapper around clang-format for the mill_ui native sources.",
     )
-    parser.add_argument("targets", nargs="*", help="Files or dirs (default: cam/native/cpp).")
+    parser.add_argument("targets", nargs="*", help="Files or dirs (default: src/cpp).")
     parser.add_argument("--check", action="store_true", help="Verify without writing.")
     parser.add_argument("--diff", action="store_true", help="Show the reformatting diff.")
     ns = parser.parse_args(argv)

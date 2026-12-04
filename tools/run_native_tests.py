@@ -5,13 +5,13 @@ Exists so agent invocations stay within the allowed `Bash(python:*)` prefix
 without needing per-flag permission prompts, mirroring tools/run_tests.py.
 
 The native extension is built manually (not via pip); this wrapper drives the
-CMake project in cam/native/cpp, building both the pybind module and the test
+CMake project in src/cpp, building both the pybind module and the test
 target so every translation unit is compiled under -Werror, then runs CTest.
 
 Examples:
     python tools/run_native_tests.py
     python tools/run_native_tests.py --sanitize    # ASan + UBSan
-    python tools/run_native_tests.py --build-dir build/native_tests
+    python tools/run_native_tests.py --build-dir build/cpp-tests
     python tools/run_native_tests.py -v
 """
 
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SOURCE_DIR = REPO_ROOT / "cam" / "native" / "cpp"
+SOURCE_DIR = REPO_ROOT / "src" / "cpp"
 
 
 def pybind11_cmake_dir() -> str | None:
@@ -51,7 +51,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("-v", "--verbose", action="store_true", help="Verbose CTest output.")
     ns = parser.parse_args(argv)
 
-    default_build_dir = "build/native_tests_asan" if ns.sanitize else "build/native_tests"
+    default_build_dir = "build/cpp-tests-asan" if ns.sanitize else "build/cpp-tests"
     build_dir = REPO_ROOT / (ns.build_dir or default_build_dir)
 
     configure = [

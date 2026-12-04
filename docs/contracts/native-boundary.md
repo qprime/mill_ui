@@ -1,6 +1,6 @@
 # Python and native CAM boundary
 
-The Python planner calls [`cam/native/core.py`](../../cam/native/core.py). The facade supplies normalized inputs to the pybind11 extension and converts native move dictionaries into the Python [`Move` types](../../cam/moves.py). The C++ binding owns conversion between Python dictionaries and the value types used by native algorithms. [Bindings](../../cam/native/cpp/bindings/py/cam_native_pybind.cpp) · [Native types](../../cam/native/cpp/include/millui/native/types.hpp) · [Build and tests](../cpp-build.md)
+The Python planner calls [`src/python/cam/native/core.py`](../../src/python/cam/native/core.py). The facade supplies normalized inputs to the pybind11 extension and converts native move dictionaries into the Python [`Move` types](../../src/python/cam/moves.py). The C++ binding owns conversion between Python dictionaries and the value types used by native algorithms. [Bindings](../../src/cpp/bindings/py/cam_native_pybind.cpp) · [Native types](../../src/cpp/include/millui/native/types.hpp) · [Build and tests](../cpp-build.md)
 
 | Boundary | Contract |
 | --- | --- |

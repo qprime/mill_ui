@@ -66,24 +66,24 @@ Before modifying a subsystem, read the files for each affected area. A change ca
 
 | Subsystem | Source or behavior | Invariants |
 |-----------|--------------------|------------|
-| Coordinates | All geometry, dimensions, and coordinate transforms in `core/`, `config/`, and `resolution/` | [Coordinates](coordinates.md) |
-| Data structures | `layout_ast/` and shared dataclasses, tuples, and dicts | [Data structures](data_structures.md) |
-| Pipeline | `cli/`, `adapters/`, `ir/`, `resolution/`, and CAM compilation | [Pipeline](pipeline.md) |
-| Planner | `cam/planner/` and the RemovalIntent-to-planner adapter | [Planner](planner.md) |
-| Bounds and geometry | `core/` shapes and bounds validation | [Bounds and geometry](bounds_geometry.md) |
-| Domains | `domains/` algebra and boundaries | [Domains](domains.md) |
-| Generators | `generators/` pattern generation | [Generators](generators.md) |
-| Assembly | `assembly/` joinery, panels, and interfaces | [Assembly](assembly.md) |
-| PML | `pml/` parsing, formatting, and syntax | [PML](pml.md) |
-| Validation | `validation/` and removal checks | [Validation](validation.md) |
-| G-code | `cam/` motion and machine output | [G-code](gcode.md) |
-| Nesting | `nesting/` and the nesting CLI | [Nesting](nesting.md) |
-| SVG | `export/`, `diagram_ir/`, and `diagram_render/` | [SVG](svg.md) |
+| Coordinates | All geometry, dimensions, and coordinate transforms in `src/python/core/`, `src/python/config/`, and `src/python/resolution/` | [Coordinates](coordinates.md) |
+| Data structures | `src/python/layout_ast/` and shared dataclasses, tuples, and dicts | [Data structures](data_structures.md) |
+| Pipeline | `src/python/cli/`, `src/python/adapters/`, `src/python/ir/`, `src/python/resolution/`, and CAM compilation | [Pipeline](pipeline.md) |
+| Planner | `src/python/cam/planner/` and the RemovalIntent-to-planner adapter | [Planner](planner.md) |
+| Bounds and geometry | `src/python/core/` shapes and bounds validation | [Bounds and geometry](bounds_geometry.md) |
+| Domains | `src/python/domains/` algebra and boundaries | [Domains](domains.md) |
+| Generators | `src/python/generators/` pattern generation | [Generators](generators.md) |
+| Assembly | `src/python/assembly/` joinery, panels, and interfaces | [Assembly](assembly.md) |
+| PML | `src/python/pml/` parsing, formatting, and syntax | [PML](pml.md) |
+| Validation | `src/python/validation/` and removal checks | [Validation](validation.md) |
+| G-code | `src/python/cam/` motion and machine output | [G-code](gcode.md) |
+| Nesting | `src/python/nesting/` and the nesting CLI | [Nesting](nesting.md) |
+| SVG | `src/python/export/`, `src/python/diagram_ir/`, and `src/python/diagram_render/` | [SVG](svg.md) |
 | Testing | `tests/` structure, fixtures, and test boundaries | [Testing](testing.md) |
-| Beams | `assembly/beam.py` and beam primitives, lamination, and splicing | [Beams](beams.md) |
+| Beams | `src/python/assembly/beam.py` and beam primitives, lamination, and splicing | [Beams](beams.md) |
 | Beds | Bed and frame assemblies | [Beds](beds.md) |
-| Components | `templates/` and reusable PML components | [Components](components.md) |
-| Defaults | `machines/`, `config/`, and tools that set project defaults | [Defaults](defaults.md) |
+| Components | `src/python/templates/` and reusable PML components | [Components](components.md) |
+| Defaults | `machines/`, `src/python/config/`, and tools that set project defaults | [Defaults](defaults.md) |
 
 ---
 

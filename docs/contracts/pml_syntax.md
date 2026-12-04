@@ -66,9 +66,9 @@ children:
 
 ## Closed Key Sets
 
-`parse_pml_yaml` in `pml/yaml_parser.py` validates PML documents, including
+`parse_pml_yaml` in `src/python/pml/yaml_parser.py` validates PML documents, including
 required fields, supported value shapes and node structure. The parser is the
-validation authority; see [PM-18](../docs/invariants/pml.md#closed-key-sets-pm-18)
+validation authority; see [PM-18](../invariants/pml.md#closed-key-sets-pm-18)
 for the shared PML, nest and template contract. Tool and preset resolution happens
 during compilation.
 
@@ -544,7 +544,7 @@ with exact angle matching. It never substitutes a nearby angle, surface raster,
 or ball-nose strategy. Required tools, connected insets, and complete cutting
 footprints inside the cell are checked; an impossible request errors instead
 of silently disappearing. Rectangular and arched outlines are demonstrated in
-[raised-panel doors](../recipes/doors/raised_panel_doors/README.md).
+[raised-panel doors](../../recipes/doors/raised_panel_doors/README.md).
 Domains with holes and nonzero starting surfaces are unsupported.
 
 Flat cutters leave rounded inside corners and retained corner stock. Sharp
@@ -1683,7 +1683,7 @@ children:
 
 **Constraints:**
 - Assembly panels are never rotated (joinery is edge-specific)
-- Mixed content (shapes + overflowing assembly) is an error — move the assembly to its own PML file
+- Mixed content (shapes + overflowing src/python/assembly) is an error — move the assembly to its own PML file
 - Beam assemblies do not support multi-sheet partitioning
 - Panels too large for a single sheet produce a hard error
 
@@ -2403,7 +2403,7 @@ must be concrete strings, numbers or booleans; arithmetic and references between
 default values are unsupported. Formatting preserves references and per-use
 overrides, so subsequent edits can still adjust the reusable design.
 
-The [multi-panel door recipe](../recipes/doors/multi_panel_doors/README.md)
+The [multi-panel door recipe](../../recipes/doors/multi_panel_doors/README.md)
 demonstrates a default 3mm tab height and a 4mm override on its second door,
 including a comparison measured from the emitted G-code.
 

@@ -38,4 +38,4 @@ Checks: >
 # performance-enum-size: PocketStrategy is passed by value, never stored in a
 #   struct or array, so a narrower base type buys nothing.
 
-HeaderFilterRegex: 'cam/native/cpp/include/millui/.*'
+HeaderFilterRegex: 'src/cpp/include/millui/.*'

@@ -338,7 +338,7 @@ capability keys are `max_feed_xy`, `max_feed_z`, `rpm_min`, `rpm_max`,
 `max_shank_mm` and `rapid_z`; limits validate effective settings after overrides,
 never establish cutting settings or silently clamp them.
 
-Job and operation precedence is documented in [PML](../pml/syntax_spec.md#job-machining-and-named-operation-tools).
+Job and operation precedence is documented in [PML](../docs/contracts/pml_syntax.md#job-machining-and-named-operation-tools).
 `--preset` selects an explicit alternate preset file for the invocation;
 `--endmills` supplies an explicit library. Optional `--feeds` with `--endmills`
 is an explicit legacy cutter/material cutting input, never an automatic fallback.

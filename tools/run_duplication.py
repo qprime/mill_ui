@@ -9,7 +9,7 @@ with only the duplicate-code checker enabled.
 Examples:
     python tools/run_duplication.py                          # full repo
     python tools/run_duplication.py --min-lines 10           # looser threshold
-    python tools/run_duplication.py generators/ assembly/    # subset
+    python tools/run_duplication.py src/python/generators/ src/python/assembly/    # subset
 """
 
 from __future__ import annotations

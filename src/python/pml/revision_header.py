@@ -2,15 +2,15 @@ from __future__ import annotations
 
 import subprocess
 from datetime import date
-from pathlib import Path
+
+from core.paths import REPO_ROOT
 
 
 def get_mill_ui_revision() -> str | None:
-    mill_ui_root = Path(__file__).parent.parent
     try:
         result = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"],
-            cwd=mill_ui_root,
+            cwd=REPO_ROOT,
             capture_output=True,
             text=True,
             timeout=5,

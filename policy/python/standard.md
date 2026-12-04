@@ -272,7 +272,7 @@ Use `*` to force keyword-only arguments for flags and options that would be ambi
 Functions validate preconditions with early `raise` before doing real work. Happy path stays unindented.
 
 ```python
-def process(items, config):
+def process(items, src/python/config):
     if not items:
         return []
     if not config.is_valid():
@@ -504,7 +504,7 @@ The one carve-out is the [expected-failure protocol](#pattern-expected-failure-p
 
 ### Trap: print in library code
 
-`print()` belongs in CLI entry points (`cli/`, `main()`, `if __name__ == "__main__":` blocks) and one-off scripts. A function imported by other modules has no business writing to stdout — that's the caller's job.
+`print()` belongs in CLI entry points (`src/python/cli/`, `main()`, `if __name__ == "__main__":` blocks) and one-off scripts. A function imported by other modules has no business writing to stdout — that's the caller's job.
 
 The failure this prevents: a `print()` snuck into a deep helper for debugging, never removed, now spamming stdout every pipeline run.
 

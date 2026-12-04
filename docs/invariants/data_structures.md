@@ -39,7 +39,7 @@ new_item = replace(item, geometry=Geometry(data={**item.geometry.data, "w_mm": 1
 
 ## Shape Representation (DS-8 / DS-9 Scope)
 
-**Applies to:** `layout_ast/layout.py` (flat `LayoutAST.Item`) only.
+**Applies to:** `src/python/layout_ast/layout.py` (flat `LayoutAST.Item`) only.
 
 In the flat IR, shapes do NOT have their own classes. Shape identity is determined by `Item.type` and parameters live in `Geometry.data`.
 
@@ -58,8 +58,8 @@ Item(type="Rect", geometry=Geometry(data={"w_mm": 100, "h_mm": 50}))
 **Why:** This keeps the flat IR type system extensible. New shapes don't require new classes.
 
 **Not subject to DS-8/DS-9:**
-- `layout_ast/compositional.py` — typed shape dataclasses (Rect, Circle, RoundedRect, Polygon, etc.) are intentional; resolved to flat Items by `resolution/layout_resolver.py`
-- `diagram_ir/shapes.py` — rendering primitives for SVG/blueprint output, a separate concern from the machining IR
+- `src/python/layout_ast/compositional.py` — typed shape dataclasses (Rect, Circle, RoundedRect, Polygon, etc.) are intentional; resolved to flat Items by `src/python/resolution/layout_resolver.py`
+- `src/python/diagram_ir/shapes.py` — rendering primitives for SVG/blueprint output, a separate concern from the machining IR
 
 ---
 

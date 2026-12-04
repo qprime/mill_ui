@@ -1,23 +1,5 @@
-# Core dependencies for mill_ui
+# Install from the repository root so CLI modules resolve from src/python.
+-e .
 
-# Domain geometry operations (polygon boolean ops, offsets)
-shapely>=2.0.0
-
-# MCP server (Model Context Protocol for Claude integration)
-mcp[cli]>=1.25.0
-
-# Heightfield image ingest (16-bit PNG grayscale relief)
-Pillow>=10.0.0
-numpy>=1.26.0
-
-# PML parsing and machine/tool config loading (round-trip YAML)
-ruamel.yaml>=0.19.1
-
-# Single-stroke fonts for engraved text and labels
-Hershey-Fonts>=2.1.0
-
-# Native CAM extension build (cam/native/cpp, pybind11 bindings)
+# Native extension build dependency.
 pybind11>=3.0.1
-
-# Development dependencies (optional)
-# Install with: pip install -r requirements-dev.txt

@@ -11,7 +11,7 @@ Load this document when you need code examples for standard operations.
 ## Author and review a job
 
 1. Confirm the intended part, material, dimensions, and machining features. Use the [feature guide and recipes](../recipes/feature_guide.md) to find an authored example.
-2. Write a [PML layout](../pml/syntax_spec.md) for the design. For a multi-part job, use a [nest file](../pml/nest_syntax_spec.md) for packing and PML for the part geometry and features. Put shop jobs in the configured projects workspace and [repository examples](contracts/recipe_outputs.md#adding-a-recipe) under `recipes/`.
+2. Write a [PML layout](contracts/pml_syntax.md) for the design. For a multi-part job, use a [nest file](contracts/nest_syntax.md) for packing and PML for the part geometry and features. Put shop jobs in the configured projects workspace and [repository examples](contracts/recipe_outputs.md#adding-a-recipe) under `recipes/`.
 3. Compile with the [normal layout or recipe command](#task-10-generate-g-code) or the [nesting command](#task-8-run-nesting). Resolve validation errors and inspect the SVG blueprint at the intended dimensions. Review the material, setup, and feature placement with the operator and recompile revised sources before reviewing them again.
 
 ## Task Index
@@ -117,7 +117,7 @@ items = expand_template(
 )
 ```
 
-**Key point:** Templates are PML files with parameter substitution. See `templates/*.pml.yml` for available templates and `pml/syntax_spec.md` for template syntax.
+**Key point:** Templates are PML files with parameter substitution. See `src/python/templates/*.pml.yml` for available templates and `docs/contracts/pml_syntax.md` for template syntax.
 
 ---
 
@@ -234,7 +234,7 @@ writing final G-code, SVG blueprints and reports. Existing files are preserved;
 use a dedicated output directory and the current run's output list to identify
 current artifacts. Use `--no-svg` when blueprints are not needed.
 
-**Key point:** See [pml/nest_syntax_spec.md](../pml/nest_syntax_spec.md) for the full syntax.
+**Key point:** See the [nest syntax specification](contracts/nest_syntax.md) for the full syntax.
 
 ---
 
@@ -294,7 +294,7 @@ together in the front authoring frame; back setups retain the registered
 whole-sheet mirror. Do not shrink sheets solely to improve presentation.
 
 Manually positioned recipe groups use lower-left placement with the complete
-selected cutter sweep inside the margin. Automatic assembly/nesting layouts
+selected cutter sweep inside the margin. Automatic src/python/assembly/nesting layouts
 retain their packer's cutter padding. Full-bed surfacing and the production
 sheet's sheet-wide waste-cut workflow retain their intentional sheet alignment.
 Keep temporary diagnostic and review drawings outside recipe directories and out
@@ -343,7 +343,7 @@ children:
             depth: through
 """
 
-ast = parse_pml(pml)
+ast = parse_pml(src/python/pml)
 
 result = run_pipeline(ast, kerf_mm=3.175)
 
@@ -435,7 +435,7 @@ children:
     show_labels: true
 """
 
-comp_ast = parse_pml_yaml(pml)
+comp_ast = parse_pml_yaml(src/python/pml)
 asts = resolve_layout_multi(comp_ast)
 
 for i, ast in enumerate(asts):
@@ -444,7 +444,7 @@ for i, ast in enumerate(asts):
     write_pipeline_outputs(result, output_dir=Path("output"), job_name=f"box{suffix}")
 ```
 
-**Key point:** Use `resolve_layout_multi()` instead of `resolve_layout()`. The latter raises `ValueError` when the assembly requires multiple sheets. Partitioning is automatic — no PML syntax change needed. Mixed content (shapes + overflowing assembly) is an error.
+**Key point:** Use `resolve_layout_multi()` instead of `resolve_layout()`. The latter raises `ValueError` when the assembly requires multiple sheets. Partitioning is automatic — no PML syntax change needed. Mixed content (shapes + overflowing src/python/assembly) is an error.
 
 ### Production source builds
 

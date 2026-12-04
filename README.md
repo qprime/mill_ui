@@ -37,15 +37,17 @@ Requires Python 3.12+, CMake, and a C++20 compiler.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-cmake -S cam/native/cpp -B build/native_cam -Dpybind11_DIR=$(python -m pybind11 --cmakedir)
-cmake --build build/native_cam
-cp build/native_cam/python/_native.*.so cam/native/
+cmake -S src/cpp -B build/cpp -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
+cmake --build build/cpp
+cmake --install build/cpp --prefix "$PWD/src/python"
 
 python -c "import cam.native._native"
 python -m cli.mill --recipe recipes/doors/shaker_door
 ```
 
 This generates G-code and an SVG blueprint in the recipe's `output/` directory.
+
+`requirements.txt` installs this checkout in editable mode so the existing `python -m cli.mill` commands find `src/python/`. In an existing virtual environment, rerun the install command and rebuild the extension after pulling the source move.
 
 ### Example PML
 
@@ -136,7 +138,7 @@ Profiles support **tabs** (holding bridges) to keep parts attached during throug
 Define multi-panel projects (box, carcass, cubby, beam) with interface-first joinery. The system resolves panel interfaces into machining features automatically:
 
 - **Joinery strategies:** Butt, Finger, HalfLap, Captured
-- **Multi-sheet partitioning:** When panels exceed a single sheet, `assembly/partitioner.py` distributes them across multiple sheets
+- **Multi-sheet partitioning:** When panels exceed a single sheet, `src/python/assembly/partitioner.py` distributes them across multiple sheets
 
 ### Nesting
 
@@ -224,28 +226,18 @@ The output directory contains matching `.plot.nc`, `.plot.svg`, and `.plot.json`
 
 ```
 mill_ui/
-├── adapters/           # AST ↔ IR ↔ planner adapters, AST → DiagramIR
-├── assembly/           # Assembly system (box, carcass, cubby, beams, joinery)
-├── cam/                # CAM planner, passes, post-processor, G-code ops
-├── cli/                # Command-line tools (mill, nest, recipes, validate_cam)
-├── config/             # Machine configuration loader
-├── core/               # Shared geometry utilities and constants
-├── diagram_ir/         # DiagramIR intermediate representation for visualization
-├── diagram_render/     # SVG renderer for DiagramIR
-├── domains/            # Domain type and algebraic operations
-├── export/             # Blueprint SVG/PDF export, dimensions
-├── generators/         # Pattern generators (area/loop) producing Items from Domains
-├── ir/                 # RemovalIntent IR
-├── layout_ast/         # LayoutAST and CompositionalLayoutAST dataclasses
-├── machines/           # Machine configs, endmill library, feed rates (YAML)
-├── nesting/            # Bin-packing algorithms (guillotine, maxrects)
-├── pml/                # PML YAML parser and source formatting
-├── resolution/         # Compositional → Flat layout resolution
-├── templates/          # Parametric component templates
-├── tools/              # Utility scripts (visualization, code cleanup)
-├── validation/         # IR and CAM artifact validation
-└── tests/              # Test suite
+├── docs/               # Contracts, invariants, and workflows
+├── src/
+│   ├── python/         # CLI, layout compiler, CAM planning, and validation
+│   └── cpp/            # Native algorithms, pybind11 bindings, and C++ tests
+├── tests/              # Python tests and fixtures
+├── recipes/            # Authored examples and generated artifacts
+├── machines/           # Machine profiles and tool libraries
+├── policy/             # Python and C++ development policy
+└── tools/              # Build, test, and development commands
 ```
+
+See the [architecture map](docs/contracts/architecture.md) for individual source entry points.
 
 ## Recipes
 
@@ -280,15 +272,7 @@ python -m cli.recipes                                        # recipe gate
 
 ## Building the Native Backend
 
-`cli.mill` requires the native C++ backend: profile, pocket, drill, and bore toolpaths and G-code output run through it. IR-level tests work without it. The Quick Start builds it; rebuild after changing `cam/native/cpp`:
-
-```bash
-cmake -S cam/native/cpp -B build/native_cam -Dpybind11_DIR=$(python -m pybind11 --cmakedir)
-cmake --build build/native_cam
-cp build/native_cam/python/_native.*.so cam/native/
-```
-
-See [docs/cpp-build.md](docs/cpp-build.md) for native tests and sanitizer builds.
+`cli.mill` uses the native backend for profile, pocket, drill, and bore toolpaths and G-code output. Rebuild it after changing `src/cpp/`. The [native build guide](docs/cpp-build.md#3-how-to-build) covers installation, tests, and sanitizer builds.
 
 ## Further Reading
 
@@ -300,8 +284,8 @@ See [docs/cpp-build.md](docs/cpp-build.md) for native tests and sanitizer builds
 | Architecture and contracts | [docs/contracts/](docs/contracts/README.md) |
 | System invariants | [docs/invariants/README.md](docs/invariants/README.md) |
 | Coordinate system | [docs/invariants/coordinates.md](docs/invariants/coordinates.md) |
-| PML syntax | [pml/syntax_spec.md](pml/syntax_spec.md) |
-| Nest syntax | [pml/nest_syntax_spec.md](pml/nest_syntax_spec.md) |
+| PML syntax | [PML syntax specification](docs/contracts/pml_syntax.md) |
+| Nest syntax | [Nest syntax specification](docs/contracts/nest_syntax.md) |
 | Domain/Generator API | [docs/contracts/domain_generator.md](docs/contracts/domain_generator.md) |
 | Recipe formats and output gate | [Recipe output contract](docs/contracts/recipe_outputs.md) |
 | Python and C++ development policy | [Python policy](policy/python/index.md) · [C++ build and policy](docs/cpp-build.md) |

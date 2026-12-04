@@ -9,6 +9,8 @@ from typing import Any
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
+from core.paths import REPO_ROOT
+
 
 @dataclass(frozen=True)
 class SoftLimits:
@@ -517,7 +519,7 @@ def load_feeds(path: Path | str) -> list[FeedsEntry]:
 
 def get_machines_dir() -> Path:
     configured = os.environ.get("MILL_UI_MACHINES_DIR")
-    return Path(configured).expanduser().resolve() if configured else Path(__file__).parent.parent / "machines"
+    return Path(configured).expanduser().resolve() if configured else REPO_ROOT / "machines"
 
 
 def load_pen(tool_id: str) -> Pen:

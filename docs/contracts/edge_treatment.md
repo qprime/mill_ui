@@ -12,17 +12,17 @@ The codebase has two separate mechanisms for edge work. This split is intentiona
 
 ### 1. Edge Features (standalone machining operations)
 
-Generators (`generators/loop/chamfer.py`, `generators/area/raised_panel.py`) and the PML resolver (`resolution/layout_resolver.py`) produce items with `feature.type == "bevel"`, `"chamfer"`, or `"roundover"`. The adapter converts these to `RemovalIntent` with `EdgeFeatureSpec` (a `BevelSpec | ChamferSpec | RoundoverSpec` union on `RemovalIntent.edge_feature`). These are **standalone machining operations** — boundary-following passes with computed offset and depth.
+Generators (`src/python/generators/loop/chamfer.py`, `src/python/generators/area/raised_panel.py`) and the PML resolver (`src/python/resolution/layout_resolver.py`) produce items with `feature.type == "bevel"`, `"chamfer"`, or `"roundover"`. The adapter converts these to `RemovalIntent` with `EdgeFeatureSpec` (a `BevelSpec | ChamferSpec | RoundoverSpec` union on `RemovalIntent.edge_feature`). These are **standalone machining operations** — boundary-following passes with computed offset and depth.
 
 | Layer | Location |
 |-------|----------|
-| IR type | `ir/removal_intent.py` — `EdgeFeatureSpec = BevelSpec \| ChamferSpec \| RoundoverSpec` |
-| Adapter | `adapters/ast_to_removal.py` — `_build_edge_feature_intent()` |
-| Planner routing | `adapters/removal_to_planner.py` — routes to `edge_features` bucket |
-| Planner input | `cam/planner/planner_input.py` — `EdgeFeatureInput` |
-| Planner pass | `cam/planner/passes/edge.py` — `plan_edge_feature_passes()` |
-| Tool selection | `cam/planner/passes/tools.py` — `pick_tool_for_edge()`, `pick_tool_for_roundover()` |
-| Validation | `validation/removal_checks.py` — `check_edge_feature()` |
+| IR type | `src/python/ir/removal_intent.py` — `EdgeFeatureSpec = BevelSpec \| ChamferSpec \| RoundoverSpec` |
+| Adapter | `src/python/adapters/ast_to_removal.py` — `_build_edge_feature_intent()` |
+| Planner routing | `src/python/adapters/removal_to_planner.py` — routes to `edge_features` bucket |
+| Planner input | `src/python/cam/planner/planner_input.py` — `EdgeFeatureInput` |
+| Planner pass | `src/python/cam/planner/passes/edge.py` — `plan_edge_feature_passes()` |
+| Tool selection | `src/python/cam/planner/passes/tools.py` — `pick_tool_for_edge()`, `pick_tool_for_roundover()` |
+| Validation | `src/python/validation/removal_checks.py` — `check_edge_feature()` |
 
 **Dispatch path:**
 ```
@@ -38,12 +38,12 @@ The PML `Edge` node attaches to shapes (pockets, profiles) as a child. It flows 
 
 | Layer | Location |
 |-------|----------|
-| PML syntax | `pml/yaml_parser.py` — `Edge` node with `treatment`, `radius`, `distance`, `rough_allowance`, `finish_allowance` |
-| AST node | `layout_ast/compositional.py` — `Edge` dataclass |
-| Resolution | `resolution/layout_resolver.py` — extracts `Edge` → `Item.geometry.data["edge_treatment"]` |
-| Adapter | `adapters/hints_to_removal.py` → `RemovalIntent.constraints.edge_treatment` |
-| IR type | `ir/removal_intent.py` — `EdgeTreatment` on `Constraints` |
-| Planner (allowance) | `cam/planner/passes/pocket.py`, `cam/planner/passes/__init__.py` — rough/finish splitting |
+| PML syntax | `src/python/pml/yaml_parser.py` — `Edge` node with `treatment`, `radius`, `distance`, `rough_allowance`, `finish_allowance` |
+| AST node | `src/python/layout_ast/compositional.py` — `Edge` dataclass |
+| Resolution | `src/python/resolution/layout_resolver.py` — extracts `Edge` → `Item.geometry.data["edge_treatment"]` |
+| Adapter | `src/python/adapters/hints_to_removal.py` → `RemovalIntent.constraints.edge_treatment` |
+| IR type | `src/python/ir/removal_intent.py` — `EdgeTreatment` on `Constraints` |
+| Planner (allowance) | `src/python/cam/planner/passes/pocket.py`, `src/python/cam/planner/passes/__init__.py` — rough/finish splitting |
 
 **Dispatch path (allowance):**
 ```
@@ -114,13 +114,13 @@ For a V-bit with included angle `V` cutting a feature of width `W` at face angle
 | Effective cutting radius | `r_eff = d × tan(α)` |
 | Toolpath offset from boundary | `r_eff` (positive for outside, negative for inside) |
 
-Implemented in `cam/planner/passes/edge.py`: `vbit_cut_depth()` and `vbit_effective_radius()`.
+Implemented in `src/python/cam/planner/passes/edge.py`: `vbit_cut_depth()` and `vbit_effective_radius()`.
 
 ---
 
 ## Validation
 
-`check_edge_feature()` in `validation/removal_checks.py` validates:
+`check_edge_feature()` in `src/python/validation/removal_checks.py` validates:
 
 | Check | Severity | Condition |
 |-------|----------|-----------|
@@ -160,18 +160,18 @@ Implemented in `cam/planner/passes/edge.py`: `vbit_cut_depth()` and `vbit_effect
 
 | File | Purpose |
 |------|---------|
-| `layout_ast/compositional.py` | Edge node definition |
-| `ir/removal_intent.py` | `BevelSpec`, `ChamferSpec`, `RoundoverSpec`, `EdgeFeatureSpec`, `EdgeTreatment` |
-| `pml/yaml_parser.py` | Edge parsing |
-| `resolution/layout_resolver.py` | Edge extraction logic |
-| `adapters/ast_to_removal.py` | AST → RemovalIntent with edge_feature |
-| `adapters/hints_to_removal.py` | Item → RemovalIntent with edge treatment |
-| `adapters/removal_to_planner.py` | Routes edge features to planner |
-| `cam/planner/planner_input.py` | `EdgeFeatureInput` dataclass |
-| `cam/planner/passes/edge.py` | V-bit and roundover toolpath generation |
-| `cam/planner/passes/tools.py` | `pick_tool_for_edge()`, `pick_tool_for_roundover()` |
-| `cam/planner/capabilities.py` | Capability audit |
-| `validation/removal_checks.py` | `check_edge_feature()` validation |
+| `src/python/layout_ast/compositional.py` | Edge node definition |
+| `src/python/ir/removal_intent.py` | `BevelSpec`, `ChamferSpec`, `RoundoverSpec`, `EdgeFeatureSpec`, `EdgeTreatment` |
+| `src/python/pml/yaml_parser.py` | Edge parsing |
+| `src/python/resolution/layout_resolver.py` | Edge extraction logic |
+| `src/python/adapters/ast_to_removal.py` | AST → RemovalIntent with edge_feature |
+| `src/python/adapters/hints_to_removal.py` | Item → RemovalIntent with edge treatment |
+| `src/python/adapters/removal_to_planner.py` | Routes edge features to planner |
+| `src/python/cam/planner/planner_input.py` | `EdgeFeatureInput` dataclass |
+| `src/python/cam/planner/passes/edge.py` | V-bit and roundover toolpath generation |
+| `src/python/cam/planner/passes/tools.py` | `pick_tool_for_edge()`, `pick_tool_for_roundover()` |
+| `src/python/cam/planner/capabilities.py` | Capability audit |
+| `src/python/validation/removal_checks.py` | `check_edge_feature()` validation |
 
 ---
 
@@ -187,7 +187,7 @@ For rounding radius `R` and full cutting diameter `D`:
 | Toolpath offset from boundary | Nose radius (positive for outside, negative for inside) |
 
 Implemented by `build_edge_cut_plan()` and `_roundover_cut_parameters()` in
-`cam/planner/passes/edge.py`. A point-cutting bit (`D = 2R`) follows the nominal
+`src/python/cam/planner/passes/edge.py`. A point-cutting bit (`D = 2R`) follows the nominal
 edge. A nearby tool radius is not equivalent: the selected rounding radius must
 match within 0.001mm. Invalid radius/diameter geometry is a planning error.
 The simple model does not describe bearing hardware or a nose extending below
@@ -198,7 +198,7 @@ also explicit in the [Whiteside plunge-roundover dimensions](https://www.whitesi
 The axis-offset relationship here is derived from that quarter-circle geometry;
 it does not treat the rounding radius as the nose radius.
 
-`config/machine_loader.py` preserves `type: roundover` and
+`src/python/config/machine_loader.py` preserves `type: roundover` and
 `roundover_radius_mm` from `machines/endmills.yml` into the planner tool model.
 The radius is required for roundover tools and forbidden for other types. A
 matching material/role/tool entry in the selected machine's cutting preset supplies
@@ -213,18 +213,18 @@ verified shop inventory or manufacturer-recommended feeds. It models `R=6mm`,
 
 To add a new edge feature type:
 
-1. Define spec dataclass in `ir/removal_intent.py`
+1. Define spec dataclass in `src/python/ir/removal_intent.py`
 2. Add to `EdgeFeatureSpec` union
-3. Add `FeatureType` constant in `core/constants.py`
-4. Add `Feature` field in `layout_ast/layout.py`
-5. Add AST gen node in `layout_ast/compositional.py`
-6. Add PML parser support in `pml/yaml_parser.py`
-7. Add resolver handler in `resolution/layout_resolver.py`
-8. Add adapter branch in `adapters/ast_to_removal.py`
-9. Add routing in `adapters/removal_to_planner.py`
-10. Add planner_input parsing in `cam/planner/planner_input.py`
-11. Add generator in `generators/loop/`
-12. Add tool selection in `cam/planner/passes/tools.py`
-13. Add planner handler in `cam/planner/passes/edge.py`
-14. Add validation branch in `validation/removal_checks.py`
+3. Add `FeatureType` constant in `src/python/core/constants.py`
+4. Add `Feature` field in `src/python/layout_ast/layout.py`
+5. Add AST gen node in `src/python/layout_ast/compositional.py`
+6. Add PML parser support in `src/python/pml/yaml_parser.py`
+7. Add resolver handler in `src/python/resolution/layout_resolver.py`
+8. Add adapter branch in `src/python/adapters/ast_to_removal.py`
+9. Add routing in `src/python/adapters/removal_to_planner.py`
+10. Add planner_input parsing in `src/python/cam/planner/planner_input.py`
+11. Add generator in `src/python/generators/loop/`
+12. Add tool selection in `src/python/cam/planner/passes/tools.py`
+13. Add planner handler in `src/python/cam/planner/passes/edge.py`
+14. Add validation branch in `src/python/validation/removal_checks.py`
 15. Add tool to `machines/endmills.yml` and its role/parameters to the selected machine's cutting preset

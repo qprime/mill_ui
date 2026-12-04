@@ -226,10 +226,10 @@ Note: Shapes may use inline `at X,Y size W,H` for absolute positioning when need
 
 | File | Purpose |
 |------|---------|
-| layout_ast/compositional.py | Compositional node definitions |
-| resolution/layout_resolver.py | Resolution logic |
-| pml/yaml_parser.py | PML YAML parsing |
-| pml/yaml_formatter.py | PML YAML formatting |
+| src/python/layout_ast/compositional.py | Compositional node definitions |
+| src/python/resolution/layout_resolver.py | Resolution logic |
+| src/python/pml/yaml_parser.py | PML YAML parsing |
+| src/python/pml/yaml_formatter.py | PML YAML formatting |
 
 ---
 

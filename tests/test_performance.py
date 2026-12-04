@@ -10,13 +10,13 @@ This module establishes baselines and validates performance for:
 
 Usage:
     # Run performance validation tests (default, CI-safe)
-    PYTHONPATH=. python3 -m tests.test_performance
+    .venv/bin/python -m tests.test_performance
 
     # Run full benchmarks with stress tests (local development only)
-    PYTHONPATH=. python3 -m tests.test_performance --full
+    .venv/bin/python -m tests.test_performance --full
 
     # Skip in CI by setting environment variable
-    SKIP_PERF_TESTS=1 PYTHONPATH=. python3 -m tests.test_performance
+    SKIP_PERF_TESTS=1 .venv/bin/python -m tests.test_performance
 
 Performance thresholds:
     Thresholds are set at 2-3x expected performance to avoid flaky failures

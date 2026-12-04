@@ -1,6 +1,6 @@
 # C++ build and policy
 
-Path: `cam/native/`
+Native source lives in `src/cpp/`. The Python facade lives in `src/python/cam/native/`.
 
 ## 1. What this is
 
@@ -19,16 +19,14 @@ See the [native boundary contract](contracts/native-boundary.md) for ownership, 
 
 ## 3. How to build
 
-The extension is built manually with CMake — it is **not** installed via
-`pip`, and the compiled `.so` is gitignored. A C++20 toolchain and the
-pybind11 headers (from the project venv) are required.
+Install the editable Python packages and pybind11 through the [quick start](../README.md#quick-start). Build and install the extension into the checkout with CMake. The shared library is gitignored.
 
 ```bash
 source .venv/bin/activate
 PYBIND11_DIR=$(python -c "import pybind11; print(pybind11.get_cmake_dir())")
-cmake -S cam/native/cpp -B build/native_cam -Dpybind11_DIR="$PYBIND11_DIR"
-cmake --build build/native_cam
-cp build/native_cam/python/_native.cpython-*.so cam/native/
+cmake -S src/cpp -B build/cpp -Dpybind11_DIR="$PYBIND11_DIR"
+cmake --build build/cpp
+cmake --install build/cpp --prefix "$PWD/src/python"
 ```
 
 `core.is_native_available()` returns `False` until the `.so` sits next to
@@ -36,17 +34,17 @@ cp build/native_cam/python/_native.cpython-*.so cam/native/
 
 ## 4. Layout
 
-- [`geom2d.cpp`](../cam/native/cpp/algo/geom2d.cpp) and [`geom2d.hpp`](../cam/native/cpp/include/millui/native/algo/geom2d.hpp) — geometry primitives (convex
+- [`geom2d.cpp`](../src/cpp/algo/geom2d.cpp) and [`geom2d.hpp`](../src/cpp/include/millui/native/algo/geom2d.hpp) — geometry primitives (convex
   inset, winding, z-levels). No planner or emission logic.
-- `cam/native/cpp/algo/plan_2d.cpp` — pocket / profile / drill / bore
+- `src/cpp/algo/plan_2d.cpp` — pocket / profile / drill / bore
   planners; consumes `geom2d`.
-- `cam/native/cpp/algo/post_gcode.cpp` — the G-code emitter (`std::visit`
+- `src/cpp/algo/post_gcode.cpp` — the G-code emitter (`std::visit`
   over the move variant).
-- `cam/native/cpp/include/millui/native/types.hpp` — shared FFI types and
+- `src/cpp/include/millui/native/types.hpp` — shared FFI types and
   the `Move` variant.
-- `cam/native/cpp/bindings/py/cam_native_pybind.cpp` — dict ↔ struct
+- `src/cpp/bindings/py/cam_native_pybind.cpp` — dict ↔ struct
   conversion and module init.
-- `cam/native/core.py` — Python facade gating native access.
+- `src/python/cam/native/core.py` — Python facade gating native access.
 
 ## 5. Public surface
 
@@ -69,8 +67,8 @@ python tools/run_native_tests.py
 ```
 
 This configures with `-DMILLUI_NATIVE_TESTS=ON`, builds the `native_tests`
-target, and runs CTest. `cpp/tests/test_geometry.cpp` covers the `geom2d`
-primitives; `cpp/tests/test_post_gcode.cpp` covers emitter behavior. The
+target, and runs CTest. `src/cpp/tests/test_geometry.cpp` covers the `geom2d`
+primitives; `src/cpp/tests/test_post_gcode.cpp` covers emitter behavior. The
 end-to-end equivalence gate is the Python recipe suite
 (`python -m cli.recipes`), which byte-compares every recipe's `.nc`
 output.

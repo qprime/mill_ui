@@ -1,6 +1,6 @@
 # Recipe Outputs
 
-A recipe is a folder `recipes/<category>/<recipe>/` that directly holds at least one input file (`*.pml.yml` or `*.nest.yml`). Its category must be listed in `recipes/catalog.yml`, and its folder name must be unique across all categories. `validation/recipes.py` finds recipes; every recipe tool uses it.
+A recipe is a folder `recipes/<category>/<recipe>/` that directly holds at least one input file (`*.pml.yml` or `*.nest.yml`). Its category must be listed in `recipes/catalog.yml`, and its folder name must be unique across all categories. `src/python/validation/recipes.py` finds recipes; every recipe tool uses it.
 
 Every recipe commits its outputs under `<recipe>/output/`, including recipes with nesting sources. The recipe gate checks that the committed outputs, the recipe index and the feature guide are exactly what current code generates.
 

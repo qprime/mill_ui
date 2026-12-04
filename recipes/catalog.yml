@@ -29,27 +29,27 @@ guide:
     capabilities:
       - name: Profile
         summary: "Cut around a shape: outside, inside or on the line, through the sheet or to a depth."
-        spec: pml/syntax_spec.md#profile
+        spec: docs/contracts/pml_syntax.md#profile
         detect: [{node: Profile}, {value: {type: profile}}]
       - name: Tabs
         summary: Small bridges that keep a through-cut part attached to the sheet.
-        spec: pml/syntax_spec.md#profile
+        spec: docs/contracts/pml_syntax.md#profile
         detect: [{param: tab_count}]
       - name: Onion skin
         summary: A thin skin left under a through cut to hold the part.
-        spec: pml/syntax_spec.md#profile
+        spec: docs/contracts/pml_syntax.md#profile
         detect: [{param: onion_skin_mm}, {param: onion_skin}]
       - name: Waste cuts
         summary: Cuts that split the leftover sheet into usable offcuts.
-        spec: pml/syntax_spec.md#wastecuts
+        spec: docs/contracts/pml_syntax.md#wastecuts
         detect: [{node: WasteCuts}]
       - name: Nesting
         summary: Bin-pack parts onto sheets from a .nest.yml job, with the guillotine or maxrects algorithm.
-        spec: pml/nest_syntax_spec.md#algorithms
+        spec: docs/contracts/nest_syntax.md#algorithms
         detect: [{value: {algorithm: guillotine}}, {value: {algorithm: maxrects}}]
       - name: Nested part shapes
         summary: Rounded, round, polygonal and triangular parts in a nesting job.
-        spec: pml/nest_syntax_spec.md#parts-with-shape-primitives
+        spec: docs/contracts/nest_syntax.md#parts-with-shape-primitives
         detect:
           - {value: {type: RoundedRect}}
           - {value: {type: Circle}}
@@ -57,211 +57,211 @@ guide:
           - {value: {type: Triangle}}
       - name: Nested parts from templates
         summary: Nesting-job parts whose features come from a parametric template.
-        spec: pml/nest_syntax_spec.md#parts-with-templates
+        spec: docs/contracts/nest_syntax.md#parts-with-templates
         detect: [{param: template}]
       - name: Per-part holding override
         summary: A nesting-job part that holds with tabs or onion skin different from the job default.
-        spec: pml/nest_syntax_spec.md#per-part-override
+        spec: docs/contracts/nest_syntax.md#per-part-override
         detect: [{recipes: [nested_cabinet_job]}]
 
   - group: Pockets and recesses
     capabilities:
       - name: Pocket
         summary: Clear an enclosed area to a depth.
-        spec: pml/syntax_spec.md#pocket
+        spec: docs/contracts/pml_syntax.md#pocket
         detect: [{node: Pocket}, {value: {type: pocket}}]
       - name: Holes
         summary: Drilled or bored round holes.
-        spec: pml/syntax_spec.md#feature-types
+        spec: docs/contracts/pml_syntax.md#feature-types
         detect: [{value: {type: hole}}]
       - name: Hole grids
         summary: A rectangular array of holes.
-        spec: pml/syntax_spec.md#holegrid
+        spec: docs/contracts/pml_syntax.md#holegrid
         detect: [{node: HoleGrid}]
       - name: Rest pocketing
         summary: A smaller tool clears what the pocket tool could not reach.
-        spec: pml/syntax_spec.md#rest-pocketing
+        spec: docs/contracts/pml_syntax.md#rest-pocketing
         detect: [{param: rest_tool}]
       - name: Corner cleanup
         summary: A small tool sharpens a pocket's inside corners.
-        spec: pml/syntax_spec.md#corner-cleanup
+        spec: docs/contracts/pml_syntax.md#corner-cleanup
         detect: [{param: corner_cleanup}]
       - name: Dogbone and T-bone
         summary: Corner reliefs so a square part seats in a pocket.
-        spec: pml/syntax_spec.md#dogbone-fillets
+        spec: docs/contracts/pml_syntax.md#dogbone-fillets
         detect: [{param: dogbone}]
       - name: Rough and finish allowance
         summary: A roughing pass leaves stock for a finishing pass.
-        spec: pml/syntax_spec.md#edge
+        spec: docs/contracts/pml_syntax.md#edge
         detect: [{param: rough_allowance}, {param: finish_allowance}]
       - name: Islands
         summary: Areas a pocket leaves standing.
-        spec: pml/syntax_spec.md#island
+        spec: docs/contracts/pml_syntax.md#island
         detect: [{node: Island}]
       - name: Fixture keepouts
         summary: Clamp and fixture zones checked against every front-setup cutting segment.
-        spec: pml/syntax_spec.md#keepout
+        spec: docs/contracts/pml_syntax.md#keepout
         detect: [{node: Keepout}]
       - name: Holes inside a recess
         summary: Holes drilled through the floor of a pocket.
-        spec: pml/syntax_spec.md#feature-types
+        spec: docs/contracts/pml_syntax.md#feature-types
         detect: [{recipes: [recessed_mounting_plate]}]
       - name: Back-face machining
         summary: Features cut on the back of the sheet after a flip.
-        spec: pml/syntax_spec.md#two-sided-machining-face
+        spec: docs/contracts/pml_syntax.md#two-sided-machining-face
         detect: [{value: {face: back}}]
 
   - group: Edges
     capabilities:
       - name: Chamfer
         summary: An angled edge cut with a V-bit.
-        spec: pml/syntax_spec.md#chamfer
+        spec: docs/contracts/pml_syntax.md#chamfer
         detect: [{node: Chamfer}, {value: {treatment: chamfer}}]
       - name: Roundover
         summary: A rounded edge cut with a roundover bit.
-        spec: pml/syntax_spec.md#roundover
+        spec: docs/contracts/pml_syntax.md#roundover
         detect: [{node: Roundover}, {value: {treatment: roundover}}]
       - name: Raised-panel profiles
         summary: Flat gutters with V-bit slopes, V-grooves with pocketed fields, and plain V-grooves.
-        spec: pml/syntax_spec.md#raisedpanel
+        spec: docs/contracts/pml_syntax.md#raisedpanel
         detect: [{node: RaisedPanel}]
       - name: Edge cross-section callouts
         summary: Blueprint callouts that show an edge treatment's cross-section.
-        spec: pml/syntax_spec.md#edge
+        spec: docs/contracts/pml_syntax.md#edge
         detect: [{node: Edge}]
 
   - group: Shapes
     capabilities:
       - name: Rect, Circle
         summary: The basic part outlines.
-        spec: pml/syntax_spec.md#rect
+        spec: docs/contracts/pml_syntax.md#rect
         detect: [{node: Rect}, {node: Circle}]
       - name: RoundedRect, Ellipse, Polygon, Triangle
         summary: Outlines with rounded corners, curves or straight sides.
-        spec: pml/syntax_spec.md#roundedrect
+        spec: docs/contracts/pml_syntax.md#roundedrect
         detect: [{node: RoundedRect}, {node: Ellipse}, {node: Polygon}, {node: Triangle}]
       - name: Arch
         summary: A rectangle with an arched top.
-        spec: pml/syntax_spec.md#arch
+        spec: docs/contracts/pml_syntax.md#arch
         detect: [{node: Arch}]
       - name: Line, Polyline, Spline
         summary: Open paths for engraving and cutting.
-        spec: pml/syntax_spec.md#line--polyline--spline
+        spec: docs/contracts/pml_syntax.md#line--polyline--spline
         detect: [{node: Line}, {node: Polyline}, {node: Spline}]
 
   - group: Layout
     capabilities:
       - name: Frame, Inset
         summary: A border region and an inner region of a parent shape.
-        spec: pml/syntax_spec.md#frame
+        spec: docs/contracts/pml_syntax.md#frame
         detect: [{node: Frame}, {node: Inset}]
       - name: Split, SplitGrid, SplitHorizontal, SplitVertical
         summary: Divide a region into panels.
-        spec: pml/syntax_spec.md#split
+        spec: docs/contracts/pml_syntax.md#split
         detect: [{node: Split}, {node: SplitGrid}, {node: SplitHorizontal}, {node: SplitVertical}]
       - name: Grid, Place, AtPosition
         summary: Repeat children in a grid, or place them at given positions.
-        spec: pml/syntax_spec.md#grid
+        spec: docs/contracts/pml_syntax.md#grid
         detect: [{node: Grid}, {node: Place}, {node: AtPosition}]
       - name: Subtract, Shell
         summary: Cut one shape from another, or keep a wall of a given width.
-        spec: pml/syntax_spec.md#subtract
+        spec: docs/contracts/pml_syntax.md#subtract
         detect: [{node: Subtract}, {node: Shell}]
       - name: Reusable components
         summary: Named, parameterised pieces of PML used more than once.
-        spec: pml/syntax_spec.md#components
+        spec: docs/contracts/pml_syntax.md#components
         detect: [{param: components}]
 
   - group: Face decorations
     capabilities:
       - name: X-panel
         summary: Diagonal grooves across a panel.
-        spec: pml/syntax_spec.md#xpanel
+        spec: docs/contracts/pml_syntax.md#xpanel
         detect: [{node: XPanel}]
       - name: Louvers
         summary: Slats cut into the gaps of a horizontal split.
-        spec: pml/syntax_spec.md#splithorizontalgaps
+        spec: docs/contracts/pml_syntax.md#splithorizontalgaps
         detect: [{node: SplitHorizontalGaps}]
       - name: Wave
         summary: A wave texture across a face.
-        spec: pml/syntax_spec.md#wave
+        spec: docs/contracts/pml_syntax.md#wave
         detect: [{node: Wave}]
       - name: Lattice lines
         summary: Parallel or crossing grooves across a region.
-        spec: pml/syntax_spec.md#lines
+        spec: docs/contracts/pml_syntax.md#lines
         detect: [{node: Lines}]
       - name: Fluting
         summary: Parallel rounded grooves along a panel.
-        spec: pml/syntax_spec.md#fluting
+        spec: docs/contracts/pml_syntax.md#fluting
         detect: [{node: Fluting}]
       - name: Concentric border
         summary: Rings inset from a shape's edge.
-        spec: pml/syntax_spec.md#concentricborder
+        spec: docs/contracts/pml_syntax.md#concentricborder
         detect: [{node: ConcentricBorder}]
 
   - group: Mathematical patterns
     capabilities:
       - name: Curve families
         summary: Rose, spirograph, Lissajous, superformula and harmonograph curves.
-        spec: pml/syntax_spec.md#curve
+        spec: docs/contracts/pml_syntax.md#curve
         detect: [{node: Curve}]
       - name: Repeated curves and SVG stamps
         summary: Rotate, scale, and offset copies for rosettes, nested curves, and motif spirals.
-        spec: pml/syntax_spec.md#repeat
+        spec: docs/contracts/pml_syntax.md#repeat
         detect: [{node: Repeat}]
       - name: Phyllotaxis
         summary: Points on a sunflower spiral.
-        spec: pml/syntax_spec.md#phyllotaxis
+        spec: docs/contracts/pml_syntax.md#phyllotaxis
         detect: [{node: Phyllotaxis}]
       - name: Voronoi
         summary: Cells around seed points, engraved or pocketed.
-        spec: pml/syntax_spec.md#voronoi
+        spec: docs/contracts/pml_syntax.md#voronoi
         detect: [{node: Voronoi}]
       - name: String art
         summary: Chords between anchors on an outline.
-        spec: pml/syntax_spec.md#stringart
+        spec: docs/contracts/pml_syntax.md#stringart
         detect: [{node: StringArt}]
       - name: Concentric ripples
         summary: Rings that grow outward from a hole as well as inward from the edge.
-        spec: pml/syntax_spec.md#concentricborder
+        spec: docs/contracts/pml_syntax.md#concentricborder
         detect: [{recipes: [pattern_coasters]}]
       - name: Radial arrays
         summary: Pockets, ticks, labels or artwork repeated around a center.
-        spec: pml/syntax_spec.md#radial
+        spec: docs/contracts/pml_syntax.md#radial
         detect: [{node: Radial}]
 
   - group: Text, images and measurement
     capabilities:
       - name: Engraved text
         summary: Text engraved in a single-line font.
-        spec: pml/syntax_spec.md#engravetext
+        spec: docs/contracts/pml_syntax.md#engravetext
         detect: [{node: EngraveText}]
       - name: Engraving
         summary: Shallow marking along a shape's outline.
-        spec: pml/syntax_spec.md#engrave
+        spec: docs/contracts/pml_syntax.md#engrave
         detect: [{node: Engrave}, {value: {type: engrave}}]
       - name: SVG artwork from a file
         summary: Paths from an SVG file, engraved or pocketed.
-        spec: pml/syntax_spec.md#svgstamp
+        spec: docs/contracts/pml_syntax.md#svgstamp
         detect: [{node: SvgStamp}]
       - name: Measurement ticks
         summary: Ruler ticks and labels along an edge.
-        spec: pml/syntax_spec.md#measurementedge
+        spec: docs/contracts/pml_syntax.md#measurementedge
         detect: [{node: MeasurementEdge}]
       - name: Measurement grid, grid lines
         summary: A labelled measurement grid and plain grid lines.
-        spec: pml/syntax_spec.md#measurementgrid
+        spec: docs/contracts/pml_syntax.md#measurementgrid
         detect: [{node: MeasurementGrid}, {node: GridLines}]
 
   - group: Joinery and assemblies
     capabilities:
       - name: Box, carcass, cubby
         summary: Assemblies whose panels and joinery come from one block.
-        spec: pml/syntax_spec.md#assembly
+        spec: docs/contracts/pml_syntax.md#assembly
         detect: [{value: {type: box}}, {value: {type: carcass}}, {value: {type: cubby}}]
       - name: Finger, captured, dado, half-lap
         summary: Joinery that interlocks panel edges or seats one panel in another.
-        spec: pml/syntax_spec.md#joinery-types
+        spec: docs/contracts/pml_syntax.md#joinery-types
         detect:
           - {value: {joinery: finger}}
           - {value: {joinery: captured}}
@@ -275,26 +275,26 @@ guide:
           - {value: {internal_joinery: half_lap}}
       - name: Step, rabbet, butt
         summary: Joinery that steps, shoulders or butts panel edges.
-        spec: pml/syntax_spec.md#joinery-types
+        spec: docs/contracts/pml_syntax.md#joinery-types
         detect: [{value: {joinery: step}}, {value: {joinery: rabbet}}, {value: {joinery: butt}}]
       - name: Fixed shelves
         summary: Full-width fixed shelves inside a carcass.
-        spec: pml/syntax_spec.md#carcass-assembly
+        spec: docs/contracts/pml_syntax.md#carcass-assembly
         detect: [{param: fixed_shelves}]
       - name: Multi-sheet partitioning
         summary: Assembly panels split across sheets when they do not fit on one.
-        spec: pml/syntax_spec.md#multi-sheet-partitioning
+        spec: docs/contracts/pml_syntax.md#multi-sheet-partitioning
         detect: [{recipes: [base_cabinet]}]
 
   - group: Laminated beams
     capabilities:
       - name: Beam layers
         summary: A beam laminated from sheet layers.
-        spec: pml/syntax_spec.md#beam
+        spec: docs/contracts/pml_syntax.md#beam
         detect: [{node: Beam}]
       - name: Mortise, tenon, edge dado, rabbet, drill hole
         summary: Face, end and edge features cut into beam layers.
-        spec: pml/syntax_spec.md#beam-features
+        spec: docs/contracts/pml_syntax.md#beam-features
         detect:
           - {node: SquareMortise}
           - {node: Tenon}
@@ -304,47 +304,47 @@ guide:
           - {node: DrillHole}
       - name: Explicit layer specs
         summary: Beam layers given one by one instead of by count.
-        spec: pml/syntax_spec.md#explicit-layer-specs
+        spec: docs/contracts/pml_syntax.md#explicit-layer-specs
         detect: [{recipes: [side_table_frame]}]
       - name: Splicing beyond sheet length
         summary: Layers longer than the sheet, spliced with staggered butt joints.
-        spec: pml/syntax_spec.md#splicing
+        spec: docs/contracts/pml_syntax.md#splicing
         detect: [{recipes: [long_spliced_rail]}]
 
   - group: Relief
     capabilities:
       - name: Heightfield rough and finish
         summary: A relief carved from a height map with roughing and finishing tools.
-        spec: pml/syntax_spec.md#heightfield
+        spec: docs/contracts/pml_syntax.md#heightfield
         detect: [{node: Heightfield}]
 
   - group: Sheet and machine setup
     capabilities:
       - name: Margin, working-area dimensions
         summary: A clamp margin, or a sheet given by its cuttable area.
-        spec: pml/syntax_spec.md#working-area-dimensions
+        spec: docs/contracts/pml_syntax.md#working-area-dimensions
         detect: [{param: margin}, {param: working_width}]
       - name: Material
         summary: The stock material that selects feeds and speeds.
-        spec: pml/syntax_spec.md#document-structure
+        spec: docs/contracts/pml_syntax.md#document-structure
         detect: [{param: material}]
       - name: Kerf override
         summary: A tool kerf set in the document.
-        spec: pml/syntax_spec.md#document-structure
+        spec: docs/contracts/pml_syntax.md#document-structure
         detect: [{param: kerf}]
       - name: Safe Z
         summary: The retract height between cuts.
-        spec: pml/syntax_spec.md#retract-height-safe_z
+        spec: docs/contracts/pml_syntax.md#retract-height-safe_z
         detect: [{param: safe_z}]
       - name: Per-tool G-code files
         summary: One G-code file per tool instead of one per operation.
-        spec: pml/syntax_spec.md#g-code-output-modes
+        spec: docs/contracts/pml_syntax.md#g-code-output-modes
         detect: [{value: {gcode_output: per-tool}}]
       - name: Feed overrides
         summary: Spindle speed and feed rates set on a feature.
-        spec: pml/syntax_spec.md#feed-overrides
+        spec: docs/contracts/pml_syntax.md#feed-overrides
         detect: [{param: feeds}]
       - name: Spoilboard facing
         summary: Full-sheet facing passes with cooling retracts.
-        spec: pml/syntax_spec.md#surface-full-sheet-facing
+        spec: docs/contracts/pml_syntax.md#surface-full-sheet-facing
         detect: [{node: Surface}]

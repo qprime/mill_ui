@@ -11,7 +11,7 @@ into a dedicated build directory when compile_commands.json is absent.
 Examples:
     python tools/run_clang_tidy.py                  # full native tree
     python tools/run_clang_tidy.py --fix            # apply the mechanical fixes
-    python tools/run_clang_tidy.py cam/native/cpp/algo/plan_2d.cpp
+    python tools/run_clang_tidy.py src/cpp/algo/plan_2d.cpp
 """
 
 from __future__ import annotations
@@ -26,8 +26,8 @@ from pathlib import Path
 from clang_toolchain import resolve
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-NATIVE_ROOT = REPO_ROOT / "cam" / "native" / "cpp"
-DEFAULT_BUILD_DIR = REPO_ROOT / "build" / "native_tidy"
+NATIVE_ROOT = REPO_ROOT / "src" / "cpp"
+DEFAULT_BUILD_DIR = REPO_ROOT / "build" / "cpp-tidy"
 SOURCE_SUFFIXES = (".cpp",)
 
 
@@ -105,7 +105,7 @@ def main(argv: list[str]) -> int:
         prog="run_clang_tidy.py",
         description="Wrapper around clang-tidy for the mill_ui native sources.",
     )
-    parser.add_argument("targets", nargs="*", help="Files or dirs (default: cam/native/cpp).")
+    parser.add_argument("targets", nargs="*", help="Files or dirs (default: src/cpp).")
     parser.add_argument("--fix", action="store_true", help="Apply suggested fixes in place.")
     parser.add_argument(
         "--build-dir",

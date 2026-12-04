@@ -16,6 +16,7 @@ from cam.moves import (
     SetRpmMove,
 )
 from cam.native import core as native_core
+from core.work_coordinates import POSITION_PRECISION, WorkCoordinates
 
 if TYPE_CHECKING:
     from cam.model.machine import Machine
@@ -112,6 +113,8 @@ def _move_to_dict(
     margin_mm: float = 0.0,
     sheet_height: float | None = None,
     y_origin: str = "back",
+    *,
+    coordinates: WorkCoordinates | None = None,
 ) -> dict[str, Any]:
     if isinstance(m, CommentMove):
         return {"kind": "comment", "text": m.text}
@@ -119,22 +122,13 @@ def _move_to_dict(
         return {"kind": "set_rpm", "rpm": m.rpm}
     if isinstance(m, SetFeedMove):
         return {"kind": "set_feed", "feed": m.feed}
-    if isinstance(m, RapidMove):
-        x = None if m.x is None else m.x + margin_mm
-        if m.y is None:
-            y = None
-        else:
-            shifted = m.y + margin_mm
-            y = sheet_height - shifted if y_origin == "front" and sheet_height is not None else shifted
+    if isinstance(m, (RapidMove, CutMove)):
+        coordinates = coordinates or WorkCoordinates.for_sheet(margin_mm, sheet_height, y_origin)
+        x = None if m.x is None else coordinates.x(m.x)
+        y = None if m.y is None else coordinates.y(m.y)
+        if isinstance(m, CutMove):
+            return {"kind": "cut", "x": x, "y": y, "z": m.z, "feed": m.feed}
         return {"kind": "rapid", "x": x, "y": y, "z": m.z}
-    if isinstance(m, CutMove):
-        x = None if m.x is None else m.x + margin_mm
-        if m.y is None:
-            y = None
-        else:
-            shifted = m.y + margin_mm
-            y = sheet_height - shifted if y_origin == "front" and sheet_height is not None else shifted
-        return {"kind": "cut", "x": x, "y": y, "z": m.z, "feed": m.feed}
     if isinstance(m, RetractMove):
         return {"kind": "retract", "z": m.z}
     if isinstance(m, DwellMove):
@@ -157,7 +151,7 @@ def write_gcode(
     moves: Sequence[Move],
     *,
     unit: str = "mm",
-    prec: int = 3,
+    prec: int = POSITION_PRECISION,
     safe_z: float = 5.0,
     header: Sequence[str] | None = None,
     footer: Sequence[str] | None = None,
@@ -167,6 +161,7 @@ def write_gcode(
     margin_mm: float = 0.0,
     parking: ParkingRequest | None = None,
     machine_config: MachineConfig | None = None,
+    spindle_off: bool = False,
 ) -> str:
     if unit not in ("mm", "inch"):
         raise ValueError("unit must be 'mm' or 'inch'")
@@ -176,6 +171,12 @@ def write_gcode(
         raise ValueError("sheet_height is required when y_origin='front'")
 
     effective_header = header
+    if spindle_off:
+        if unit != "mm" or machine is not None or header is not None or footer is not None or parking is not None:
+            raise ValueError("Spindle-off output requires the standard G54 surface-marking setup")
+        if any(isinstance(move, SetRpmMove) for move in moves):
+            raise ValueError("Spindle-off output cannot contain spindle speed moves")
+        effective_header = [*DEFAULT_HEADER, "G54", "M5"]
     if parking is not None:
         work_system = str(machine_config.controller.get("work_coord_system", "G54")) if machine_config else "G54"
         if (
@@ -202,9 +203,8 @@ def write_gcode(
 
     effective_footer = footer or DEFAULT_FOOTER
 
-    move_dicts = [
-        _move_to_dict(m, margin_mm=margin_mm, sheet_height=sheet_height, y_origin=y_origin) for m in effective_moves
-    ]
+    coordinates = WorkCoordinates.for_sheet(margin_mm, sheet_height, y_origin)
+    move_dicts = [_move_to_dict(m, coordinates=coordinates) for m in effective_moves]
 
     program = native_core.post_gcode(
         move_dicts,

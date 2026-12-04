@@ -1,18 +1,19 @@
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sys
 from collections.abc import Mapping
-from dataclasses import replace
-from math import isfinite
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from cam.blueprint_plot import load_blueprint_outline
 from cam.compilation import CompilationContext, default_machine_name
 from cam.compilation import load_pml_asts as load_pml_asts
 from cam.pipeline import GcodeNameCollisionError, SheetRun, run_sheets, write_run_outputs
-from cam.plot import DEFAULT_STROKE_WIDTH_MM, PlotError, PlotOptions, compile_plot, load_plot_pml
+from cam.planner.passes.pen import MIN_PEN_CLEARANCE_MM, PlotError
+from cam.plot import PlotOptions, compile_plot, load_plot_pml
 from cam.post.gcode import ParkingError, ParkingRequest
 from cli.nest import nest_machining_job
 from cli.project import (
@@ -318,7 +319,8 @@ class PlotInputError(ValueError):
     pass
 
 
-def _plot_layout(input_path: Path, svg_stroke: str | None) -> LayoutAST:
+def _plot_layout(input_path: Path, machine: MachineConfig, args: argparse.Namespace) -> LayoutAST:
+    svg_stroke = args.plot_svg_stroke
     if input_path.suffix.lower() == ".svg":
         if not svg_stroke:
             raise PlotInputError("Blueprint plotting requires --plot-svg-stroke with a path ID")
@@ -327,54 +329,82 @@ def _plot_layout(input_path: Path, svg_stroke: str | None) -> LayoutAST:
         raise PlotInputError("--plot-svg-stroke requires a blueprint SVG input")
     if not input_path.name.lower().endswith((".pml.yml", ".pml", ".txt")):
         raise PlotInputError("Plot output requires one authored PML file or selected blueprint outline")
-    return load_plot_pml(input_path)
+    endmills, feeds = _load_tool_library(args)
+    return load_plot_pml(
+        input_path,
+        machine,
+        kerf_mm=args.kerf,
+        endmills=endmills,
+        feeds=feeds,
+        preset_path=Path(args.preset) if args.preset else None,
+        y_origin=args.y_origin,
+    )
 
 
 def _write_plot(input_files: list[Path], output_dir: Path, args: argparse.Namespace) -> None:
     if len(input_files) != 1:
         raise PlotInputError("Plot output requires exactly one input file")
     input_path = input_files[0]
-    machine = _load_machine(args.machine or default_machine_name())
+    machine_profile = args.machine or default_machine_name()
+    machine = _load_machine(machine_profile)
     if machine is None:
         raise PlotInputError("Plot output requires a machine configuration")
     try:
-        pen = load_pen(args.pen) if args.pen is not None else None
+        pen = load_pen("whiteboard-medium" if args.pen is None else args.pen)
     except ValueError as error:
         raise PlotInputError(str(error)) from error
-    ast = _plot_layout(input_path, args.plot_svg_stroke)
-    stroke = pen.mark_width_mm if pen is not None else args.plot_stroke_width
+    ast = _plot_layout(input_path, machine, args)
     options = PlotOptions(
-        DEFAULT_STROKE_WIDTH_MM if stroke is None else stroke,
-        args.y_origin,
+        y_origin=args.y_origin,
         show_start_label=input_path.suffix.lower() != ".svg",
+        clearance_mm=args.plot_clearance,
+        feature_ids=tuple(args.plot_feature),
+        guide_ids=tuple(args.plot_guide),
+        hatch=args.plot_hatch,
     )
-    result = compile_plot(ast, machine, options)
+    result = compile_plot(ast, machine, pen, options)
     try:
         output_dir.mkdir(parents=True)
     except OSError as error:
         raise PlotInputError(f"Plot output requires a new output directory: {error}") from error
     svg = output_dir / f"{input_path.stem}.plot.svg"
     program = output_dir / f"{input_path.stem}.plot.nc"
+    review = output_dir / f"{input_path.stem}.plot.json"
+    review_record = {
+        "schema_version": 1,
+        "machine_profile": machine_profile,
+        "program": program.name,
+        "preview": svg.name,
+        **asdict(result.review),
+    }
     svg.write_text(result.svg, encoding="utf-8")
+    review.write_text(json.dumps(review_record, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     staged = program.with_suffix(".tmp")
     try:
         staged.write_text(result.gcode, encoding="utf-8")
         staged.replace(program)
     finally:
         staged.unlink(missing_ok=True)
-    if pen is not None:
-        print(f"  Pen: {pen.name} ({pen.tool_id}, {pen.mark_width_mm:g} mm)", file=sys.stderr)
-    print(f"  {result.start}\n  Outputs: {program.name}, {svg.name}", file=sys.stderr)
+    print(f"  Pen: {pen.name} ({pen.tool_id}, {pen.mark_width_mm:g} mm)", file=sys.stderr)
+    print(
+        f"  {result.review.start}\n  Work clearance: {result.review.clearance_mm:g} mm"
+        f"\n  Outputs: {program.name}, {svg.name}, {review.name}",
+        file=sys.stderr,
+    )
 
 
 def _validate_plot_args(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
-    if not args.plot and any(value is not None for value in (args.pen, args.plot_stroke_width, args.plot_svg_stroke)):
-        parser.error("Pen and plot stroke options require --plot")
+    if not args.plot and (
+        args.pen is not None
+        or args.plot_clearance is not None
+        or args.plot_svg_stroke is not None
+        or args.plot_feature
+        or args.plot_guide
+        or args.plot_hatch
+    ):
+        parser.error("Pen and plot options require --plot")
     if args.plot and (not args.out or args.recipe or args.init_project or args.no_svg or args.no_clean):
         parser.error("--plot requires a new --out directory and writes an SVG preview")
-    width = args.plot_stroke_width
-    if width is not None and (not isfinite(width) or width <= 0):
-        parser.error("--plot-stroke-width must be finite and positive")
 
 
 def _validate_parking_args(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
@@ -428,6 +458,7 @@ def process_file(
             feeds=feeds,
             machine_config=machine_config,
             preset_path=Path(args.preset) if args.preset else None,
+            y_origin=args.y_origin,
         )
     else:
         raise ValueError(f"Unsupported input format: {input_name}; supply authored .pml.yml or .nest.yml")
@@ -457,6 +488,7 @@ def _load_recipe_source(
     feeds: list[FeedsEntry] | None = None,
     machine_config: MachineConfig | None = None,
     preset_path: Path | None = None,
+    y_origin: str = "back",
 ) -> tuple[list[LayoutAST], float | None, CompilationContext]:
     if source.name.endswith(".nest.yml"):
         job = parse_nest_yaml(source.read_text(encoding="utf-8"))
@@ -473,7 +505,13 @@ def _load_recipe_source(
             raise ValueError(f"{source.name}: nesting produced 0 sheets")
         return result["output"], kerf_mm if kerf_mm is not None else job.kerf_mm if job.kerf_explicit else None, context
     asts, context = load_pml_asts(
-        source, kerf_mm=kerf_mm, endmills=endmills, feeds=feeds, machine_config=machine_config, preset_path=preset_path
+        source,
+        kerf_mm=kerf_mm,
+        endmills=endmills,
+        feeds=feeds,
+        machine_config=machine_config,
+        preset_path=preset_path,
+        y_origin=y_origin,
     )
     return asts, kerf_mm, context
 
@@ -497,7 +535,13 @@ def write_recipe_outputs(
     source_kerfs = {}
     for source in recipe.sources:
         asts, source_kerf, context = _load_recipe_source(
-            source, kerf_mm, endmills=endmills, feeds=feeds, machine_config=machine_config, preset_path=preset_path
+            source,
+            kerf_mm,
+            endmills=endmills,
+            feeds=feeds,
+            machine_config=machine_config,
+            preset_path=preset_path,
+            y_origin=y_origin,
         )
         source_kerfs[source.name] = source_kerf
         source_runs = _compile(
@@ -564,6 +608,8 @@ Examples:
 
   python -m cli.mill --input /path/to/layout.pml.yml --out output/
 
+  python -m cli.mill --input door.pml.yml --out pen-output --plot --pen whiteboard-fine
+
   python -m cli.mill --project cabinet --input panel.pml.yml --kerf 3.175
 
   python -m cli.mill --recipe docs/recipes/doors/shaker_door
@@ -585,6 +631,9 @@ Output files:
                               feature counts, safe Z and kerf for the whole run
                               (multi-sheet: one entry per sheet under "sheets")
   manifest.json               Every sheet with its source (runs with more than one sheet)
+  {basename}.plot.nc          Pen program with clearance moves (--plot)
+  {basename}.plot.svg         Scale preview of the pen marks (--plot)
+  {basename}.plot.json        Selected pen, G54 entry, starting Z and clearance (--plot)
 
 Exit codes:
   0  success
@@ -644,11 +693,24 @@ Exit codes:
         type=float,
         help="Machine coordinates of the setup work zero in mm, required with --park",
     )
-    parser.add_argument("--plot", action="store_true", help="Compile a fixed-Z centerline plot")
-    pen_group = parser.add_mutually_exclusive_group()
-    pen_group.add_argument("--pen", metavar="ID", help="Select a pen from machines/pens.yml for the plot preview")
-    pen_group.add_argument(
-        "--plot-stroke-width", type=float, help="Plot preview stroke width in millimeters (default: 1)"
+    parser.add_argument("--plot", action="store_true", help="Compile surface marks at G54 Z0 with raised transfers")
+    parser.add_argument("--plot-hatch", action="store_true", help="Hatch selected flat-bottom recesses by depth")
+    parser.add_argument("--pen", metavar="ID", help="Select a pen from machines/pens.yml (default: whiteboard-medium)")
+    parser.add_argument(
+        "--plot-clearance",
+        type=float,
+        metavar="MM",
+        help=f"Work Z for pen lifts (minimum {MIN_PEN_CLEARANCE_MM:.3f} mm, default: sheet or machine safe Z)",
+    )
+    parser.add_argument(
+        "--plot-feature", action="append", default=[], metavar="ID", help="Plot only the specified resolved feature IDs"
+    )
+    parser.add_argument(
+        "--plot-guide",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="Include a zero-depth pocket as a perimeter guide",
     )
     parser.add_argument("--plot-svg-stroke", help="Select a closed path by its ID from a mill_ui blueprint SVG")
     parser.add_argument(

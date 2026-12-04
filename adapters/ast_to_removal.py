@@ -38,6 +38,8 @@ logger = logging.getLogger(__name__)
 def ast_to_removal_intents(
     ast: LayoutAST,
     warnings: list[str] | None = None,
+    *,
+    include_nominal_outlines: bool = False,
 ) -> list[RemovalIntent]:
     intents: list[RemovalIntent] = []
     keepouts: list[KeepoutRegion] = []
@@ -53,11 +55,15 @@ def ast_to_removal_intents(
             )
 
     for item in ast.items:
-        if item.kind != "shape" or not item.feature:
+        if item.kind != "shape" or (item.feature is None and not include_nominal_outlines):
             continue
 
         try:
-            intent = item_to_removal_intent(item, sheet_thickness_mm=ast.sheet.thickness_mm)
+            intent = (
+                item_to_removal_intent(item, sheet_thickness_mm=ast.sheet.thickness_mm)
+                if item.feature is not None
+                else _nominal_outline_intent(item)
+            )
             if intent.face == "front" and keepouts:
                 intent = replace(
                     intent,
@@ -72,6 +78,23 @@ def ast_to_removal_intents(
             continue
 
     return intents
+
+
+def _nominal_outline_intent(item: Item) -> RemovalIntent:
+    if item.geometry is None or item.placement is None:
+        raise ValueError(f"Outline {item.shape_id!r} requires geometry and placement")
+    geometry, center = item.geometry.data, item.placement.center_xy_mm
+    bounds = _geometry_to_bounds(item.type, geometry, center)
+    return RemovalIntent(
+        region_id=f"outline_{item.shape_id}" if item.shape_id else "outline",
+        hint_type=FeatureType.OUTLINE,
+        original_id=item.shape_id,
+        part_id=item.part_id,
+        bounds=bounds,
+        shape=item.type,
+        shape_geometry=_geometry_dict_to_shape_geometry(geometry, center, bounds),
+        depth_profile=DepthProfile.constant(z_top=0.0, z_bottom=0.0),
+    )
 
 
 def item_to_removal_intent(item: Item, sheet_thickness_mm: float) -> RemovalIntent:

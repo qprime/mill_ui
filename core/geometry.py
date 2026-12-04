@@ -37,7 +37,10 @@ def compute_shape_bounds(
         )
 
     if ShapeType.is_circle(shape_type):
-        diameter = float(geometry_data.get(GeometryKeys.DIAMETER_MM, 0.0))
+        if GeometryKeys.DIAMETER_MM in geometry_data:
+            diameter = float(geometry_data[GeometryKeys.DIAMETER_MM])
+        else:
+            diameter = 2 * float(geometry_data.get(GeometryKeys.RADIUS_MM, 0.0))
         radius = diameter / 2.0
         return Bounds2D(
             x_min=cx - radius,

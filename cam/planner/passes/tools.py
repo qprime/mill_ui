@@ -11,6 +11,7 @@ from shapely.geometry.base import BaseGeometry
 
 from cam.model.tool import Tool, ToolKind
 from cam.planner.params import MIN_STEPDOWN_MM, stepdown_for, stepover_for
+from config.machine_loader import Pen
 from layout_ast.layout import FeedsOverride, MachiningSpec
 
 
@@ -36,6 +37,10 @@ class ToolSelection:
     def __post_init__(self) -> None:
         for name in ("diameter", "rpm", "feed_xy", "feed_z", "depth_per_pass", "stepover_percent"):
             value = getattr(self, name)
+            if name == "rpm" and self.kind == "pen":
+                if value != 0:
+                    raise ValueError(f"Pen {self.name!r}: spindle must be off")
+                continue
             if value is not None and (not math.isfinite(value) or value <= 0):
                 raise ValueError(
                     f"{self.context_label} cutter {self.name!r}: {name} must be finite and positive, got {value}"
@@ -346,6 +351,22 @@ def pick_tool_for_engrave(tool_db: Sequence[ToolSelection]) -> ToolSelection:
     if not tool_db:
         raise ValueError("No configured engraving cutter")
     return tool_db[0]
+
+
+def select_pen(pen: Pen, capabilities: Mapping[str, float]) -> ToolSelection:
+    for key in ("feed_xy", "feed_z"):
+        feed = round(getattr(pen, key), 1)
+        limit = capabilities.get(f"max_{key}", math.inf)
+        if not 0 < feed <= limit:
+            raise ValueError(f"Pen {pen.tool_id!r}: emitted {key} must be positive and <= {limit:g} mm/min")
+    return ToolSelection(
+        name=pen.tool_id,
+        diameter=pen.mark_width_mm,
+        kind="pen",
+        rpm=0,
+        feed_xy=pen.feed_xy,
+        feed_z=pen.feed_z,
+    )
 
 
 def pick_tool_by_diameter(

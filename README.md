@@ -192,7 +192,7 @@ Domains define *where* to machine (bounded 2D regions with inset/offset/subtract
 | Command | Description |
 |---------|-------------|
 | `python -m cli.mill --project my_project` | Generate G-code and SVG blueprint |
-| `python -m cli.mill --input part.pml.yml --out plot-output --plot` | Generate a fixed-Z XY plot and preview |
+| `python -m cli.mill --input part.pml.yml --out plot-output --plot --pen whiteboard-fine` | Generate a pen plot, scale preview, and review record |
 | `python -m cli.mill --recipe docs/recipes/doors/shaker_door` | Run a recipe example |
 | `python -m cli.mill --init_project layout --sheet 1220x1220 --thickness 19` | Generate starter PML |
 | `python -m cli.nest job.nest.yml -o output/` | Run nesting |
@@ -214,11 +214,17 @@ system used to run each exported file. A missing setup value, unsafe height, or
 return outside the machine envelope prevents the export. See the
 [machine configuration guide](machines/README.md#parking).
 
-Plot output accepts one front-face rectangle, circle, or simple polygon from an existing PML file. Use a new output directory and select the target with `--machine`, for example `--machine genmitsu_4040_pro`. Plotting uses that profile's XY envelope. The program traces the design centerline at 300 mm/min. Position the fixed-height tip at the G54 start shown in the preview before running. `--plot-stroke-width` sets the centered SVG stroke in millimeters. The default is 1.0 mm, and the XY program is identical for different stroke widths.
+### Pen plots
 
-With `--plot`, use `--pen whiteboard-fine` or `--pen whiteboard-medium` to take the preview width from the [pen library](machines/pens.yml). The initial widths are nominal estimates of 0.5 mm and 1.0 mm. Use either `--pen` or `--plot-stroke-width` to set the preview width.
+Use `--plot` with an authored PML design and a new output directory. The planner traces finished profile edges, pocket perimeters and island boundaries, and ordered engraving strokes at design scale. Layouts consisting of outlines without machining features plot those outlines. Repeat `--plot-feature ID` to restrict output to specific resolved features. Zero-depth pockets are omitted by default. Add `--plot-guide ID` to include one as a perimeter guide. Unsupported selected features stop compilation.
 
-To plot a generated blueprint, use `--input blueprint.svg --out plot-output --plot --plot-svg-stroke <path-id>`. Select a unique, closed SVG path by its `id`. The preview shows the selected outline at physical scale with its lower-left bounds as the plot origin. This mode accepts generated blueprints with uniform millimeter scale and an untransformed path.
+Select `--pen whiteboard-fine` or `--pen whiteboard-medium` (the default). The selected profile supplies the mark width and feeds. To migrate from `--plot-stroke-width`, select or configure a pen with the desired width. Set the work clearance with `--plot-clearance MM` or use the sheet's `safe_z`, then the selected machine's default. [Pen library](machines/pens.yml)
+
+Add `--plot-hatch` to mark selected flat-bottom recesses with 45° lines. Authored depths up to 2, 4, and 6 mm use base spacings of 6, 4, and 3 mm, respectively. Deeper recesses use a base spacing of 2 mm. If three times the pen's mark width exceeds 2 mm, all spacings increase by the same amount to reach that minimum. Hatch marks stay inside each recess and clear of islands and holes. If the sheet-wide row grid misses a recess that can fit a mark, the planner shifts the grid for that recess and keeps its angle and spacing. Zero-depth guides and through pockets keep their perimeter strokes.
+
+To plot a generated blueprint, use `--input blueprint.svg --out plot-output --plot --plot-svg-stroke <path-id>`. Select a unique, untransformed closed path in a blueprint with uniform millimeter scale. The selected outline keeps its scale and uses its lower-left bounds as the work origin by default.
+
+The output directory contains matching `.plot.nc`, `.plot.svg`, and `.plot.json` files. The review record gives the selected pen, width, G54 entry XY, required start Z, and clearance. Check the installed pen, material, fixture clearance, and work zero before running. For an attended gSender run, position the pen at the declared G54 entry XY and touch off at work Z0 before starting with the spindle off. The file marks from that position, lifts for each transfer, and finishes raised at the last stroke. For Sender, pass the entry and clearance to a managed marker run. Sender checks the live envelope, moves to the entry, and returns raised to work X0 Y0 after completion. Recompile and approve previous fixed-height jobs under the new contract. [Run and review contract](docs/invariants/gcode.md#pen-plot-output)
 
 ## Project Structure
 

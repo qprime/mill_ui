@@ -296,8 +296,30 @@ def load_pml_asts(
     feeds: list[FeedsEntry] | None = None,
     machine_config: MachineConfig | None = None,
     preset_path: Path | None = None,
+    y_origin: str = "back",
 ) -> tuple[list[LayoutAST], CompilationContext]:
     parsed = replace(parse_pml_yaml(source.read_text(encoding="utf-8")), source_dir=str(source.parent.resolve()))
+    return resolve_pml_for_machining(
+        parsed,
+        kerf_mm=kerf_mm,
+        endmills=endmills,
+        feeds=feeds,
+        machine_config=machine_config,
+        preset_path=preset_path,
+        y_origin=y_origin,
+    )
+
+
+def resolve_pml_for_machining(
+    parsed: CompositionalLayoutAST,
+    *,
+    kerf_mm: float | None = None,
+    endmills: list[Endmill] | None = None,
+    feeds: list[FeedsEntry] | None = None,
+    machine_config: MachineConfig | None = None,
+    preset_path: Path | None = None,
+    y_origin: str = "back",
+) -> tuple[list[LayoutAST], CompilationContext]:
     spec = profile_machining_spec(parsed.machining, parsed.root)
     context = compilation_context(
         parsed.sheet.material,
@@ -312,11 +334,15 @@ def load_pml_asts(
         ),
     )
     clearance = context.clearance() if requires_machining_clearance(parsed.root) else None
-    return resolve_machining_layout(parsed, context, clearance), context
+    return resolve_machining_layout(parsed, context, clearance, y_origin=y_origin), context
 
 
 def resolve_machining_layout(
-    parsed: CompositionalLayoutAST, context: CompilationContext, clearance: MachiningClearance | None
+    parsed: CompositionalLayoutAST,
+    context: CompilationContext,
+    clearance: MachiningClearance | None,
+    *,
+    y_origin: str = "back",
 ) -> list[LayoutAST]:
     from adapters.ast_to_removal import ast_to_removal_intents
     from cam.planner.passes.merge_shared_edges import ProfileClearanceError
@@ -327,7 +353,7 @@ def resolve_machining_layout(
 
     attempts: list[dict[str, Any]] = []
     for attempt in range(4):
-        resolved = resolve_layout_multi(parsed, machining_clearance=clearance)
+        resolved = resolve_layout_multi(parsed, machining_clearance=clearance, y_origin=y_origin)
         auto = any(ast.config.get("layout_gaps") for ast in resolved)
         if not auto:
             return resolved

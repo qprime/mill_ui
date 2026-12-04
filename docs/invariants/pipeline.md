@@ -24,7 +24,7 @@
 
 ## Always Go Through RemovalIntent IR
 
-The [fixed-Z plot output](gcode.md#fixed-z-plot-output) uses the layout resolver and adapts its nominal outline through `RemovalIntent`. Its postprocessor validates and emits a rounded XY contour shared by the program and preview. The machining planner and cutter selection apply to the milling pipeline described here.
+Pen plots use the ordinary PML layout resolver and `RemovalIntent` adapter. Selected SVG outlines enter at LayoutAST after SVG selection and coordinate mapping. At the planning boundary, selected feature identities and authored depths accompany their ordered work-coordinate strokes. A zero-depth pocket becomes a perimeter guide when explicitly requested. If island subtraction removes an entire selected pocket, the resolver retains its identity and the plot fails with a diagnostic. Pen-specific tool selection supplies mark width and feeds, and any layout packing uses the milling cutter clearance. The same validated, rounded plan supplies the scale preview and the shared engraving motion and G-code writer. [Pen plot output](gcode.md#pen-plot-output)
 
 **Wrong:**
 ```python

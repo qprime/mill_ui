@@ -154,6 +154,13 @@ class Feature:
 
 
 @dataclass(frozen=True)
+class UnresolvedFeature:
+    shape_id: str
+    feature: Feature
+    reason: str
+
+
+@dataclass(frozen=True)
 class Item:
     kind: str
     type: str
@@ -193,6 +200,7 @@ class LayoutAST:
     config: dict[str, Any] = field(default_factory=dict)
     machining_clearance: MachiningClearance | None = None
     machining: MachiningSpec = field(default_factory=MachiningSpec)
+    unresolved_features: tuple[UnresolvedFeature, ...] = ()
 
     def face_items(self, face: str) -> tuple[Item, ...]:
         return tuple(i for i in self.items if item_face(i) == face)

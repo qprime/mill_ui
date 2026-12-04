@@ -80,6 +80,11 @@ def write_machining_configuration(root: Path) -> Path:
     }
     files = {
         "defaults.yml": {"machine": "test_router", "recipe_machine": "test_router"},
+        "pens.yml": {
+            "pens": {
+                "whiteboard-medium": {"name": "Medium marker", "mark_width_mm": 1.0, "feed_xy": 300, "feed_z": 100},
+            }
+        },
         "cnc/test_router.yml": machine,
         "endmills.yml": {"endmills": endmills},
         "cutting_presets/test_cutting.yml": {

@@ -10,7 +10,7 @@ The SVG generation system converts LayoutAST to visual blueprints via DiagramIR.
 
 Pipeline: `LayoutAST -> DiagramIR -> SVG`
 
-SVG-5 applies to layout blueprints. The [fixed-Z plot preview](gcode.md#fixed-z-plot-output) depicts the validated, rounded contour shared with the plot program. Its viewport contains the full centered stroke and retains one millimeter per SVG user unit.
+SVG-5 applies to layout blueprints. A pen preview uses one SVG `polyline` per ordered marking stroke with the same rounded G54 XY vertices used to emit the program. The parent group maps work Y up to SVG Y down and applies the selected pen's centered mark width. Raised transfers are absent from the drawing. The viewport contains the full stroke width and retains one millimeter per SVG user unit. [Pen plot output](gcode.md#pen-plot-output)
 
 ---
 

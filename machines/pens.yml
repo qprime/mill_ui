@@ -1,8 +1,12 @@
-# Nominal line widths for previews. Use measured marks to calibrate them.
+# Nominal mark widths in mm and motion feeds in mm/min.
 pens:
   whiteboard-fine:
     name: Fine whiteboard marker
     mark_width_mm: 0.5
+    feed_xy: 300
+    feed_z: 100
   whiteboard-medium:
     name: Medium whiteboard marker
     mark_width_mm: 1.0
+    feed_xy: 300
+    feed_z: 100

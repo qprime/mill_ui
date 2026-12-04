@@ -237,6 +237,14 @@ class Pen:
     tool_id: str
     name: str
     mark_width_mm: float
+    feed_xy: float
+    feed_z: float
+
+    def __post_init__(self) -> None:
+        for key in ("mark_width_mm", "feed_xy", "feed_z"):
+            value = getattr(self, key)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f"Pen {self.tool_id!r} requires a finite positive {key}")
 
 
 @dataclass(frozen=True)
@@ -529,10 +537,7 @@ def load_pen(tool_id: str) -> Pen:
     name = item.get("name")
     if not isinstance(name, str) or not name.strip():
         raise ValueError(f"{path}: pen {tool_id!r} requires a name")
-    width = item.get("mark_width_mm")
-    if isinstance(width, bool) or not isinstance(width, (int, float)) or not math.isfinite(width) or width <= 0:
-        raise ValueError(f"{path}: pen {tool_id!r} requires a finite positive mark_width_mm")
-    return Pen(tool_id, name, float(width))
+    return Pen(tool_id, name, item.get("mark_width_mm", 0.0), item.get("feed_xy", 0.0), item.get("feed_z", 0.0))
 
 
 def list_available_machines() -> list[str]:

@@ -90,13 +90,17 @@ one circuit with the requested entry and exit tapers at its declared start.
 - All feed rates (F parameter) must be positive
 - Zero or negative feed = machine error
 
-## Fixed-Z plot output
+## Pen plot output
 
-Plotting uses one continuous design centerline. The operator sets the tip height and positions it at the G54 start shown in the preview and CLI diagnostics. The generated program contains XY motion with a positive feed and zero Z moves, spindle starts, homing, or parking moves.
+The starting state is the declared entry XY at G54 work Z0 with the spindle off. The first motion is a measurable XY marking move from that entry. Marks follow their ordered centerlines at work Z0. Transfers between strokes lift vertically to the work clearance, cross in XY at clearance, and lower vertically. The final motion raises the pen to clearance at the last stroke. The program explicitly stops the spindle and issues zero spindle-start commands.
 
-The emitted contour must fit inside both the sheet working area and the selected machine's XY envelope at 0.001 mm output precision. Plot mode uses the machine profile's travel limits independently of stock material and milling presets. The operator establishes the G54 origin and verifies clearance on the installed machine. Milling retains the safe-Z and spindle requirements above.
+At 0.001 mm output precision, all marks and XY transfers must fit the sheet working area and avoid authored keepouts. Closed profile, pocket, and layout boundaries must still enclose area after rounding. The motion spans must fit the selected machine's travel. The emitted clearance must be at least 0.041 mm for Sender's managed entry and return. The operator establishes the G54 origin and verifies the physical setup, including the installed pen, material, and fixture clearance. Sender checks actual machine positions using the live G54 offset and validates its managed approach and return before moving.
 
-The SVG depicts the emitted contour at physical scale and pads the viewBox to fit the centered stroke. Stroke width leaves the program bytes unchanged. Plot input and output-directory errors exit with code `1`. Plot design rejections exit with code `3` and publish no program.
+Compile review is in the versioned `.plot.json` sidecar. It identifies the `machine_profile`, exact companion `program` and `preview` filenames, `tool_id`, `tool_name`, `mark_width_mm`, `work_coordinate_system`, `entry_xy_mm` in X/Y order, `start_z_mm`, `clearance_mm`, and `spindle`. The selected pen width applies to the centered SVG strokes. An approval binds the review values and the exact NC and SVG bytes. Recompile and approve jobs from the fixed-height workflow before sending them. [Sentinel Live review integration](https://github.com/qprime/sentinel-live/issues/19)
+
+For a Sender managed marker run, pass `entry_xy_mm` as `entry_x_mm` and `entry_y_mm`, and `clearance_mm` as `retract_z_mm`. Sender positions the pen at the entry on work Z0 and returns raised to work X0 Y0 after normal completion. For an attended gSender run, position the pen at the declared entry XY and work Z0 before pressing Run. After the file ends raised, handle any subsequent return separately. [Sender managed runs](https://github.com/qprime/SentinelSender/issues/31)
+
+Plot input and output-directory errors exit with code `1`. Plot design rejections exit with code `3` and publish no program.
 
 ---
 

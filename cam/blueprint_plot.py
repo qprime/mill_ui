@@ -4,7 +4,7 @@ from math import isclose, isfinite
 from pathlib import Path
 from xml.etree.ElementTree import Element, ParseError, parse
 
-from cam.plot import POSITION_PRECISION, PlotError
+from cam.planner.passes.pen import POSITION_PRECISION, PlotError
 from core.constants import ShapeType
 from generators.svg.parser import SVGParseError, parse_svg_path
 from layout_ast.layout import Geometry, Item, LayoutAST, Placement, Sheet

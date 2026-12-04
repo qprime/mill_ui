@@ -8,7 +8,7 @@ This directory contains configuration files for CNC machines, endmills, pens, an
 machines/
 ├── README.md           # This file
 ├── endmills.yml        # Endmill/bit library
-├── pens.yml            # Pen library with nominal mark widths
+├── pens.yml            # Pen library with nominal mark widths and feeds
 ├── spindles.yml        # Spindle specifications
 ├── defaults.yml        # Production/recipe machine selection
 ├── cutting_presets/    # Material role assignments and cutting parameters
@@ -169,6 +169,10 @@ spindle dwell. Estimated times exclude acceleration, manual tool changes,
 stock handling and physical cutting trials. See
 [recipe timing evidence](../docs/evidence/altmill_recipe_tooling/timings.csv)
 for every recipe's captured baseline and revised estimate.
+
+## Pen profiles
+
+`pens.yml` maps selectable tool IDs to a display `name`, a nominal `mark_width_mm`, and positive `feed_xy` and `feed_z` values in mm/min. The feeds apply while marking and lowering to the surface, respectively. Pen programs use spindle-off mode.
 
 ## Spindle Schema
 

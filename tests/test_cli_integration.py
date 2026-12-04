@@ -3,10 +3,13 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from itertools import pairwise
+from math import hypot, sqrt
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import pytest
+from shapely.geometry import LineString, Point, Polygon, box
 
 pytestmark = pytest.mark.usefixtures("machining_config")
 
@@ -215,6 +218,57 @@ def test_cli_design_error_exits_3_and_lists_errors(tmp_path: Path):
     assert (out_dir / "part.pml.svg").exists()
 
 
+def _read_plot(out: Path):
+    review = json.loads(next(out.glob("*.plot.json")).read_text())
+    preview = ET.parse(out / review["preview"]).getroot()
+    program = (out / review["program"]).read_text()
+    marks = preview.find("{*}g")
+    assert marks is not None
+    strokes = [
+        [tuple(map(float, point.split(","))) for point in path.attrib["points"].split()]
+        for path in marks.findall("{*}polyline")
+    ]
+    assert float(marks.attrib["stroke-width"]) == review["mark_width_mm"]
+    assert review["schema_version"] == 1
+    assert review["machine_profile"] in {"test_router", "plot_router"}
+    assert review["work_coordinate_system"] == "G54"
+    assert review["spindle"] == "off"
+    assert review["start_z_mm"] == 0
+    assert tuple(review["entry_xy_mm"]) == strokes[0][0]
+    x, y = (float(axis) for axis in review["entry_xy_mm"])
+    z = review["start_z_mm"]
+    motion = []
+    drawn = []
+    for line in program.splitlines():
+        words = line.split()
+        if words[0] in {"G0", "G1"}:
+            motion.append(line)
+            axes = {word[0]: float(word[1:]) for word in words[1:]}
+            if "Z" in axes:
+                assert "X" not in axes and "Y" not in axes
+                z = axes["Z"]
+                if words[0] == "G0":
+                    assert z == review["clearance_mm"]
+                else:
+                    assert z == 0
+                continue
+            target = axes["X"], axes["Y"]
+            if words[0] == "G1":
+                assert z == 0
+                drawn.append(((x, y), target))
+            else:
+                assert z == review["clearance_mm"]
+            x, y = target
+        else:
+            assert words[0] not in {"M3", "M4"}
+    assert motion[0].startswith("G1 X")
+    assert drawn[0][0] != drawn[0][1]
+    assert drawn == [pair for stroke in strokes for pair in pairwise(stroke)]
+    assert motion[-1] == f"G0 Z{review['clearance_mm']:.3f}"
+    assert (x, y) == strokes[-1][-1]
+    return review, preview, strokes, motion
+
+
 @pytest.mark.parametrize("profile_child", [False, True])
 def test_plot_rectangle_closes_on_design_centerline(tmp_path: Path, profile_child: bool):
     source = _write_simple_profile(tmp_path)
@@ -228,73 +282,75 @@ def test_plot_rectangle_closes_on_design_centerline(tmp_path: Path, profile_chil
     out = tmp_path / "plot"
     result = _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot"])
     assert result.stdout == ""
-    program = (out / "part.pml.plot.nc").read_text()
-    assert "Z" not in program
-    assert "M3" not in program and "M4" not in program
-    moves = [line for line in program.splitlines() if line.startswith("G1 ")]
-    assert len(moves) == 5
-    assert moves[0] == moves[-1]
-    corners = [tuple(float(word[1:]) for word in line.split()[1:]) for line in moves]
-    assert max(p[0] for p in corners) - min(p[0] for p in corners) == 200
-    assert max(p[1] for p in corners) - min(p[1] for p in corners) == 150
-    preview = ET.parse(out / "part.pml.plot.svg")
-    assert preview.find("{*}g/{*}polygon") is not None
-    start = "Start G54 X125.000 Y250.000 mm"
+    review, preview, strokes, motion = _read_plot(out)
+    assert strokes == [[(125, 250), (325, 250), (325, 400), (125, 400), (125, 250)]]
+    assert len(motion) == 5
+    assert review["tool_id"] == "whiteboard-medium"
+    start = "Start G54 X125.000 Y250.000 Z0.000 mm"
     assert preview.findtext("{*}text") == start
     assert start in result.stderr
 
 
 @pytest.mark.parametrize("size", ["diameter: 50mm", "radius: 25mm"])
-def test_plot_circle_stroke_width_only_changes_svg(tmp_path: Path, size: str):
+def test_plot_circle_retains_scale(tmp_path: Path, size: str):
     source = tmp_path / "circle.pml.yml"
     source.write_text(
         "Sheet: {width: 200mm, height: 200mm, thickness: 19mm}\n"
         f"children:\n- Circle: {{id: plotted-circle, {size}}}\n"
     )
-    default, thin, wide = (tmp_path / name for name in ("default", "thin", "wide"))
-    args = ["-m", "cli.mill", "--input", str(source), "--plot"]
-    _run_cli([*args, "--out", str(default)])
-    _run_cli([*args, "--out", str(thin), "--plot-stroke-width", "0.5"])
-    _run_cli([*args, "--out", str(wide), "--plot-stroke-width", "160"])
-    program = (default / "circle.pml.plot.nc").read_text()
-    assert program == (thin / "circle.pml.plot.nc").read_text()
-    assert "I25.000 J0" in program and "I-25.000 J0" in program
-    assert 'r="25.000"' in (default / "circle.pml.plot.svg").read_text()
-    assert 'stroke-width="1"' in (default / "circle.pml.plot.svg").read_text()
-    assert 'stroke-width="0.5"' in (thin / "circle.pml.plot.svg").read_text()
-    assert program == (wide / "circle.pml.plot.nc").read_text()
-    wide_view = ET.parse(wide / "circle.pml.plot.svg").getroot()
-    assert wide_view.findtext("{*}text") == "Start G54 X75.000 Y100.000 mm"
-    x, y, width, height = map(float, wide_view.attrib["viewBox"].split())
-    assert x < -5 and x + width > 205
-    assert y < -5 and y + height > 205
-    assert float(wide_view.attrib["width"].removesuffix("mm")) == width
-    assert float(wide_view.attrib["height"].removesuffix("mm")) == height
+    out = tmp_path / "plot"
+    _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot"])
+    _, preview, (stroke,), _ = _read_plot(out)
+    assert stroke[0] == stroke[-1] == (75, 100)
+    xs, ys = zip(*stroke, strict=True)
+    assert (min(xs), max(xs), min(ys), max(ys)) == (75, 125, 75, 125)
+    assert all(abs((x - 100) ** 2 + (y - 100) ** 2 - 625) < 0.04 for x, y in stroke)
+    _, _, width, height = map(float, preview.attrib["viewBox"].split())
+    assert float(preview.attrib["width"].removesuffix("mm")) == width
+    assert float(preview.attrib["height"].removesuffix("mm")) == height
 
 
 def test_plot_selects_pen_from_library(tmp_path: Path, machining_config: Path):
     (machining_config / "pens.yml").write_text(
         "pens:\n"
-        "  test-fine: {name: Test fine pen, mark_width_mm: 0.4}\n"
-        "  test-medium: {name: Test medium pen, mark_width_mm: 0.9}\n"
+        "  test-fine: {name: Test fine pen, mark_width_mm: 0.4, feed_xy: 250, feed_z: 75}\n"
+        "  test-medium: {name: Test medium pen, mark_width_mm: 0.9, feed_xy: 350, feed_z: 90}\n"
     )
     source = _write_simple_profile(tmp_path)
     args = ["-m", "cli.mill", "--input", str(source), "--plot"]
     fine, medium = tmp_path / "fine", tmp_path / "medium"
-    fine_result = _run_cli([*args, "--out", str(fine), "--pen", "test-fine"])
-    medium_result = _run_cli([*args, "--out", str(medium), "--pen", "test-medium"])
-
-    assert "Test fine pen" in fine_result.stderr
-    assert "Test medium pen" in medium_result.stderr
-    assert 'stroke-width="0.4"' in (fine / "part.pml.plot.svg").read_text()
-    assert 'stroke-width="0.9"' in (medium / "part.pml.plot.svg").read_text()
-    assert (fine / "part.pml.plot.nc").read_bytes() == (medium / "part.pml.plot.nc").read_bytes()
+    for out, tool_id in [(fine, "test-fine"), (medium, "test-medium")]:
+        _run_cli([*args, "--out", str(out), "--pen", tool_id])
+    fine_review, _, fine_strokes, fine_motion = _read_plot(fine)
+    medium_review, _, medium_strokes, medium_motion = _read_plot(medium)
+    assert (fine_review["tool_id"], fine_review["mark_width_mm"]) == ("test-fine", 0.4)
+    assert (medium_review["tool_id"], medium_review["mark_width_mm"]) == ("test-medium", 0.9)
+    assert fine_strokes == medium_strokes
+    assert fine_motion[0].endswith("F250.0")
+    assert medium_motion[0].endswith("F350.0")
 
     rejected = tmp_path / "rejected"
     result = _run_cli([*args, "--out", str(rejected), "--pen", "missing"], check=False)
     assert result.returncode == 1
     assert "Available pens: test-fine, test-medium" in result.stderr
     assert not rejected.exists()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"), [("mark_width_mm", 0), ("feed_xy", ".inf"), ("feed_z", "true"), ("feed_z", 0.01)]
+)
+def test_plot_rejects_invalid_pen_settings(tmp_path: Path, machining_config: Path, field: str, value):
+    settings = {"name": "Test pen", "mark_width_mm": 0.4, "feed_xy": 250, "feed_z": 75, field: value}
+    fields = "\n".join(f"    {key}: {setting}" for key, setting in settings.items())
+    (machining_config / "pens.yml").write_text(f"pens:\n  test-pen:\n{fields}\n")
+    source = _write_simple_profile(tmp_path)
+    out = tmp_path / "plot"
+    result = _run_cli(
+        ["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot", "--pen", "test-pen"], check=False
+    )
+    assert result.returncode in (1, 3)
+    assert "Pen 'test-pen'" in result.stderr and field in result.stderr
+    assert not out.exists()
 
 
 def test_plot_rejection_never_emits_a_program(tmp_path: Path):
@@ -307,33 +363,38 @@ def test_plot_rejection_never_emits_a_program(tmp_path: Path):
     assert not out.exists()
 
 
-@pytest.mark.parametrize(
-    "children",
-    [
-        "- Rect: {}\n- Circle: {diameter: 20mm}",
-        "- RoundedRect: {radius: 10mm}",
-        "- Rect:\n    children:\n    - Rect: {at: {x: 35mm, y: 35mm, width: 10mm, height: 10mm}}",
-    ],
-)
-def test_plot_rejects_unsupported_geometry(tmp_path: Path, children: str):
-    source = tmp_path / "part.pml.yml"
-    source.write_text(f"Sheet: {{width: 140mm, height: 120mm, thickness: 6mm}}\nchildren:\n{children}\n")
+def test_plot_rejects_unsupported_selected_feature(tmp_path: Path):
+    source = _write_simple_profile(tmp_path)
+    source.write_text(
+        SIMPLE_PROFILE_PML
+        + """
+- Circle:
+    id: bore
+    diameter: 10mm
+    feature: {type: hole, depth: 3mm}
+    at: {x: 100mm, y: 100mm}
+"""
+    )
     out = tmp_path / "plot"
-    result = _run_cli(["-m", "cli.mill", "--plot", "--input", str(source), "--out", str(out)], check=False)
+    args = ["-m", "cli.mill", "--plot", "--input", str(source), "--out", str(out)]
+    result = _run_cli(args, check=False)
     assert result.returncode == 3, result.stderr
-    assert "single front-face" in result.stderr or "exactly one shape" in result.stderr
+    assert "'bore' has no supported pen layout" in result.stderr
     assert not out.exists()
+    _run_cli([*args, "--plot-feature", "part"])
+    assert len(_read_plot(out)[2]) == 1
 
 
 @pytest.mark.parametrize("machine_limit", [False, True])
 def test_plot_rejects_out_of_bounds_after_rounding(tmp_path: Path, machining_config: Path, machine_limit: bool):
     source = tmp_path / "part.pml.yml"
     machine = machining_config / "cnc/plot_router.yml"
-    machine.write_text("name: Plot router\nenvelope: {x_min: 0, y_min: 0, x_max: 44.9996, y_max: 100}\n")
-    margin, center = ("0", "34.99959") if machine_limit else ("10.0004", "10.00001")
+    travel = "20.0006" if machine_limit else "100"
+    machine.write_text(f"name: Plot router\nenvelope: {{x_min: 0, y_min: 0, x_max: {travel}, y_max: 100}}\n")
+    margin, position = ("0", "20.0003") if machine_limit else ("10.0004", "10.0003")
     source.write_text(
         f"Sheet: {{width: 140mm, height: 120mm, thickness: 6mm, margin: {margin}mm}}\n"
-        f"children:\n- Rect: {{at: {{x: {center}mm, y: 35mm, width: 20mm, height: 20mm}}}}\n"
+        f"children:\n- Rect: {{at: {{x: {position}mm, y: 35mm, width: 20.00049mm, height: 20mm}}}}\n"
     )
     out = tmp_path / "plot"
     result = _run_cli(
@@ -341,13 +402,15 @@ def test_plot_rejects_out_of_bounds_after_rounding(tmp_path: Path, machining_con
         check=False,
     )
     assert result.returncode == 3
-    assert ("effective envelope x_max" if machine_limit else "sheet working area") in result.stderr
+    assert ("X span" if machine_limit else "sheet working area") in result.stderr
     assert not out.exists()
 
 
-def test_plot_uses_machine_envelope_without_a_cutting_preset(tmp_path: Path, machining_config: Path):
+def test_plot_uses_machine_span_without_assuming_g54_offset_or_requiring_a_preset(
+    tmp_path: Path, machining_config: Path
+):
     (machining_config / "cnc/plot_router.yml").write_text(
-        "name: Plot router\nenvelope: {x_min: 0, y_min: 0, x_max: 400, y_max: 400}\n"
+        "name: Plot router\nenvelope: {x_min: -400, y_min: -400, x_max: 0, y_max: 0}\n"
     )
     source = tmp_path / "part.pml.yml"
     source.write_text(
@@ -356,7 +419,29 @@ def test_plot_uses_machine_envelope_without_a_cutting_preset(tmp_path: Path, mac
     )
     out = tmp_path / "plot"
     _run_cli(["-m", "cli.mill", "--plot", "--input", str(source), "--out", str(out), "--machine", "plot_router"])
-    assert (out / "part.pml.plot.nc").is_file()
+    assert _read_plot(out)[0]["entry_xy_mm"] == [50, 50]
+
+
+@pytest.mark.parametrize("height", ["0", "0.0004", "0.001", "0.040", "0.0404", "nan", "78"])
+def test_plot_rejects_invalid_clearance(tmp_path: Path, height: str):
+    source = _write_simple_profile(tmp_path)
+    out = tmp_path / "plot"
+    result = _run_cli(
+        ["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot", "--plot-clearance", height],
+        check=False,
+    )
+    assert result.returncode == 3
+    assert "Plot clearance" in result.stderr
+    assert not out.exists()
+
+
+def test_plot_accepts_clearance_that_rounds_to_sender_minimum(tmp_path: Path):
+    source = _write_simple_profile(tmp_path)
+    out = tmp_path / "plot"
+    _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot", "--plot-clearance", "0.0406"])
+    review, _, _, motion = _read_plot(out)
+    assert review["clearance_mm"] == 0.041
+    assert motion[-1] == "G0 Z0.041"
 
 
 @pytest.mark.parametrize("scenario", ["unsupported_input", "multiple_inputs", "existing_output"])
@@ -390,9 +475,27 @@ def test_plot_authored_polygon_preserves_contour(tmp_path: Path, geometry: str, 
     source.write_text("Sheet: {width: 150mm, height: 150mm, thickness: 19mm}\nchildren:\n- " + geometry)
     out = tmp_path / "plot"
     _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot"])
-    moves = [line for line in (out / "polygon.pml.plot.nc").read_text().splitlines() if line.startswith("G1 ")]
-    assert len(moves) == vertices + 1
-    assert moves[0] == moves[-1]
+    _, _, (stroke,), _ = _read_plot(out)
+    assert len(stroke) == vertices + 1
+    assert stroke[0] == stroke[-1]
+
+
+@pytest.mark.parametrize("kind", ["profile", "pocket"])
+def test_plot_rejects_closed_boundary_that_collapses_after_rounding(tmp_path: Path, kind: str):
+    source = tmp_path / "collapsed.pml.yml"
+    source.write_text(
+        "Sheet: {width: 150mm, height: 100mm, thickness: 6mm}\n"
+        "children:\n"
+        "- Rect:\n"
+        "    id: collapsed\n"
+        "    at: {x: 30mm, y: 30mm, width: 20mm, height: 0.0004mm}\n"
+        f"    feature: {{type: {kind}, depth: 3mm}}\n"
+    )
+    out = tmp_path / "plot"
+    result = _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot"], check=False)
+    assert result.returncode == 3
+    assert "'collapsed': closed boundary encloses no area at 0.001 mm output precision" in result.stderr
+    assert not out.exists()
 
 
 def test_plot_blueprint_preserves_selected_box_outline(tmp_path: Path):
@@ -411,16 +514,11 @@ def test_plot_blueprint_preserves_selected_box_outline(tmp_path: Path):
             "generated_assembly_left_side_21_left_side_outer",
         ]
     )
-    program = (out / "finger_jointed_box.plot.nc").read_text()
-    moves = [line for line in program.splitlines() if line.startswith("G1 ")]
-    assert "Z" not in program and "M3" not in program and "M4" not in program
-    assert len(moves) == 29
-    assert moves[0] == moves[-1] == "G1 X110.000 Y10.030"
-    preview = ET.parse(out / "finger_jointed_box.plot.svg").getroot()
-    outline = preview.find("{*}g/{*}polygon")
-    assert outline is not None
-    xs, ys = zip(*(map(float, point.split(",")) for point in outline.attrib["points"].split()), strict=True)
-    assert (max(xs) - min(xs), max(ys) - min(ys)) == (110, 70)
+    _, preview, (stroke,), motion = _read_plot(out)
+    assert len(motion) == 29
+    assert stroke[0] == stroke[-1] == (110, 10.03)
+    xs, ys = zip(*stroke, strict=True)
+    assert (min(xs), min(ys), max(xs), max(ys)) == (0, 0, 110, 70)
     assert preview.find("{*}text") is None
 
 
@@ -450,6 +548,268 @@ def test_plot_blueprint_rejects_indeterminate_selection(tmp_path: Path, duplicat
     assert result.returncode == 3
     assert "Select exactly one blueprint stroke ID" in result.stderr
     assert not out.exists()
+
+
+def test_plot_accepts_closed_blueprint_with_crossing_and_zero_signed_area(tmp_path: Path):
+    source = tmp_path / "blueprint.svg"
+    source.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20">'
+        '<path id="crossed" d="M0 0 L20 20 L0 20 L20 0 Z"/></svg>'
+    )
+    out = tmp_path / "plot"
+    _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot", "--plot-svg-stroke", "crossed"])
+    _, _, (stroke,), _ = _read_plot(out)
+    assert stroke == [(0, 20), (20, 0), (0, 0), (20, 20), (0, 20)]
+
+
+def test_plot_shaker_door_recess_and_guide(tmp_path: Path):
+    original = Path("docs/recipes/doors/shaker_door/shaker_door.pml.yml")
+    zero = tmp_path / "zero.pml.yml"
+    zero.write_text(original.read_text().replace("depth: 6mm", "depth: 0mm"))
+    recessed, flat, guide = (tmp_path / name for name in ("recessed", "flat", "guide"))
+    hatched, hatched_guide = (tmp_path / name for name in ("hatched", "hatched-guide"))
+    for path, source, options in [
+        (recessed, original, []),
+        (flat, zero, []),
+        (guide, zero, ["--plot-guide", "generated_pocket_1"]),
+        (hatched, original, ["--plot-hatch"]),
+        (hatched_guide, zero, ["--plot-hatch", "--plot-guide", "generated_pocket_1"]),
+    ]:
+        _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(path), "--plot", *options])
+    outer = [(23.2, 23.2), (423.2, 23.2), (423.2, 623.2), (23.2, 623.2), (23.2, 23.2)]
+    recess = [(73.2, 73.2), (373.2, 73.2), (373.2, 573.2), (73.2, 573.2), (73.2, 73.2)]
+    assert _read_plot(recessed)[2] == [outer, recess]
+    assert _read_plot(flat)[2] == [outer]
+    assert _read_plot(guide)[2] == [outer, recess]
+    assert _read_plot(hatched_guide)[2] == [outer, recess]
+    _, _, (hatched_outer, hatched_recess, *hatches), _ = _read_plot(hatched)
+    assert (hatched_outer, hatched_recess) == (outer, recess)
+    assert hatches
+
+    for source, pocket_expected in [(original, True), (zero, False)]:
+        rotary = tmp_path / (source.stem + "-rotary")
+        _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(rotary)])
+        profile = next(rotary.glob("profile-*.nc")).read_text()
+        assert "M3 S" in profile and "Z-19.200" in profile
+        assert bool(list(rotary.glob("pocket-*.nc"))) is pocket_expected
+
+
+def test_plot_hatch_requires_plot(tmp_path: Path):
+    source = _write_simple_profile(tmp_path)
+    out = tmp_path / "out"
+    result = _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot-hatch"], check=False)
+    assert "plot options require --plot" in result.stderr
+    assert not out.exists()
+
+
+@pytest.mark.parametrize(("pen", "spacings"), [("whiteboard-fine", (6, 6, 2, 3)), ("whiteboard-medium", (7, 7, 3, 4))])
+def test_plot_hatch_depth_spacing_and_islands(
+    tmp_path: Path, machining_config: Path, pen: str, spacings: tuple[int, ...]
+):
+    pens = machining_config / "pens.yml"
+    pens.write_text(
+        pens.read_text() + "  whiteboard-fine: {name: Fine marker, mark_width_mm: 0.5, feed_xy: 300, feed_z: 100}\n"
+    )
+    source = tmp_path / "depths.pml.yml"
+    source.write_text(
+        """
+Sheet: {width: 450mm, height: 130mm, thickness: 19mm}
+children:
+- Rect:
+    at: {x: 55mm, y: 65mm, width: 80mm, height: 90mm}
+    feature: {type: pocket, depth: 1mm}
+- Rect:
+    at: {x: 155mm, y: 65mm, width: 80mm, height: 90mm}
+    feature: {type: pocket, depth: 2mm}
+- Rect:
+    at: {x: 265mm, y: 65mm, width: 100mm, height: 90mm}
+    feature: {type: pocket, depth: 8mm}
+    children:
+    - Island:
+        children:
+        - Rect: {at: {x: 243mm, y: 65mm, width: 20mm, height: 20mm}}
+        - Circle: {diameter: 20mm, at: {x: 283mm, y: 65mm}}
+- Rect:
+    at: {x: 375mm, y: 65mm, width: 100mm, height: 90mm}
+    feature: {type: pocket, depth: 5mm}
+"""
+    )
+    plain, hatched = (tmp_path / name for name in ("plain", "hatched"))
+    for output, options in ((plain, []), (hatched, ["--plot-hatch"])):
+        _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(output), "--plot", "--pen", pen, *options])
+    review, _, strokes, _ = _read_plot(hatched)
+    assert [stroke for stroke in strokes if stroke[0] == stroke[-1]] == _read_plot(plain)[2]
+
+    pockets = [box(15, 20, 95, 110), box(115, 20, 195, 110), box(215, 20, 315, 110), box(325, 20, 425, 110)]
+    exclusions = [box(233, 55, 253, 75), Point(283, 65).buffer(10, quad_segs=64)]
+    radius = review["mark_width_mm"] / 2
+    for index, (pocket, spacing) in enumerate(zip(pockets, spacings, strict=True)):
+        offsets = set()
+        for stroke in strokes:
+            if stroke[0] == stroke[-1] or not pocket.covers(Point(stroke[0])):
+                continue
+            segment = LineString(stroke)
+            assert pocket.covers(segment)
+            assert pocket.boundary.distance(segment) >= radius
+            if index == 2:
+                assert all(segment.distance(exclusion) >= radius for exclusion in exclusions)
+            (x0, y0), (x1, y1) = stroke
+            assert y1 - y0 == pytest.approx(x1 - x0, abs=0.002)
+            offset = (y0 - x0) / sqrt(2)
+            row = round(offset / spacing)
+            assert offset == pytest.approx(row * spacing, abs=0.001)
+            offsets.add(row)
+        assert len(offsets) > 10
+        assert max(offsets) - min(offsets) + 1 == len(offsets)
+
+
+@pytest.mark.parametrize(("y_shift_mm", "width_mm", "hatch_count"), [(0.0, 4.0, 1), (4.243, 4.0, 1), (4.243, 0.9, 0)])
+def test_plot_hatch_narrow_recess(tmp_path: Path, y_shift_mm: float, width_mm: float, hatch_count: int):
+    half_width = width_mm / 2
+    corners = [(-20, -half_width), (20, -half_width), (20, half_width), (-20, half_width)]
+    points = [(70 + (u - v) / sqrt(2), 70 + y_shift_mm + (u + v) / sqrt(2)) for u, v in corners]
+    pml_points = ", ".join(f"[{x:.6f}mm, {y:.6f}mm]" for x, y in points)
+    source = tmp_path / "narrow.pml.yml"
+    source.write_text(
+        f"""
+Sheet: {{width: 140mm, height: 140mm, thickness: 19mm}}
+children:
+- Polygon:
+    points: [{pml_points}]
+    feature: {{type: pocket, depth: 2mm}}
+"""
+    )
+    out = tmp_path / "plot"
+    _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot", "--plot-hatch"])
+    review, _, (perimeter, *hatches), _ = _read_plot(out)
+    assert perimeter[0] == perimeter[-1]
+    assert len(hatches) == hatch_count
+    pocket = Polygon(points)
+    for (x0, y0), (x1, y1) in hatches:
+        segment = LineString([(x0, y0), (x1, y1)])
+        assert segment.length > 38
+        assert y1 - y0 == pytest.approx(x1 - x0, abs=0.002)
+        assert pocket.covers(segment)
+        assert pocket.boundary.distance(segment) >= review["mark_width_mm"] / 2
+
+
+def test_plot_engraving_keeps_open_crossing_and_disconnected_strokes(tmp_path: Path):
+    (tmp_path / "art.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="80mm" viewBox="0 0 100 80">'
+        '<path d="M0 0 L20 10 M30 0 L50 20 L30 20 L50 0 M70 50 L100 50 L100 80 Z"/></svg>'
+    )
+    source = tmp_path / "art.pml.yml"
+    source.write_text(
+        """
+Sheet: {width: 160mm, height: 140mm, thickness: 6mm, safe_z: 7mm}
+children:
+- Rect:
+    at: {x: 80mm, y: 70mm, width: 100mm, height: 80mm}
+    children:
+    - SvgStamp: {path: art.svg, feature: engrave, depth: 0.5mm, scale: fit}
+"""
+    )
+    out = tmp_path / "plot"
+    _run_cli(["-m", "cli.mill", "--plot", "--input", str(source), "--out", str(out)])
+    review, _, strokes, motion = _read_plot(out)
+    assert review["clearance_mm"] == 7
+    assert strokes == [
+        [(30, 110), (50, 100)],
+        [(60, 110), (80, 90), (60, 90), (80, 110)],
+        [(100, 60), (130, 60), (130, 30), (100, 60)],
+    ]
+    assert motion[1:4] == ["G0 Z7.000", "G0 X60.000 Y110.000", "G1 Z0.000 F100.0"]
+    assert motion[7:10] == ["G0 Z7.000", "G0 X100.000 Y60.000", "G1 Z0.000 F100.0"]
+
+
+def test_plot_pocket_traces_rectangular_and_curved_island_boundaries(tmp_path: Path):
+    source = tmp_path / "islands.pml.yml"
+    source.write_text(
+        """
+Sheet: {width: 120mm, height: 100mm, thickness: 19mm}
+children:
+- Rect:
+    id: pocket
+    feature: {type: pocket, depth: 4mm}
+    children:
+    - Island:
+        children:
+        - Rect: {at: {x: 30mm, y: 40mm, width: 20mm, height: 20mm}}
+        - Circle: {diameter: 20mm, at: {x: 70mm, y: 40mm}}
+"""
+    )
+    out = tmp_path / "plot"
+    _run_cli(["-m", "cli.mill", "--plot", "--input", str(source), "--out", str(out)])
+    _, _, (perimeter, *islands), _ = _read_plot(out)
+    assert {(0, 0), (120, 0), (0, 100), (120, 100)} == set(perimeter)
+    assert len(islands) == 2
+    rectangle, circle = sorted(islands, key=len)
+    assert set(rectangle) == {(20, 30), (40, 30), (40, 50), (20, 50)}
+    assert all(abs(hypot(x - 70, y - 40) - 10) < 0.002 for x, y in circle)
+    assert all(stroke[0] == stroke[-1] for stroke in islands)
+
+
+@pytest.mark.parametrize(
+    ("depth", "options", "rejected"),
+    [
+        (3, [], True),
+        (3, ["--plot-feature", "erased-pocket"], True),
+        (3, ["--plot-feature", "part"], False),
+        (0, [], False),
+        (0, ["--plot-guide", "erased-pocket"], True),
+    ],
+)
+def test_plot_reports_fully_erased_pocket_only_when_selected(
+    tmp_path: Path, depth: int, options: list[str], rejected: bool
+):
+    source = _write_simple_profile(tmp_path)
+    source.write_text(
+        SIMPLE_PROFILE_PML
+        + f"""
+- Rect:
+    id: erased-pocket
+    at: {{x: 100mm, y: 50mm, width: 20mm, height: 20mm}}
+    feature: {{type: pocket, depth: {depth}mm}}
+    children:
+    - Island:
+        children:
+        - Circle: {{diameter: 50mm, at: {{x: 100mm, y: 50mm}}}}
+"""
+    )
+    out = tmp_path / "plot"
+    result = _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(out), "--plot", *options], check=False)
+    if rejected:
+        assert result.returncode == 3
+        assert "'erased-pocket': island subtraction leaves no pocket region" in result.stderr
+        assert not out.exists()
+    else:
+        assert result.returncode == 0, result.stderr
+        assert len(_read_plot(out)[2]) == 1
+
+
+@pytest.mark.parametrize(("x", "rejected"), [(40, True), (75, True), (50, False)])
+def test_plot_checks_actual_marking_and_raised_segments_against_keepouts(tmp_path: Path, x: int, rejected: bool):
+    source = tmp_path / "part.pml.yml"
+    source.write_text(
+        f"""
+Sheet: {{width: 140mm, height: 100mm, thickness: 6mm}}
+children:
+- Rect: {{at: {{x: 50mm, y: 50mm, width: 20mm, height: 20mm}}}}
+- Rect: {{at: {{x: 110mm, y: 50mm, width: 20mm, height: 20mm}}}}
+- Keepout:
+    id: clamp
+    children:
+    - Rect: {{at: {{x: {x}mm, y: {"50mm" if x != 75 else "40mm"}, width: 2mm, height: 2mm}}}}
+"""
+    )
+    out = tmp_path / "plot"
+    result = _run_cli(["-m", "cli.mill", "--plot", "--input", str(source), "--out", str(out)], check=False)
+    if rejected:
+        assert result.returncode == 3 and "intersects keepout 'clamp'" in result.stderr
+        assert not out.exists()
+    else:
+        assert result.returncode == 0
+        assert len(_read_plot(out)[2]) == 2
 
 
 @pytest.mark.parametrize("clearance, error", [(0, "2 disconnected pieces"), (100, "remove the entire")])

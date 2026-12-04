@@ -10,6 +10,7 @@ from assembly.joinery import Butt, Captured, Finger, HalfLap
 from assembly.panel import PanelSpec
 from assembly.primitives import box, carcass, cubby
 from core.geometry import compute_shape_bounds_dict
+from core.work_coordinates import WorkCoordinates
 from domains import Domain
 from generators import (
     ConcentricBorderParams,
@@ -154,6 +155,7 @@ from layout_ast.layout import (
     LayoutAST,
     MachiningClearance,
     Placement,
+    UnresolvedFeature,
 )
 
 if TYPE_CHECKING:
@@ -469,14 +471,17 @@ class LayoutResolver:
         validate: bool = False,
         *,
         machining_clearance: MachiningClearance | None = None,
+        y_origin: str = "back",
     ):
         self.ast = ast
         self._machining_clearance = machining_clearance
+        self._work_coordinates = WorkCoordinates.for_sheet(ast.sheet.margin_mm, ast.sheet.height_mm, y_origin)
         self.components = ast.components
         self._shape_counter = 0
         self._validate = validate
         self._beam_structures: list[dict] = []
         self._layout_gaps: list[dict[str, Any]] = []
+        self._unresolved_features: list[UnresolvedFeature] = []
 
     @property
     def _profile_diameter_mm(self) -> float:
@@ -825,6 +830,11 @@ class LayoutResolver:
                 for cut_domain in domains:
                     pieces.extend(cut_domain.subtract(island_domain).domains)
                 domains = MultiDomain(domains=tuple(pieces))
+            if domains.is_empty and node.feature is not None:
+                unresolved_id = node.id or f"unresolved_pocket_{len(self._unresolved_features)}"
+                self._unresolved_features.append(
+                    UnresolvedFeature(unresolved_id, node.feature, "island subtraction leaves no pocket region")
+                )
             for index, cut_domain in enumerate(domains.domains):
                 geometry = {
                     "points": [[x - region.center[0], y - region.center[1]] for x, y in cut_domain.outer_boundary],
@@ -3616,6 +3626,7 @@ class LayoutResolver:
             config=config,
             machining=self.ast.machining,
             machining_clearance=self._machining_clearance,
+            unresolved_features=tuple(self._unresolved_features),
         )
 
     def _desugar_surface(self, surface: SurfaceDecl) -> list[Item]:
@@ -3772,9 +3783,13 @@ class LayoutResolver:
 
 
 def resolve_layout(
-    ast: CompositionalLayoutAST, validate: bool = True, *, machining_clearance: MachiningClearance | None = None
+    ast: CompositionalLayoutAST,
+    validate: bool = True,
+    *,
+    machining_clearance: MachiningClearance | None = None,
+    y_origin: str = "back",
 ) -> LayoutAST:
-    results = resolve_layout_multi(ast, validate=validate, machining_clearance=machining_clearance)
+    results = resolve_layout_multi(ast, validate=validate, machining_clearance=machining_clearance, y_origin=y_origin)
     if len(results) > 1:
         raise ResolutionAssertionError(
             f"Assembly requires {len(results)} sheets but resolve_layout() "
@@ -3818,15 +3833,15 @@ def resolve_layout_multi(
     validate: bool = True,
     *,
     machining_clearance: MachiningClearance | None = None,
+    y_origin: str = "back",
 ) -> list[LayoutAST]:
     from assembly.partitioner import partition_panels
 
+    resolver = LayoutResolver(ast, validate=validate, machining_clearance=machining_clearance, y_origin=y_origin)
     assembly_node = _find_assembly_node(ast.root)
     if assembly_node is None:
-        resolver = LayoutResolver(ast, validate=validate, machining_clearance=machining_clearance)
         return [resolver.resolve()]
 
-    resolver = LayoutResolver(ast, validate=validate, machining_clearance=machining_clearance)
     assembly_obj = resolver._build_assembly(assembly_node)
     panel_specs = assembly_obj.resolve()
 
@@ -3866,7 +3881,9 @@ def resolve_layout_multi(
 
     results: list[LayoutAST] = []
     for sheet_panels in partition.sheets:
-        sheet_resolver = LayoutResolver(ast, validate=validate, machining_clearance=machining_clearance)
+        sheet_resolver = LayoutResolver(
+            ast, validate=validate, machining_clearance=machining_clearance, y_origin=y_origin
+        )
 
         panel_items = sheet_resolver._panels_to_items(
             [(placement.panel, placement.x_min_mm, placement.y_min_mm) for placement in sheet_panels],

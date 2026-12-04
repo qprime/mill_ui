@@ -68,6 +68,7 @@ class MetadataKeys:
 
 
 class FeatureType:
+    OUTLINE = "outline"
     RAISED_PANEL = "raised_panel"
     PROFILE = "profile"
     POCKET = "pocket"

@@ -273,11 +273,11 @@ Tests never read `docs/recipes/`. See [docs/recipe_outputs.md](docs/recipe_outpu
 
 ## Tests
 
-All verification runs through the `tools/run_*.py` wrappers:
+Use the repository wrappers for tests, lint, and type checks. The recipe gate runs through the CLI.
 
 ```bash
 .venv/bin/python tools/run_tests.py                          # full suite
-.venv/bin/python tools/run_tests.py tests/test_pml_yaml.py   # PML parser
+.venv/bin/python tools/run_tests.py tests/test_compositional_pml.py  # compositional PML
 .venv/bin/python tools/run_tests.py -k finger_joint          # keyword filter
 .venv/bin/python tools/run_ruff.py                           # lint
 .venv/bin/python tools/run_mypy.py                           # type check
@@ -300,6 +300,7 @@ See [cam/native/README.md](cam/native/README.md) for native tests and sanitizer 
 
 | Topic | Document |
 |-------|----------|
+| Repository instructions and development workflows | [AGENTS.md](AGENTS.md) |
 | Project context & methodology | [ABOUT.md](ABOUT.md) |
 | System invariants | [docs/invariants/README.md](docs/invariants/README.md) |
 | Coordinate system | [docs/invariants/coordinates.md](docs/invariants/coordinates.md) |

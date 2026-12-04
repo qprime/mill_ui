@@ -8,6 +8,12 @@ Load this document when you need code examples for standard operations.
 
 ---
 
+## Author and review a job
+
+1. Confirm the intended part, material, dimensions, and machining features. Use the [feature guide and recipes](feature_guide.md) to find an authored example.
+2. Write a [PML layout](../pml/syntax_spec.md) for the design. For a multi-part job, use a [nest file](../pml/nest_syntax_spec.md) for packing and PML for the part geometry and features. Put shop jobs in the configured projects workspace and [repository examples](recipe_outputs.md#adding-a-recipe) under `docs/recipes/`.
+3. Compile with the [normal layout or recipe command](#task-10-generate-g-code) or the [nesting command](#task-8-run-nesting). Resolve validation errors and inspect the SVG blueprint at the intended dimensions. Review the material, setup, and feature placement with the operator and recompile revised sources before reviewing them again.
+
 ## Task Index
 
 | Task | Use case |
@@ -260,7 +266,7 @@ current artifacts. Use `--no-svg` when blueprints are not needed.
 
 ```bash
 # Full test suite
-python -m pytest tests/ -x
+python tools/run_tests.py -x
 
 # Recipe validation
 python -m cli.recipes
@@ -269,7 +275,7 @@ python -m cli.recipes
 python -m cli.validate_cam --recipe docs/recipes/doors/shaker_door --summary
 ```
 
-**Key point:** Prefer IR tests for development velocity. Run CAM tests only when planner behavior changes.
+Prefer tests at the IR level when the behavior is visible there. Use the applicable CLI and artifact checks when behavior depends on those boundaries. See [Verify a change](workflows/implement.md#verify-a-change) for the full set of checks.
 
 ---
 

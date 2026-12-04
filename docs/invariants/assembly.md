@@ -38,6 +38,8 @@
 
 ## Interface Types and Valid Joinery
 
+Each interface explicitly identifies one `(panel_a, edge_a)` to `(panel_b, edge_b)` relationship. Joinery strategy names such as `Butt`, `HalfLap`, `Finger`, and `Captured` are canonical identifiers. Strategies use the topology, roles, and geometry supplied by the interface.
+
 `Assembly.resolve()` starts with the removals already defined on every expanded
 member. Each interface is evaluated independently against its original members.
 Joinery strategies return complete updated members whose original notch/dado

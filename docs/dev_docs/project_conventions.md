@@ -187,3 +187,9 @@ if self.mode != "heightfield" and self.image_path is not None:
 ```
 
 This preserves PL-8 spirit (DepthProfile is semantic, not computed geometry) while keeping mode-specific parameters on the single dataclass rather than forking `RemovalIntent`. Matching serializers (`to_dict` / `from_dict`) must emit/require the field only when mode matches.
+
+## Deferred maintenance
+
+- Reordering fields on `RemovalIntent`, `Constraints`, or `Feature` can change positional constructor calls. Review call sites if changing field order.
+- `Domain` splitting methods repeat some child-domain construction. Any shared implementation must preserve each child's geometry and local coordinate frame.
+- Native move conversion repeats dictionary lookups, and `check_overlap()` compares pairs of intents. Measure each stage on representative jobs before changing it. See [Diagnose and measure](../workflows/diagnose-and-measure.md).

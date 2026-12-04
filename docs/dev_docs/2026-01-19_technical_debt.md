@@ -10,43 +10,13 @@ Identified during wall_mount_planter project build (2026-01-19). Issues that cau
 
 ---
 
-## TD-1: Quick CLI Reference in CLAUDE.md ✅
+## TD-1: Quick CLI Reference ✅
 
 **Status:** Completed 2026-01-19
 
 **Problem:** AI had to explore the codebase to discover how to run exports. No quick reference exists.
 
-**Solution:** Add a "Quick Commands" section to CLAUDE.md with the most common CLI invocations.
-
-**Proposed Addition:**
-
-```markdown
-## Quick Commands
-
-Common CLI operations (all from mill_ui root):
-
-```bash
-# Parse and validate PML
-python -m cli.convert_layout --from pml --to json input.pml output.json
-
-# Export SVG blueprint
-python -m cli.export_blueprint --input layout.pml --out output/ --theme dark
-
-# Validate CAM outputs
-python -m cli.validate_cam --recipe docs/recipes/01_simple_profile --summary
-
-# Run nesting (currently in tools/, see TD-2)
-python tools/nest.py job.nest -o output/ -v
-```
-
-For compositional PML (frame/inset/grid syntax), add `--compositional` flag.
-```
-
-**Implementation:**
-- Edit `CLAUDE.md`
-- Add section after "Project Directory"
-
-**Effort:** 5 minutes
+**Resolution:** Added a quick commands section to the original repository guide. See the current [CLI reference](../../README.md#cli) and [common tasks](../tasks.md) for commands.
 
 ---
 
@@ -319,11 +289,7 @@ Option B for now. Custom shapes are project-specific. A generic `polygon` primit
 
 ## How to Implement
 
-Use this prompt in a new Claude Code session:
-
-```
-Read CLAUDE.md, then read docs/dev_docs/2026-01-19_technical_debt.md and implement TD-N.
-```
+Use the [implementation workflow](../workflows/implement.md) for the selected item. Check its status and verify the entry points against the current checkout.
 
 Each item has:
 - Problem description
@@ -335,6 +301,6 @@ Each item has:
 
 ## Related Documents
 
-- [CLAUDE.md](../../CLAUDE.md) — Development guide (will be updated by TD-1)
+- [AGENTS.md](../../AGENTS.md) — Repository instructions
 - [domain_generator_enhancements.md](domain_generator_enhancements.md) — Future generator work
 - [README.md](../../README.md) — Architecture overview

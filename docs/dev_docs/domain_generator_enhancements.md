@@ -14,11 +14,7 @@ Future enhancements to the domain/generator system. For the implemented Stages 1
 
 ## How to Implement a Stage
 
-Use this prompt in a new Claude Code session:
-
-```
-Read CLAUDE.md, then read docs/domain_generator_enhancements.md and implement Stage N.
-```
+Read the [repository instructions](../../AGENTS.md) and follow the [implementation workflow](../workflows/implement.md) for the requested stage.
 
 Each stage has an **Implementation** section with:
 - Files to modify/create
@@ -611,5 +607,5 @@ def main():
 ## Related Documents
 
 - [domain_generator_design.md](domain_generator_design.md) — Stages 1-9 (implemented)
-- [README.md](../README.md) — Architecture overview
-- [CLAUDE.md](../CLAUDE.md) — Development guide
+- [README.md](../../README.md) — Architecture overview
+- [AGENTS.md](../../AGENTS.md) — Repository instructions

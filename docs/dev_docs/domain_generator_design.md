@@ -1341,7 +1341,7 @@ source venv/bin/activate && PYTHONPATH=. python3 docs/examples/domain_generator_
 
 **Files Updated:**
 
-1. **[CLAUDE.md](../CLAUDE.md)** - AI development guide ✓
+1. **Original repository guide** (see current [repository instructions](../../AGENTS.md)) ✓
    - Added Domain/Generator section to "Mental Model: Compiler Analogy"
    - Added domain/generator to "Reading Order for New Context"
    - Added "Task 7: Create a Design with Domains and Generators" to Common Tasks
@@ -1376,8 +1376,8 @@ source venv/bin/activate && PYTHONPATH=. python3 docs/examples/domain_generator_
 - ✓ All new modules (`domains/`, `generators/`) documented
 - ✓ Public API functions have docstrings (module __init__.py files have extensive docs)
 - ✓ Architecture diagrams reflect new layer (README.md Section 2.6)
-- ✓ Extension patterns documented (CLAUDE.md Patterns 6 and 7)
-- ✓ Error handling patterns documented (CLAUDE.md, design doc Section 8)
+- ✓ Extension patterns documented in the original repository guide. See the current [implementation workflow](../workflows/implement.md).
+- ✓ Error handling patterns documented. See the current [project conventions](project_conventions.md#error-semantics-by-layer).
 - ✓ No stale references to "planned" features that are now implemented
 
 **Exit Criteria Met:**
@@ -1520,7 +1520,7 @@ ProfileParams(side="outside", depth="through")  # Still works
 
 **Documentation updates:**
 - `README.md` - Add Stage 9 generators to domain/generator section
-- `CLAUDE.md` - Add raised panel and chamfer to generator list
+- Original repository guide - Added raised panel and chamfer to the generator list. See the current [feature guide](../feature_guide.md).
 - `generators/__init__.py` - Update module docstring with new generators
 - `FEATURES.md` - Update F006 with Stage 9 additions
 

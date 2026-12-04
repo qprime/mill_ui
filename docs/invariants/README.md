@@ -60,28 +60,28 @@ These invariants block common "improvements" that break the system. Do NOT refac
 
 ## Subsystem Invariant Files
 
-Before modifying a subsystem, read its invariant file.
+Before modifying a subsystem, read the files for each affected area. A change can span several rows.
 
-| Subsystem | Invariant File | Applies To |
-|-----------|----------------|------------|
-| Coordinates | [coordinates.md](coordinates.md) | All geometry, all dimensions |
-| Data Structures | [data_structures.md](data_structures.md) | Dataclasses, tuples, dicts |
-| Pipeline | [pipeline.md](pipeline.md) | AST, IR, CAM layers |
-| Planner | [planner.md](planner.md) | RemovalIntent → Planner adapter, constraint enforcement |
-| Bounds/Geometry | [bounds_geometry.md](bounds_geometry.md) | Bounds validation, shapes |
-| Domains | [domains.md](domains.md) | Domain algebra, boundaries |
-| Generators | [generators.md](generators.md) | Pattern generators |
-| Assembly | [assembly.md](assembly.md) | Joinery, panels, interfaces |
-| PML | [pml.md](pml.md) | Parser, syntax |
-| Validation | [validation.md](validation.md) | Removal checks |
-| G-Code | [gcode.md](gcode.md) | Machine output |
-| Nesting | [nesting.md](nesting.md) | Bin packing |
-| SVG | [svg.md](svg.md) | Blueprint SVG generation |
-| Testing | [testing.md](testing.md) | Test structure, deduplication, anti-patterns |
-| Beams | [beams.md](beams.md) | Beam lamination, splicing, features |
-| Beds | [beds.md](beds.md) | Bed/frame assemblies |
-| Components | [components.md](components.md) | Reusable component templates |
-| Defaults | [defaults.md](defaults.md) | Default values reference |
+| Subsystem | Source or behavior | Invariants |
+|-----------|--------------------|------------|
+| Coordinates | All geometry, dimensions, and coordinate transforms in `core/`, `config/`, and `resolution/` | [Coordinates](coordinates.md) |
+| Data structures | `layout_ast/` and shared dataclasses, tuples, and dicts | [Data structures](data_structures.md) |
+| Pipeline | `cli/`, `adapters/`, `ir/`, `resolution/`, and CAM compilation | [Pipeline](pipeline.md) |
+| Planner | `cam/planner/` and the RemovalIntent-to-planner adapter | [Planner](planner.md) |
+| Bounds and geometry | `core/` shapes and bounds validation | [Bounds and geometry](bounds_geometry.md) |
+| Domains | `domains/` algebra and boundaries | [Domains](domains.md) |
+| Generators | `generators/` pattern generation | [Generators](generators.md) |
+| Assembly | `assembly/` joinery, panels, and interfaces | [Assembly](assembly.md) |
+| PML | `pml/` parsing, formatting, and syntax | [PML](pml.md) |
+| Validation | `validation/` and removal checks | [Validation](validation.md) |
+| G-code | `cam/` motion and machine output | [G-code](gcode.md) |
+| Nesting | `nesting/` and the nesting CLI | [Nesting](nesting.md) |
+| SVG | `export/`, `diagram_ir/`, and `diagram_render/` | [SVG](svg.md) |
+| Testing | `tests/` structure, fixtures, and test boundaries | [Testing](testing.md) |
+| Beams | `assembly/beam.py` and beam primitives, lamination, and splicing | [Beams](beams.md) |
+| Beds | Bed and frame assemblies | [Beds](beds.md) |
+| Components | `templates/` and reusable PML components | [Components](components.md) |
+| Defaults | `machines/`, `config/`, and tools that set project defaults | [Defaults](defaults.md) |
 
 ---
 

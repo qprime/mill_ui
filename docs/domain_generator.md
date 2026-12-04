@@ -396,4 +396,5 @@ if result.is_empty:
 ## See Also
 
 - [Feature guide](feature_guide.md) - Every PML capability with the recipes that use it
-- [CLAUDE.md](../CLAUDE.md) - AI development guide with domain/generator patterns
+- [Implementation workflow](workflows/implement.md) for extending the pipeline
+- [Project conventions](dev_docs/project_conventions.md) for generator interfaces and error handling

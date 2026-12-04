@@ -28,11 +28,11 @@ flowchart LR
 | Feature meaning, bounds, depth, or overlaps | [Removal intent and validation](#removal-intent-and-validation) |
 | Tool selection, pass ordering, cut motion, or pen strokes | [Planning and native code](#planning-and-native-code) |
 | G-code, SVG, reports, or the review handoff | [Artifacts and execution handoff](#artifacts-and-execution-handoff) |
-| Recipe discovery, reproducibility, or output verification | [Validation and evidence](../validation/README.md) |
+| Recipe discovery, reproducibility, or output verification | [Recipe output contract](recipe_outputs.md) |
 
 ## Entry points
 
-[`cli/mill.py`](../../cli/mill.py) handles authored layouts, recipes, and pen plots. `write_recipe_outputs` routes each recipe source through its PML or nesting entry point and then the shared artifact writer. [`cli/nest.py`](../../cli/nest.py) packs and compiles a nest job. [`cli/recipes.py`](../../cli/recipes.py) verifies and regenerates the checked-in recipe artifacts. [CLI reference](../../README.md#cli) · [Recipe contract](../validation/recipes.md)
+[`cli/mill.py`](../../cli/mill.py) handles authored layouts, recipes, and pen plots. `write_recipe_outputs` routes each recipe source through its PML or nesting entry point and then the shared artifact writer. [`cli/nest.py`](../../cli/nest.py) packs and compiles a nest job. [`cli/recipes.py`](../../cli/recipes.py) verifies and regenerates the checked-in recipe artifacts. [CLI reference](../../README.md#cli) · [Recipe contract](recipe_outputs.md)
 
 ## Authored input
 
@@ -52,7 +52,7 @@ flowchart LR
 
 ## Artifacts and execution handoff
 
-`write_gcode` posts the planned moves. Blueprint rendering uses the diagram adapter and renderer with the applicable machining context. `write_run_outputs` owns the standard job files and report names. Pen mode writes matching NC, SVG, and review JSON with its entry position and clearance. Compilation and preview generation are offline. Live and Sender remain responsible for review coordination and live execution checks when they are used. [G-code post](../../cam/post/gcode.py) · [Diagram adapter](../../adapters/layoutast_to_ir.py) · [Renderer](../../diagram_render/render_svg.py) · [G-code and pen contract](../invariants/gcode.md) · [Artifact validation](../validation/artifacts.md)
+`write_gcode` posts the planned moves. Blueprint rendering uses the diagram adapter and renderer with the applicable machining context. `write_run_outputs` owns the standard job files and report names. Pen mode writes matching NC, SVG, and review JSON with its entry position and clearance. Compilation and preview generation are offline. Live and Sender remain responsible for review coordination and live execution checks when they are used. [G-code post](../../cam/post/gcode.py) · [Diagram adapter](../../adapters/layoutast_to_ir.py) · [Renderer](../../diagram_render/render_svg.py) · [G-code and pen contract](../invariants/gcode.md) · [Artifact checks](../tasks.md#task-5-validate-cam-artifacts)
 
 ## Maintain this map
 

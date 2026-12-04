@@ -263,7 +263,7 @@ When a change alters recipe output, regenerate every recipe, review every change
 python -m cli.recipes --regen
 ```
 
-The recipe gate checks the shipped examples separately from pytest. See the [recipe validation guide](docs/validation/recipes.md).
+The recipe gate checks the shipped examples separately from pytest. See the [recipe validation guide](docs/contracts/recipe_outputs.md).
 
 ## Tests
 
@@ -303,7 +303,7 @@ See [docs/cpp-build.md](docs/cpp-build.md) for native tests and sanitizer builds
 | PML syntax | [pml/syntax_spec.md](pml/syntax_spec.md) |
 | Nest syntax | [pml/nest_syntax_spec.md](pml/nest_syntax_spec.md) |
 | Domain/Generator API | [docs/contracts/domain_generator.md](docs/contracts/domain_generator.md) |
-| Validation and evidence | [docs/validation/](docs/validation/README.md) |
+| Recipe formats and output gate | [Recipe output contract](docs/contracts/recipe_outputs.md) |
 | Python and C++ development policy | [Python policy](policy/python/index.md) · [C++ build and policy](docs/cpp-build.md) |
 | Common tasks | [docs/tasks.md](docs/tasks.md) |
 

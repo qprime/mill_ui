@@ -11,7 +11,7 @@ Load this document when you need code examples for standard operations.
 ## Author and review a job
 
 1. Confirm the intended part, material, dimensions, and machining features. Use the [feature guide and recipes](../recipes/feature_guide.md) to find an authored example.
-2. Write a [PML layout](../pml/syntax_spec.md) for the design. For a multi-part job, use a [nest file](../pml/nest_syntax_spec.md) for packing and PML for the part geometry and features. Put shop jobs in the configured projects workspace and [repository examples](validation/recipes.md#adding-a-recipe) under `recipes/`.
+2. Write a [PML layout](../pml/syntax_spec.md) for the design. For a multi-part job, use a [nest file](../pml/nest_syntax_spec.md) for packing and PML for the part geometry and features. Put shop jobs in the configured projects workspace and [repository examples](contracts/recipe_outputs.md#adding-a-recipe) under `recipes/`.
 3. Compile with the [normal layout or recipe command](#task-10-generate-g-code) or the [nesting command](#task-8-run-nesting). Resolve validation errors and inspect the SVG blueprint at the intended dimensions. Review the material, setup, and feature placement with the operator and recompile revised sources before reviewing them again.
 
 ## Task Index
@@ -149,34 +149,14 @@ if overlap.has_issues() or any(r.has_issues() for r in depth_results + toolabili
 
 ## Task 5: Validate CAM Artifacts
 
-**Use case:** Validate generated SVG and G-code against invariants.
+Check a built recipe or pass the artifacts directly.
 
-```python
-from validation.runner import validate_recipe, ValidationOptions
-
-options = ValidationOptions(
-    extract_metrics=True,
-    check_invariants=True,
-    check_assertions=True,
-    check_regressions=True,
-)
-
-result = validate_recipe(
-    "recipes/doors/shaker_door",
-    golden_metrics=golden_metrics,
-    options=options,
-)
-
-print(f"Verdict: {result.verdict}")
-print(f"Invariants: {result.invariants.passed}/{result.invariants.total}")
-```
-
-**CLI alternative:**
 ```bash
 python -m cli.validate_cam --recipe recipes/doors/shaker_door --summary
+python -m cli.validate_cam --svg output/drawing.svg --gcode output/toolpath.nc
 ```
 
-**Key point:** See `docs/validation/artifacts.md` for full validation architecture.
+Use `--pml` to supply the source for intent checks, `--golden` to compare against saved metrics, or `--metrics-only` to extract metrics. Exit codes are `0` for pass, `1` for warnings, and `2` for failure. See the [validation invariants](invariants/validation.md) and [verification workflow](workflows/implement.md#verify-a-change) for related checks.
 
 ---
 
@@ -317,10 +297,9 @@ Manually positioned recipe groups use lower-left placement with the complete
 selected cutter sweep inside the margin. Automatic assembly/nesting layouts
 retain their packer's cutter padding. Full-bed surfacing and the production
 sheet's sheet-wide waste-cut workflow retain their intentional sheet alignment.
-The [placement audit](validation/placement_audit.json) records subsequent layout
-translations and current artifact hashes. Keep temporary diagnostic and review
-drawings outside recipe directories and out of commits. Recipe blueprints in
-`output/` are generated through the normal CLI workflow.
+Keep temporary diagnostic and review drawings outside recipe directories and out
+of commits. Recipe blueprints in `output/` are generated through the normal CLI
+workflow.
 
 Part-cutting recipes explicitly declare a 10mm sheet margin and show its
 translucent red no-cut border, matching fixture keepouts in color and opacity.

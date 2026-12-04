@@ -4,7 +4,7 @@
 
 Load this document before modifying core system behavior.
 
-Use the [architecture map](../contracts/architecture.md) to find the code that owns each guarantee and the [validation index](../validation/README.md) for checks and evidence.
+Use the [architecture map](../contracts/architecture.md) to find the code that owns each guarantee and the [verification workflow](../workflows/implement.md#verify-a-change) for applicable checks.
 
 ---
 

@@ -15,8 +15,8 @@
 
 - Keep machining features expressible in [PML](pml/syntax_spec.md). Author layouts and nesting jobs through their [normal project workflows](docs/tasks.md#author-and-review-a-job).
 - Preserve the `LayoutAST → RemovalIntent → Planner` boundary. Keep machining intent in the semantic layer and computed toolpath geometry in the planner.
-- Make the smallest complete change through the normal entry points. Update the owning specification or invariant when behavior changes. Review and commit regenerated recipe artifacts with any change that affects them. [Recipe output rules](docs/validation/recipes.md#the-rule)
-- Update the architecture map in the same change when code ownership or a handoff changes. Use [validation and evidence](docs/validation/README.md) to reproduce the checks for affected boundaries.
+- Make the smallest complete change through the normal entry points. Update the owning specification or invariant when behavior changes. Review and commit regenerated recipe artifacts with any change that affects them. [Recipe output rules](docs/contracts/recipe_outputs.md#the-rule)
+- Update the architecture map in the same change when code ownership or a handoff changes. Use the [verification workflow](docs/workflows/implement.md#verify-a-change) for affected checks.
 - Use local compilation, artifact checks, and simulation for verification. Physical machine motion requires explicit operator authorization.
 
 ## Development workflows

@@ -18,7 +18,7 @@ The codebase enforces design discipline through documents and tooling rather tha
 
 - **Invariants** capture the guarantees each subsystem must preserve. Read the applicable entries before changing behavior. [System invariants](docs/invariants/README.md)
 - **Repository instructions** link to the workflows for specifying, implementing, diagnosing, and reviewing changes. [AGENTS.md](AGENTS.md)
-- **Contracts and validation** connect architecture and code ownership to the checks and evidence for each interface. [Documentation map](docs/README.md)
+- **Contracts** document architecture, code ownership, and the interfaces the workflows verify. [Documentation map](docs/README.md)
 - **Recipe tests** — 70+ worked examples with golden metrics. Regressions surface as concrete diffs against known-good output, not as unit-test failures with vague messages.
 - **PML-first principle** — Every machining capability must be expressible declaratively. Python-level generators without PML syntax are considered incomplete.
 

@@ -24,7 +24,7 @@ The gate runs separately from pytest. It calls `cli.mill.write_recipe_outputs` f
 
 ## What the gate reports
 
-Each recipe is generated into a temporary directory and compared with its saved `output/`. This temporary directory is for verification only; normal recipe runs save outputs in the recipe directory:
+The gate generates each recipe in a temporary directory and compares the results with its saved `output/`. Normal recipe runs save outputs in the recipe directory.
 
 The gate also rejects design errors from every generated sheet, even when its files match `output/` exactly. Matching output proves reproducibility; each recipe must also have an empty `errors` list in `metrics.json`.
 
@@ -41,7 +41,7 @@ The gate also rejects design errors from every generated sheet, even when its fi
 | `... does not fit altmill_4x4: ...` | A resolved PML sheet, or a nest job's sheet, minus its margin exceeds the Altmill envelope |
 | `capability '<name>' names recipe '<name>', which does not exist` | A `{recipes: [...]}` rule in `catalog.yml` is stale |
 
-Nest recipes first run through `cli.nest.nest_job`, then compile every generated sheet through the same machining pipeline and artifact writer as PML recipes. The gate also fails jobs that produce no sheets, leave parts unplaced, or use under 30% of the overall sheet area. Nesting uses the source job's kerf; an explicit `cli.mill --recipe ... --kerf` overrides both packing and machining. PML recipes retain their 3.175mm compilation default.
+Nest recipes first run through `cli.nest.nest_machining_job`, then compile every generated sheet through the same machining pipeline and artifact writer as PML recipes. The gate also fails jobs that produce no sheets, leave parts unplaced, or use under 30% of the overall sheet area. Nesting uses the source job's kerf; an explicit `cli.mill --recipe ... --kerf` overrides both packing and machining. PML recipes retain their 3.175mm compilation default.
 
 ## Adding a recipe
 
@@ -126,5 +126,3 @@ A run with more than one sheet (a multi-sheet layout, or several input files) wr
 ```
 
 `cam.pipeline.write_run_outputs` is the single writer for `.nc`, `.svg`, `metrics.json`, `machining_summary.json` and `manifest.json` (runs with more than one sheet); `cli.mill --recipe` and `cli.recipes --regen` both reach it through `cli.mill.write_recipe_outputs`, so either one refreshes a recipe's outputs. A run with several input files prefixes each `.nc` with its input stem (`door.pml.profile-6.35mm.nc`). The writer raises `GcodeNameCollisionError` if two G-code files would share a name.
-
-See [validation and evidence](README.md) for recorded recipe comparisons.

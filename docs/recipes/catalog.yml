@@ -205,6 +205,10 @@ guide:
         summary: Rose, spirograph, Lissajous, superformula and harmonograph curves.
         spec: pml/syntax_spec.md#curve
         detect: [{node: Curve}]
+      - name: Repeated curves and SVG stamps
+        summary: Rotate, scale, and offset copies for rosettes, nested curves, and motif spirals.
+        spec: pml/syntax_spec.md#repeat
+        detect: [{node: Repeat}]
       - name: Phyllotaxis
         summary: Points on a sunflower spiral.
         spec: pml/syntax_spec.md#phyllotaxis

@@ -4,22 +4,24 @@ import math
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from core.work_coordinates import WorkCoordinates
 from generators.core import (
     GeneratorResult,
     GeneratorSkipError,
     generate_shape_id,
     validate_domain_for_generation,
 )
-from generators.curves.emit import curve_items
-from generators.curves.sampler import POINT_BUDGET, PointBudgetError
+from generators.curves.emit import LengthLever, curve_items
+from generators.curves.sampler import POINT_BUDGET
 from generators.params.area import SpirographCurveParams, SpirographLayerParams
 from generators.utils import get_local_bounds, polyline_length
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from domains import Domain
     from domains.domain import Point2D
+    from generators.placement import Similarity
     from layout_ast.layout import Item
 
 SEGMENTS_PER_TURN = 32
@@ -67,6 +69,8 @@ def spirograph_curve_generator(
     *,
     allow_empty: bool = False,
     shape_id_prefix: str = "spirograph",
+    transforms: Sequence[Similarity] | None = None,
+    coordinates: WorkCoordinates | None = None,
 ) -> GeneratorResult:
     if not validate_domain_for_generation(
         domain,
@@ -100,33 +104,38 @@ def spirograph_curve_generator(
             t_end, segments = 2 * math.pi * layer.step, _pen_segments(layer)
         else:
             t_end, segments = 2 * math.pi, SEGMENTS_PER_TURN
-        try:
-            items.extend(
-                curve_items(
-                    domain,
-                    _trochoid(layer, pen, scale),
-                    t_end,
-                    initial_segments=segments,
-                    tolerance_mm=params.tolerance_mm,
-                    rotation_deg=params.rotation_deg + layer.rotation_deg + strand * layer.rotation_step_deg,
-                    min_length_mm=params.min_length_mm,
-                    depth_mm=layer.depth_mm or params.depth_mm,
-                    shape_id_prefix=shape_id_prefix,
-                )
+        style = replace(
+            params,
+            rotation_deg=params.rotation_deg + layer.rotation_deg + strand * layer.rotation_step_deg,
+            depth_mm=layer.depth_mm or params.depth_mm,
+        )
+        items.extend(
+            curve_items(
+                domain,
+                _trochoid(layer, pen, scale),
+                t_end,
+                initial_segments=segments,
+                style=style,
+                generator_name="SpirographCurveGenerator",
+                figure=f"stack of outer diameter {size:.1f}mm",
+                shape_id_prefix=shape_id_prefix,
+                allow_empty=True,
+                length_lever=LengthLever(_layer_name(layer, index), "points or step"),
+                transforms=transforms,
+                coordinates=coordinates,
             )
-        except PointBudgetError as e:
-            raise ValueError(
-                f"SpirographCurveGenerator: {_layer_name(layer, index)} exceed the sampler's point budget at "
-                f"tolerance {params.tolerance_mm}mm; lower points or step or raise tolerance"
-            ) from e
+        )
 
     items = [replace(item, shape_id=generate_shape_id(shape_id_prefix, number)) for number, item in enumerate(items)]
 
     total = sum(polyline_length(item.geometry.data["points"]) for item in items if item.geometry is not None)
     if total > params.max_cut_length_mm:
+        remedy = "lower the strand count or raise max_cut_length"
+        if transforms is not None:
+            remedy = "lower the copy or strand count or raise max_cut_length"
         raise ValueError(
             f"SpirographCurveGenerator: stack engraves {total / 1000:.1f} m, above max_cut_length "
-            f"{params.max_cut_length_mm / 1000:.1f} m; lower the strand count or raise max_cut_length"
+            f"{params.max_cut_length_mm / 1000:.1f} m; {remedy}"
         )
 
     if not items and not allow_empty:

@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import os
 from collections.abc import Callable, Sequence
+from contextlib import suppress
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -10,7 +11,7 @@ from assembly.joinery import Butt, Captured, Finger, HalfLap
 from assembly.panel import PanelSpec
 from assembly.primitives import box, carcass, cubby
 from core.geometry import compute_shape_bounds_dict
-from core.work_coordinates import WorkCoordinates
+from core.work_coordinates import WorkCoordinates, round_position
 from domains import Domain
 from generators import (
     ConcentricBorderParams,
@@ -47,6 +48,7 @@ from generators.area.string_art import string_art_generator
 from generators.area.voronoi import voronoi_generator
 from generators.area.wave import wave_generator
 from generators.area.x_panel import x_panel_generator
+from generators.core import BaseParams
 from generators.curves import (
     harmonograph_curve_generator,
     lissajous_curve_generator,
@@ -54,6 +56,7 @@ from generators.curves import (
     spirograph_curve_generator,
     superformula_curve_generator,
 )
+from generators.curves.emit import CurveGenerator
 from generators.loop.measurement_edge import measurement_edge_generator
 from generators.panels import NotchedPanelParams, notched_panel_generator
 from generators.params.area import (
@@ -76,6 +79,7 @@ from generators.params.area import (
     SuperformulaCurveParams,
     VoronoiParams,
 )
+from generators.placement import Similarity, repeat_transforms
 from generators.svg.params import SVGPathParams
 from generators.svg.parser import extract_path_data
 from generators.svg.stamp import svg_stamp_generator
@@ -123,6 +127,7 @@ from layout_ast.compositional import (
     RadialTickGen,
     RaisedPanelGen,
     Rect,
+    Repeat,
     ResolvedRegion,
     RoseCurveGen,
     RoundedRect,
@@ -1743,6 +1748,39 @@ class LayoutResolver:
         except GeneratorSkipError:
             pass
 
+    def _handle_repeat(
+        self,
+        node: Repeat,
+        region: ResolvedRegion,
+        items: list[Item],
+        params: dict[str, Any],
+    ) -> None:
+        transforms = repeat_transforms(node.count, Similarity(node.rotate_deg, node.scale, node.offset_mm))
+        self._resolve_node(node.child, region, items, {**params, "repeat_transforms": transforms})
+
+    def _resolve_curve(
+        self,
+        generator: CurveGenerator,
+        generator_params: BaseParams,
+        kind: str,
+        region: ResolvedRegion,
+        items: list[Item],
+        params: dict[str, Any],
+    ) -> None:
+        domain = self._domain_for_region(params, region)
+        shape_id_prefix = self._next_shape_id(kind)
+        with suppress(GeneratorSkipError):
+            items.extend(
+                generator(
+                    domain,
+                    generator_params,
+                    allow_empty=True,
+                    shape_id_prefix=shape_id_prefix,
+                    transforms=params.get("repeat_transforms"),
+                    coordinates=self._work_coordinates,
+                )
+            )
+
     def _handle_rose_curve_gen(
         self,
         node: RoseCurveGen,
@@ -1750,8 +1788,6 @@ class LayoutResolver:
         items: list[Item],
         params: dict[str, Any],
     ) -> None:
-        domain = self._domain_for_region(params, region)
-
         generator_params = RoseCurveParams(
             lobes=node.lobes,
             depth_mm=node.depth_mm,
@@ -1761,17 +1797,7 @@ class LayoutResolver:
             min_length_mm=node.min_length_mm,
         )
 
-        shape_id_prefix = self._next_shape_id("rose")
-        try:
-            generated_items = rose_curve_generator(
-                domain,
-                generator_params,
-                allow_empty=True,
-                shape_id_prefix=shape_id_prefix,
-            )
-            items.extend(generated_items)
-        except GeneratorSkipError:
-            pass
+        self._resolve_curve(rose_curve_generator, generator_params, "rose", region, items, params)
 
     def _handle_spirograph_curve_gen(
         self,
@@ -1780,8 +1806,6 @@ class LayoutResolver:
         items: list[Item],
         params: dict[str, Any],
     ) -> None:
-        domain = self._domain_for_region(params, region)
-
         generator_params = SpirographCurveParams(
             layers=tuple(
                 SpirographLayerParams(
@@ -1803,17 +1827,7 @@ class LayoutResolver:
             max_cut_length_mm=node.max_cut_length_mm,
         )
 
-        shape_id_prefix = self._next_shape_id("spirograph")
-        try:
-            generated_items = spirograph_curve_generator(
-                domain,
-                generator_params,
-                allow_empty=True,
-                shape_id_prefix=shape_id_prefix,
-            )
-            items.extend(generated_items)
-        except GeneratorSkipError:
-            pass
+        self._resolve_curve(spirograph_curve_generator, generator_params, "spirograph", region, items, params)
 
     def _handle_lissajous_curve_gen(
         self,
@@ -1822,8 +1836,6 @@ class LayoutResolver:
         items: list[Item],
         params: dict[str, Any],
     ) -> None:
-        domain = self._domain_for_region(params, region)
-
         generator_params = LissajousCurveParams(
             frequency_x=node.frequency_x,
             frequency_y=node.frequency_y,
@@ -1837,17 +1849,7 @@ class LayoutResolver:
             min_length_mm=node.min_length_mm,
         )
 
-        shape_id_prefix = self._next_shape_id("lissajous")
-        try:
-            generated_items = lissajous_curve_generator(
-                domain,
-                generator_params,
-                allow_empty=True,
-                shape_id_prefix=shape_id_prefix,
-            )
-            items.extend(generated_items)
-        except GeneratorSkipError:
-            pass
+        self._resolve_curve(lissajous_curve_generator, generator_params, "lissajous", region, items, params)
 
     def _handle_superformula_curve_gen(
         self,
@@ -1856,8 +1858,6 @@ class LayoutResolver:
         items: list[Item],
         params: dict[str, Any],
     ) -> None:
-        domain = self._domain_for_region(params, region)
-
         generator_params = SuperformulaCurveParams(
             m=node.m,
             n1=node.n1,
@@ -1872,17 +1872,7 @@ class LayoutResolver:
             min_length_mm=node.min_length_mm,
         )
 
-        shape_id_prefix = self._next_shape_id("superformula")
-        try:
-            generated_items = superformula_curve_generator(
-                domain,
-                generator_params,
-                allow_empty=True,
-                shape_id_prefix=shape_id_prefix,
-            )
-            items.extend(generated_items)
-        except GeneratorSkipError:
-            pass
+        self._resolve_curve(superformula_curve_generator, generator_params, "superformula", region, items, params)
 
     def _handle_harmonograph_curve_gen(
         self,
@@ -1891,8 +1881,6 @@ class LayoutResolver:
         items: list[Item],
         params: dict[str, Any],
     ) -> None:
-        domain = self._domain_for_region(params, region)
-
         generator_params = HarmonographCurveParams(
             cycles=node.cycles,
             pendulums=tuple(
@@ -1912,17 +1900,7 @@ class LayoutResolver:
             min_length_mm=node.min_length_mm,
         )
 
-        shape_id_prefix = self._next_shape_id("harmonograph")
-        try:
-            generated_items = harmonograph_curve_generator(
-                domain,
-                generator_params,
-                allow_empty=True,
-                shape_id_prefix=shape_id_prefix,
-            )
-            items.extend(generated_items)
-        except GeneratorSkipError:
-            pass
+        self._resolve_curve(harmonograph_curve_generator, generator_params, "harmonograph", region, items, params)
 
     def _handle_fluting_gen(
         self,
@@ -2270,6 +2248,14 @@ class LayoutResolver:
         is_through = node.depth == "through"
         depth_mm = self.ast.sheet.thickness_mm if is_through else float(node.depth)
 
+        transforms = params.get("repeat_transforms")
+        if transforms is not None:
+            thickness_mm = self.ast.sheet.thickness_mm
+            if not 0 <= depth_mm < thickness_mm or round_position(depth_mm) >= thickness_mm:
+                raise ValueError(
+                    "Repeat SvgStamp child depth must be finite and less than the sheet thickness after G-code rounding"
+                )
+
         generator_params = SVGPathParams(
             svg_path=svg_path_data,
             depth_mm=depth_mm,
@@ -2282,7 +2268,14 @@ class LayoutResolver:
         )
 
         try:
-            generated_items = svg_stamp_generator(domain, generator_params, allow_empty=True)
+            generated_items = svg_stamp_generator(
+                domain,
+                generator_params,
+                allow_empty=True,
+                shape_id_prefix=self._next_shape_id("svg") if transforms is not None else "svg",
+                transforms=transforms,
+                coordinates=self._work_coordinates,
+            )
             items.extend(generated_items)
         except GeneratorSkipError:
             pass
@@ -3697,6 +3690,7 @@ class LayoutResolver:
                 ChamferGen: LayoutResolver._handle_chamfer_gen,
                 RoundoverGen: LayoutResolver._handle_roundover_gen,
                 WaveGen: LayoutResolver._handle_wave_gen,
+                Repeat: LayoutResolver._handle_repeat,
                 RoseCurveGen: LayoutResolver._handle_rose_curve_gen,
                 SpirographCurveGen: LayoutResolver._handle_spirograph_curve_gen,
                 LissajousCurveGen: LayoutResolver._handle_lissajous_curve_gen,

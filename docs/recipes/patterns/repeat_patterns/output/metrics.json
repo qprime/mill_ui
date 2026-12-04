@@ -1,0 +1,62 @@
+{
+  "constraint_audit": {},
+  "complexity": {
+    "total_moves": 6609,
+    "rapid_moves": 27,
+    "cut_moves": 6438,
+    "rapid_ratio": 0.004
+  },
+  "fidelity": {
+    "tool_changes": 2,
+    "passes": [
+      {
+        "name": "engrave",
+        "tool_diameter_mm": 1.0,
+        "move_count": 5268
+      },
+      {
+        "name": "profile",
+        "tool_diameter_mm": 9.525,
+        "move_count": 1341
+      }
+    ]
+  },
+  "output_size": {
+    "total_bytes": 190926,
+    "total_lines": 6571,
+    "files": {
+      "engrave-1.00mm": {
+        "bytes": 149904,
+        "lines": 5234
+      },
+      "profile-9.53mm": {
+        "bytes": 41022,
+        "lines": 1337
+      }
+    }
+  },
+  "errors": [],
+  "warnings": [],
+  "build": {
+    "kerf_mm": null,
+    "theme": "dark",
+    "y_origin": "back",
+    "source": "repeat_patterns.pml.yml",
+    "machining": {
+      "repeat_patterns.pml.yml": {
+        "machine": "Sienci AltMill MK2 4x4",
+        "preset": "altmill_production",
+        "material": "mdf",
+        "requested_kerf_mm": null,
+        "selected_profile_diameter_mm": 9.525,
+        "selected_profile_tool": "Example 3/8 carbide mortise compression",
+        "job_overrides": {
+          "tools": {},
+          "feeds": {}
+        }
+      }
+    },
+    "requested_kerf_mm": null,
+    "selected_profile_diameter_mm": 9.525
+  }
+}

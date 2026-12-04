@@ -67,8 +67,9 @@ from generators import (
     x_panel_generator,
 )
 from generators.area.voronoi import _sample_seeds
-from generators.placement import item_inside_domain, place_item
+from generators.placement import EngravingCopies, Similarity, item_inside_domain, place_item, repeat_transforms
 from generators.radial_utils import closest_pair_distance, spiral_positions
+from generators.svg.params import SVGPathParams
 from generators.utils import rotate_points
 from layout_ast.layout import Feature, Geometry, Item, LayoutAST, Placement, RestSpec, Sheet
 
@@ -1836,6 +1837,117 @@ class TestClipPolylinesToDomain:
 
 def _spiral_points(count: int, spacing_mm: float, angle_deg: float) -> list[tuple[float, float]]:
     return [point for point, _ in spiral_positions(count, spacing_mm, angle_deg)]
+
+
+class TestSimilarity:
+    def test_apply_scales_rotates_then_offsets(self):
+        (point,) = Similarity(90, 2, (3, 4)).apply([(2, 1)])
+        assert point == pytest.approx((1, 8))
+
+    def test_then_matches_applying_twice(self):
+        first = Similarity(17, 1.4, (3, -2))
+        second = Similarity(-48, 0.6, (10, 5))
+        points = [(2, 3), (-1, 4)]
+        np.testing.assert_allclose(first.then(second).apply(points), second.apply(first.apply(points)))
+
+    def test_transform_powers(self):
+        copies = repeat_transforms(4, Similarity(20, 0.9, (5, 0)))
+        assert copies[0] == Similarity()
+        assert copies[3].rotation_deg == 60
+        assert copies[3].scale == pytest.approx(0.9**3)
+        assert copies[3].offset == pytest.approx(
+            (
+                sum(5 * 0.9**i * math.cos(math.radians(20 * i)) for i in range(3)),
+                sum(5 * 0.9**i * math.sin(math.radians(20 * i)) for i in range(3)),
+            )
+        )
+
+    @pytest.mark.parametrize(
+        ("count", "step", "duplicate"),
+        [(24, Similarity(30), 12), (5, Similarity(90, offset=(10, 0)), 4), (2, Similarity(), 1)],
+    )
+    def test_rejects_coincident_transform(self, count, step, duplicate):
+        with pytest.raises(ValueError, match=f"copy {duplicate} coincides with copy 0"):
+            repeat_transforms(count, step)
+
+    def test_closed_stroke_matches_shifted_start_and_reverse(self):
+        a, b, c = (0.0, 0.0), (3.0, 1.0), (1.0, 2.0)
+        copies = EngravingCopies()
+        assert copies.retain_indices([[a, b, c, a]]) == [0]
+        assert copies.retain_indices([[b, a, c, b]]) == []
+        assert copies.retain_indices([[a, b, c]]) == [0]
+        assert copies.retain_indices([[a, b, c, a], [a, b]]) == [0, 1]
+
+    def test_close_stroke_and_retracing_are_distinct(self):
+        stroke = [(0.0, 0.0), (2.0, 0.0), (4.0, 0.0)]
+        copies = EngravingCopies()
+        assert copies.retain_indices([stroke]) == [0]
+        assert copies.retain_indices([[(0.0, 0.001), (4.0, 0.001)]]) == [0]
+        assert copies.retain_indices([[(0.0, 0.0), (4.0, 0.0), (2.0, 0.0)]]) == [0]
+
+
+class TestSvgStampRepeat:
+    def test_offset_steps_item_centers(self):
+        domain = Domain.from_rectangle(100, 80, center=(50, 40))
+        params = SVGPathParams("M 0 0 L 10 0 L 4 8 Z", 0.3, scale_mode="none")
+        copies = svg_stamp_generator(domain, params, transforms=repeat_transforms(3, Similarity(offset=(12, 0))))
+        assert [item.placement.center_xy_mm for item in copies if item.placement is not None] == [
+            (50, 40),
+            (62, 40),
+            (74, 40),
+        ]
+        assert len({item.shape_id for item in copies}) == 3
+
+    def test_copy_leaving_parent_is_discarded_whole(self):
+        domain = Domain.from_rectangle(40, 30, center=(20, 15))
+        params = SVGPathParams("M 0 0 L 10 0 M 22 0 L 22 5", 0.3, scale_mode="none")
+        original = svg_stamp_generator(domain, params)
+        copies = svg_stamp_generator(domain, params, transforms=repeat_transforms(2, Similarity(offset=(10, 0))))
+        assert len(original) == 2
+        assert copies == original
+
+    def test_ordinary_svg_stamp_can_overhang_parent(self):
+        domain = Domain.from_rectangle(40, 30, center=(20, 15))
+        params = SVGPathParams("M 0 0 L 80 10", 0.3, scale_mode="none")
+        (original,) = svg_stamp_generator(domain, params)
+        assert not item_inside_domain(original, domain)
+        assert svg_stamp_generator(domain, params, transforms=(Similarity(),), allow_empty=True) == []
+
+    @pytest.mark.parametrize(
+        ("path", "count"),
+        [("M -10 -5 L -8 -5 M 10 5 L 8 5", 2), ("M -10 -10 L 10 10 M 2 -1 L 4 -1", 4)],
+    )
+    def test_engraving_deduplicates_only_matching_whole_copies(self, path, count):
+        domain = Domain.from_rectangle(100, 100)
+        params = SVGPathParams(path, 0.3, scale_mode="none")
+        items = svg_stamp_generator(domain, params, transforms=repeat_transforms(2, Similarity(180)))
+        assert len(items) == count
+
+    def test_pocket_closure_is_fixed_before_repeat_scaling(self):
+        domain = Domain.from_rectangle(100, 100)
+        params = SVGPathParams("M 0 0 L 10 0 L 5 8 L 0.004 0.005", 0.3, feature_type="pocket", scale_mode="none")
+        items = svg_stamp_generator(domain, params, transforms=repeat_transforms(2, Similarity(scale=3)))
+        assert [item.type for item in items] == ["Polygon", "Polygon"]
+
+    def test_copy_zero_uses_the_bare_stamp_closure_in_rotated_parent(self):
+        domain = Domain.from_rectangle(100, 100, center=(70, 70), rotation_rad=math.pi / 4)
+        params = SVGPathParams("M 0 0 L 10 0 L 5 8 L 0.009 0.009", 0.3, feature_type="pocket", scale_mode="none")
+        (bare,) = svg_stamp_generator(domain, params)
+        copies = svg_stamp_generator(domain, params, transforms=repeat_transforms(2, Similarity(scale=0.5)))
+        assert copies[0] == bare
+        assert [item.type for item in copies] == ["Polyline", "Polyline"]
+
+    def test_symmetric_stamp_with_subdivided_edge(self):
+        domain = Domain.from_rectangle(100, 100)
+        params = SVGPathParams("M 5 0 L 10 0 L 10 10 L 0 10 L 0 0 Z", 0.3, scale_mode="none")
+        items = svg_stamp_generator(domain, params, transforms=repeat_transforms(4, Similarity(90)))
+        assert len(items) == 1
+
+    def test_budget_suggests_simplifying_path(self):
+        domain = Domain.from_rectangle(100, 100)
+        params = SVGPathParams("M 0 0 L 10 10 L 10 0", 0.3, scale_mode="none")
+        with pytest.raises(ValueError, match=r"svg_stamp_generator: 70000 copies of 3 points.*simplify the path"):
+            svg_stamp_generator(domain, params, transforms=(Similarity(),) * 70_000)
 
 
 class TestPlaceItem:

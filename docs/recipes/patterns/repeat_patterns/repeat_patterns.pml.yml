@@ -1,0 +1,57 @@
+project: "Repeat patterns"
+
+Sheet:
+  physical_width: 650mm
+  physical_height: 330mm
+  thickness: 19mm
+  margin: 10mm
+  material: mdf
+
+children:
+  - Circle:
+      id: guilloche
+      label: "Guilloché rosette"
+      diameter: 280mm
+      at: {x: 150mm, y: 150mm}
+      children:
+        - Profile: {side: outside, depth: through}
+        - Repeat:
+            count: 24
+            rotate: 15
+            child:
+              Curve:
+                type: spirograph
+                size: 108mm
+                depth: 0.3mm
+                layers:
+                  - {points: 20, step: 7, pen: 0.7}
+  - Circle:
+      id: nested_roses
+      label: "Nested roses"
+      diameter: 110mm
+      at: {x: 360mm, y: 150mm}
+      children:
+        - Profile: {side: outside, depth: through}
+        - Repeat:
+            count: 6
+            rotate: 10
+            scale: 0.85
+            child:
+              Curve: {type: rose, lobes: 5, size: 86mm, depth: 0.3mm}
+  - Circle:
+      id: motif_spiral
+      label: "SVG motif spiral"
+      diameter: 144mm
+      at: {x: 520mm, y: 150mm}
+      children:
+        - Profile: {side: outside, depth: through}
+        - Repeat:
+            count: 12
+            rotate: 25
+            scale: 0.93
+            offset: [12mm, 0mm]
+            child:
+              SvgStamp:
+                path: "M 0 0 L 12 3 L 5 6 L 1 15 Z"
+                scale: none
+                depth: 0.35mm

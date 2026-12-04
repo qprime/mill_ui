@@ -898,7 +898,7 @@ Analytic curve engraved as a polyline, centered on the parent shape and clipped 
 | `tolerance` | No | 0.05mm | Maximum chord deviation when sampling the curve |
 | `min_length` | No | 0mm | Drop clipped pieces shorter than this |
 
-`Curve` is a leaf node; `children` and `feature` are rejected. A key that neither the shared table nor the curve's type lists is rejected with the type's known keys. Wrap it in `AtPosition` or `Frame` to place it off-center.
+`Curve` is a leaf node; `children` and `feature` are rejected. A key that neither the shared table nor the curve's type lists is rejected with the type's known keys. Wrap it in `AtPosition` or `Frame` to place it off-center, or in [`Repeat`](#repeat) to transform copies of the curve.
 
 **Type: rose** — `r = cos(k·θ)`. Odd `lobes` draws that many petals; even `lobes` draws twice as many. `size` is the diameter of the curve's bounding circle and defaults to 90% of the smaller parent dimension.
 
@@ -1353,7 +1353,7 @@ Inline path data example:
     scale: fit
 ```
 
-SvgStamp is a leaf node — it does not accept children.
+SvgStamp is a leaf node. Wrap an engraving or pocket stamp in [`Repeat`](#repeat) to place several transformed copies inside its parent.
 
 SVG files must contain `<path>` elements. Non-path elements (`<rect>`, `<circle>`, etc.) require "Object to Path" conversion in the design tool.
 
@@ -1702,6 +1702,40 @@ Explicit positioning within parent:
     child:
       Pocket: {depth: 6mm}
 ```
+
+#### Repeat
+
+Repeat one `Curve` or `SvgStamp` child with a step that scales, rotates, then translates it in the parent's local frame.
+
+```yaml
+- Circle:
+    diameter: 280mm
+    children:
+      - Repeat:
+          count: 24
+          rotate: 15
+          child:
+            Curve:
+              type: spirograph
+              size: 108mm
+              depth: 0.3mm
+              layers:
+                - {points: 20, step: 7, pen: 0.7}
+```
+
+| Key | Meaning |
+|-----|---------|
+| `count` | Required integer of at least 2, including copy zero. |
+| `rotate` | Counterclockwise degrees per step. Default 0. |
+| `scale` | Positive scale factor per step. Default 1. |
+| `offset` | `[x, y]` translation per step in the parent's local axes. Default `[0mm, 0mm]`. |
+| `child` | One curve or one SVG stamp with `feature: engrave` or `feature: pocket` at a depth less than the sheet thickness. |
+
+Copy zero uses the child's geometry. Every subsequent copy applies the same step to the preceding copy. The pivot is the parent's local origin. The child is sized once and its own rotation applies before the step. A transform that returns to the identity before the last copy is emitted is a design error.
+
+Each Curve copy is clipped to its parent. Each SvgStamp copy is kept whole if every stroke or polygon fits. All copies use the closure of the untransformed stamp in sheet coordinates. For a small stamp with room to move, use `scale: none` and set `svg_unit` on the child. Each sampled curve strand or stamp has a 200,000-point budget across its copies, checked before clipping and duplicate detection. A repeated SVG stamp's posted depth must stay above the bottom of the stock after G-code rounding.
+
+Repeated engraving keeps the first copy of each complete trace. The comparison uses work coordinates after sheet margin and Y orientation, rounded to 0.001 mm. Strokes that round to a single point are omitted. Distinct strokes, crossings, and partial overlaps are preserved. In the rosette above, twenty-four transforms produce six distinct engraving paths. For a spirograph, `max_cut_length` measures the retained paths.
 
 #### Subtract
 

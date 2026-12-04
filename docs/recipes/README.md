@@ -233,3 +233,9 @@ Ticks, labels, pockets and SVG motifs repeated around a center.
 <img src="patterns/relief_carving/output/relief_carving.svg" width="240">
 
 Heightfield relief roughed with flat tools and finished with a ball-nose.
+
+### [Repeat patterns](patterns/repeat_patterns/)
+
+<img src="patterns/repeat_patterns/output/repeat_patterns.svg" width="240">
+
+Repeated rotations, nested curves, and an SVG motif spiral.

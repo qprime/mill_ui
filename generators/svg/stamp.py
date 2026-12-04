@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from core.work_coordinates import WorkCoordinates
 from domains.transforms import local_to_sheet_batch
 from generators.core import (
     GeneratorResult,
@@ -9,6 +11,7 @@ from generators.core import (
     generate_shape_id,
     validate_domain_for_generation,
 )
+from generators.placement import EngravingCopies, Similarity, check_repeat_budget, item_inside_domain
 from generators.svg.params import SVGPathParams
 from generators.svg.parser import (
     Polyline,
@@ -18,6 +21,8 @@ from generators.svg.parser import (
 from layout_ast.layout import Feature, Geometry, Item, Placement
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from domains import Domain
 
 
@@ -26,7 +31,12 @@ def svg_stamp_generator(
     params: SVGPathParams,
     *,
     allow_empty: bool = False,
+    shape_id_prefix: str = "svg",
+    transforms: Sequence[Similarity] | None = None,
+    coordinates: WorkCoordinates | None = None,
 ) -> GeneratorResult:
+    if transforms is not None and (params.is_through or params.feature_type not in ("engrave", "pocket")):
+        raise ValueError("Repeat SvgStamp child requires engrave or pocket at a finite depth")
     if not validate_domain_for_generation(domain, allow_empty=allow_empty, generator_name="svg_stamp_generator"):
         return []
 
@@ -64,60 +74,58 @@ def svg_stamp_generator(
         invert_y=params.invert_y,
     )
 
-    transformed_polylines = _transform_polylines(polylines, transform)
-
-    sheet_polylines = _to_sheet_coordinates(transformed_polylines, domain)
-
-    items: GeneratorResult = []
-
-    for i, polyline in enumerate(sheet_polylines):
-        if len(polyline) < 2:
-            continue
-
-        is_closed = _is_closed_polyline(polyline)
-
-        px_min = min(p[0] for p in polyline)
-        px_max = max(p[0] for p in polyline)
-        py_min = min(p[1] for p in polyline)
-        py_max = max(p[1] for p in polyline)
-        center_x = (px_min + px_max) / 2
-        center_y = (py_min + py_max) / 2
-
-        relative_points = [[p[0] - center_x, p[1] - center_y] for p in polyline]
-        if (is_closed and params.feature_type == "pocket") or (is_closed and params.feature_type == "profile"):
-            shape_type = "Polygon"
-            geometry_data = {
-                "points": relative_points,
-            }
-        else:
-            shape_type = "Polyline"
-            geometry_data = {
-                "points": relative_points,
-            }
-
-        feature_side = None
-        if params.feature_type == "profile":
-            feature_side = "on"
-
-        item = Item(
-            kind="shape",
-            type=shape_type,
-            geometry=Geometry(data=geometry_data),
-            placement=Placement(center_xy_mm=(center_x, center_y)),
-            feature=Feature(
-                type=params.feature_type,
-                depth_mm=params.depth_mm,
-                side=feature_side,
-                is_through=params.is_through,
-            ),
-            shape_id=generate_shape_id("svg", i),
+    local_polylines = _transform_polylines(polylines, transform)
+    if transforms is not None:
+        check_repeat_budget(
+            sum(map(len, local_polylines)),
+            len(transforms),
+            "svg_stamp_generator",
+            remedy="lower count or simplify the path",
         )
-        items.append(item)
+    base_polylines = _to_sheet_coordinates(local_polylines, domain)
+    closure = [_is_closed_polyline(polyline) for polyline in base_polylines]
+    feature = Feature(
+        type=params.feature_type,
+        depth_mm=params.depth_mm,
+        side="on" if params.feature_type == "profile" else None,
+        is_through=params.is_through,
+    )
+    items: GeneratorResult = []
+    engravings = EngravingCopies(coordinates) if transforms is not None and feature.type == "engrave" else None
+    for step in transforms if transforms is not None else (None,):
+        sheet_polylines = (
+            base_polylines
+            if step is None or step == Similarity()
+            else _to_sheet_coordinates([step.apply(polyline) for polyline in local_polylines], domain)
+        )
+        candidates = [
+            _stamp_item(polyline, closed, feature) for polyline, closed in zip(sheet_polylines, closure, strict=True)
+        ]
+        if step is not None and not all(item_inside_domain(item, domain) for item in candidates):
+            continue
+        if engravings is not None:
+            candidates = [candidates[index] for index in engravings.retain_indices(sheet_polylines)]
+        items.extend(
+            replace(item, shape_id=generate_shape_id(shape_id_prefix, index))
+            for index, item in enumerate(candidates, start=len(items))
+        )
 
     if not items and not allow_empty:
         raise GeneratorSkipError("svg_stamp_generator: No valid Items produced from SVG")
 
     return items
+
+
+def _stamp_item(polyline: Polyline, is_closed: bool, feature: Feature) -> Item:
+    x_min, y_min, x_max, y_max = polylines_bounds([polyline])
+    cx, cy = (x_min + x_max) / 2, (y_min + y_max) / 2
+    return Item(
+        kind="shape",
+        type="Polygon" if is_closed and feature.type in ("pocket", "profile") else "Polyline",
+        geometry=Geometry(data={"points": [[x - cx, y - cy] for x, y in polyline]}),
+        placement=Placement(center_xy_mm=(cx, cy)),
+        feature=feature,
+    )
 
 
 def _calculate_transform(

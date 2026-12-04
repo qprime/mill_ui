@@ -54,6 +54,7 @@ from layout_ast.compositional import (
     RadialTickGen,
     RaisedPanelGen,
     Rect,
+    Repeat,
     RoseCurveGen,
     RoundedRect,
     RoundoverGen,
@@ -435,6 +436,17 @@ def format_node(node: Any) -> dict[str, Any]:  # noqa: C901 — AST node-type di
             if node.child:
                 result["child"] = format_node(node.child)
             return {"AtPosition": result}
+
+    elif isinstance(node, Repeat):
+        repeat: dict[str, Any] = {"count": node.count}
+        if node.rotate_deg != 0:
+            repeat["rotate"] = node.rotate_deg
+        if node.scale != 1:
+            repeat["scale"] = node.scale
+        if node.offset_mm != (0, 0):
+            repeat["offset"] = [dim(value) for value in node.offset_mm]
+        repeat["child"] = format_node(node.child)
+        return {"Repeat": repeat}
 
     elif isinstance(node, Rect):
         return {"Rect": format_rect_node(node)}

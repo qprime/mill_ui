@@ -3,18 +3,21 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
+from core.work_coordinates import WorkCoordinates
 from generators.core import (
     GeneratorResult,
-    GeneratorSkipError,
     validate_domain_for_generation,
 )
-from generators.curves.emit import curve_items
+from generators.curves.emit import LengthLever, curve_items
 from generators.params.area import RoseCurveParams
 from generators.utils import get_local_bounds
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from domains import Domain
     from domains.domain import Point2D
+    from generators.placement import Similarity
 
 
 def rose_curve_generator(
@@ -23,6 +26,8 @@ def rose_curve_generator(
     *,
     allow_empty: bool = False,
     shape_id_prefix: str = "rose",
+    transforms: Sequence[Similarity] | None = None,
+    coordinates: WorkCoordinates | None = None,
 ) -> GeneratorResult:
     if not validate_domain_for_generation(
         domain,
@@ -42,25 +47,20 @@ def rose_curve_generator(
         r = radius * math.cos(k * t)
         return (r * math.cos(t), r * math.sin(t))
 
-    items = curve_items(
+    return curve_items(
         domain,
         rose,
         period,
         initial_segments=32 * k,
-        tolerance_mm=params.tolerance_mm,
-        rotation_deg=params.rotation_deg,
-        min_length_mm=params.min_length_mm,
-        depth_mm=params.depth_mm,
+        style=params,
+        generator_name="RoseCurveGenerator",
+        figure=f"curve of size {size:.1f}mm",
         shape_id_prefix=shape_id_prefix,
+        allow_empty=allow_empty,
+        length_lever=LengthLever(f"{k} lobes", "lobes"),
+        transforms=transforms,
+        coordinates=coordinates,
     )
-
-    if not items and not allow_empty:
-        raise GeneratorSkipError(
-            f"RoseCurveGenerator: curve of size {size:.1f}mm lies entirely outside domain "
-            f"{local_bounds.width:.1f}mm x {local_bounds.height:.1f}mm"
-        )
-
-    return items
 
 
 __all__ = ["rose_curve_generator"]

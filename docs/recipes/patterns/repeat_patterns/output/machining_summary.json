@@ -1,0 +1,139 @@
+{
+  "machining": {
+    "machine": "Sienci AltMill MK2 4x4",
+    "preset": "altmill_production",
+    "material": "mdf",
+    "requested_kerf_mm": null,
+    "selected_profile_diameter_mm": 9.525,
+    "selected_profile_tool": "Example 3/8 carbide mortise compression",
+    "job_overrides": {
+      "tools": {},
+      "feeds": {}
+    }
+  },
+  "stock": {
+    "width_mm": 650.0,
+    "height_mm": 330.0,
+    "thickness_mm": 19.0,
+    "material": "mdf"
+  },
+  "files": [
+    {
+      "filename": "engrave-1.00mm.nc",
+      "operation": "engrave",
+      "tool_name": "1mm engraving bit",
+      "tool_geometry": {
+        "kind": "ball",
+        "v_angle_deg": null,
+        "flute_length_mm": 5.0
+      },
+      "stepover_percent": 40.0,
+      "effective_passes": [
+        {
+          "operation": "engrave",
+          "feature_ids": [
+            "generated_rose_3_000",
+            "generated_rose_3_001",
+            "generated_rose_3_002",
+            "generated_rose_3_003",
+            "generated_rose_3_004",
+            "generated_rose_3_005",
+            "generated_spirograph_1_000",
+            "generated_spirograph_1_001",
+            "generated_spirograph_1_002",
+            "generated_spirograph_1_003",
+            "generated_spirograph_1_004",
+            "generated_spirograph_1_005",
+            "generated_svg_5_000",
+            "generated_svg_5_001",
+            "generated_svg_5_002",
+            "generated_svg_5_003",
+            "generated_svg_5_004",
+            "generated_svg_5_005",
+            "generated_svg_5_006",
+            "generated_svg_5_007",
+            "generated_svg_5_008",
+            "generated_svg_5_009",
+            "generated_svg_5_010",
+            "generated_svg_5_011"
+          ],
+          "tool": {
+            "name": "1mm engraving bit",
+            "diameter": 1.0,
+            "kind": "ball",
+            "rotation": null,
+            "depth_per_pass": 0.5,
+            "stepover_percent": 40.0,
+            "flute_length_mm": 5.0,
+            "flutes": 1,
+            "shank_diameter_mm": 3.175,
+            "rpm": 18000.0,
+            "feed_xy": 1200.0,
+            "feed_z": 300.0
+          }
+        }
+      ],
+      "tool_diameter_mm": 1.0,
+      "rpm": 18000.0,
+      "feed_xy_mm_min": 1200.0,
+      "feed_z_mm_min": 300.0,
+      "stepdown_mm": 0.5,
+      "max_depth_mm": 0.35,
+      "feature_count": 24,
+      "strategy": "engrave",
+      "estimated_runtime_min": 12.0
+    },
+    {
+      "filename": "profile-9.53mm.nc",
+      "operation": "profile",
+      "tool_name": "Example 3/8 carbide mortise compression",
+      "tool_geometry": {
+        "kind": "flat",
+        "v_angle_deg": null,
+        "flute_length_mm": 25.4
+      },
+      "stepover_percent": 40.0,
+      "effective_passes": [
+        {
+          "operation": "profile",
+          "feature_ids": [
+            "generated_profile_0",
+            "generated_profile_2",
+            "generated_profile_4"
+          ],
+          "tool": {
+            "name": "Example 3/8 carbide mortise compression",
+            "diameter": 9.525,
+            "kind": "flat",
+            "rotation": "compression",
+            "depth_per_pass": 6.0,
+            "stepover_percent": 40.0,
+            "flute_length_mm": 25.4,
+            "flutes": 2,
+            "shank_diameter_mm": 9.525,
+            "rpm": 18000.0,
+            "feed_xy": 4500.0,
+            "feed_z": 1125.0
+          }
+        }
+      ],
+      "tool_diameter_mm": 9.525,
+      "rpm": 18000.0,
+      "feed_xy_mm_min": 4500.0,
+      "feed_z_mm_min": 1125.0,
+      "stepdown_mm": 6.0,
+      "max_depth_mm": 19.2,
+      "feature_count": 3,
+      "strategy": "contour",
+      "cut_through_mm": 0.2,
+      "estimated_runtime_min": 2.2
+    }
+  ],
+  "total_runtime_min": 14.2,
+  "feature_counts": {
+    "engrave": 24,
+    "profile": 3
+  },
+  "safe_z_mm": 3.0,
+  "kerf_mm": null
+}

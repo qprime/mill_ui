@@ -3,9 +3,9 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
+from core.work_coordinates import WorkCoordinates
 from generators.core import (
     GeneratorResult,
-    GeneratorSkipError,
     validate_domain_for_generation,
 )
 from generators.curves.emit import curve_items
@@ -13,8 +13,11 @@ from generators.params.area import LissajousCurveParams
 from generators.utils import get_local_bounds
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from domains import Domain
     from domains.domain import Point2D
+    from generators.placement import Similarity
 
 
 def _first_set(*values: float | None, default: float) -> float:
@@ -30,6 +33,8 @@ def lissajous_curve_generator(
     *,
     allow_empty: bool = False,
     shape_id_prefix: str = "lissajous",
+    transforms: Sequence[Similarity] | None = None,
+    coordinates: WorkCoordinates | None = None,
 ) -> GeneratorResult:
     if not validate_domain_for_generation(
         domain,
@@ -52,25 +57,19 @@ def lissajous_curve_generator(
     def lissajous(t: float) -> Point2D:
         return (half_width * math.sin(fx * t + phase), half_height * math.sin(fy * t))
 
-    items = curve_items(
+    return curve_items(
         domain,
         lissajous,
         2 * math.pi,
         initial_segments=32 * max(fx, fy),
-        tolerance_mm=params.tolerance_mm,
-        rotation_deg=params.rotation_deg,
-        min_length_mm=params.min_length_mm,
-        depth_mm=params.depth_mm,
+        style=params,
+        generator_name="LissajousCurveGenerator",
+        figure=f"{width:.1f}mm x {height:.1f}mm figure",
         shape_id_prefix=shape_id_prefix,
+        allow_empty=allow_empty,
+        transforms=transforms,
+        coordinates=coordinates,
     )
-
-    if not items and not allow_empty:
-        raise GeneratorSkipError(
-            f"LissajousCurveGenerator: {width:.1f}mm x {height:.1f}mm figure lies entirely outside domain "
-            f"{local_bounds.width:.1f}mm x {local_bounds.height:.1f}mm"
-        )
-
-    return items
 
 
 __all__ = ["lissajous_curve_generator"]

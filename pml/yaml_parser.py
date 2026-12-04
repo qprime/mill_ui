@@ -49,6 +49,7 @@ from layout_ast.compositional import (
     ProfileGen,
     RaisedPanelGen,
     Rect,
+    Repeat,
     RoseCurveGen,
     RoundedRect,
     RoundoverGen,
@@ -171,6 +172,7 @@ _NODE_KEYS: dict[str, tuple[str, ...]] = {
     "ConcentricBorder": ("count", "depth", "groove", "insets", "join", "mode", "start", "step"),
     "Place": ("children", "layout"),
     "AtPosition": ("child", "height", "part_id", "width", "x", "y"),
+    "Repeat": ("child", "count", "offset", "rotate", "scale"),
     "Subtract": ("children", "inner_inset"),
     "Shell": ("children", "depth", "interior", "wall"),
     "Arch": ("children", "feature", "height", "id", "label", "radius", "width"),
@@ -1459,6 +1461,34 @@ def _validate_node_structure(node: Any, path: str, parent: Any = None, in_zone: 
             )
 
 
+def _parse_repeat_node(node_data: dict[str, Any], ctx: str) -> Repeat:
+    count = _require(node_data, "count", ctx)
+    if isinstance(count, bool) or not isinstance(count, int) or count < 2:
+        raise PMLParseError("Repeat count must be an integer >= 2", ctx)
+    rotate = _safe_float(node_data.get("rotate", 0), "rotate", ctx)
+    scale = _safe_float(node_data.get("scale", 1), "scale", ctx)
+    if not math.isfinite(rotate):
+        raise PMLParseError("Repeat rotate must be finite", ctx)
+    if not math.isfinite(scale) or scale <= 0:
+        raise PMLParseError("Repeat scale must be finite and positive", ctx)
+    offset = node_data.get("offset", [0, 0])
+    if not isinstance(offset, list) or len(offset) != 2:
+        raise PMLParseError("Repeat offset must be a two-item list of dimensions", ctx)
+    offset_x, offset_y = map(parse_dimension, offset)
+    if not math.isfinite(offset_x) or not math.isfinite(offset_y):
+        raise PMLParseError("Repeat offset must contain finite dimensions", ctx)
+
+    child = parse_node(_require(node_data, "child", ctx), f"{ctx}.child")
+    if not isinstance(
+        child,
+        (RoseCurveGen, SpirographCurveGen, LissajousCurveGen, SuperformulaCurveGen, HarmonographCurveGen, SvgStampGen),
+    ):
+        raise PMLParseError("Repeat child must be a Curve or SvgStamp", ctx)
+    if isinstance(child, SvgStampGen) and (child.feature_type not in ("engrave", "pocket") or child.depth == "through"):
+        raise PMLParseError("Repeat SvgStamp child requires engrave or pocket at a finite depth", ctx)
+    return Repeat(count, child, rotate, scale, (offset_x, offset_y))
+
+
 def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-type dispatcher
     if not isinstance(data, dict):
         raise PMLParseError(f"Expected dict, got {type(data).__name__}", path)
@@ -1504,6 +1534,9 @@ def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-ty
 
     if node_type == "Curve":
         return _parse_curve_node(node_data, path)
+
+    if node_type == "Repeat":
+        return _parse_repeat_node(node_data, ctx)
 
     if node_type == "Phyllotaxis":
         return _parse_phyllotaxis_node(node_data, path)

@@ -9,8 +9,8 @@ from layout_ast.compositional import (
     Panel,
     Rect,
 )
-from pml.yaml_formatter import format_pml_yaml
-from pml.yaml_parser import PMLParseError, parse_pml_yaml
+from pml.yaml_formatter import format_node, format_pml_yaml
+from pml.yaml_parser import PMLParseError, parse_node, parse_pml_yaml
 from resolution.layout_resolver import resolve_layout, resolve_layout_multi
 
 
@@ -1762,3 +1762,55 @@ children:
 """
     ast = parse_pml_yaml(pml)
     assert parse_pml_yaml(format_pml_yaml(ast)) == ast
+
+
+@pytest.mark.parametrize(
+    "child",
+    [
+        {"Curve": {"type": "rose", "lobes": 5, "rotation": 7, "depth": "0.3mm"}},
+        {"SvgStamp": {"path": "M 0 0 L 6 2 L 1 8 Z", "depth": "0.3mm", "scale": "none"}},
+    ],
+)
+def test_repeat_round_trip(child):
+    ast = parse_node({"Repeat": {"count": 5, "rotate": 25, "scale": 0.93, "offset": ["8mm", "-2mm"], "child": child}})
+    assert parse_node(format_node(ast)) == ast
+    assert (ast.count, ast.rotate_deg, ast.scale, ast.offset_mm) == (5, 25, 0.93, (8, -2))
+
+
+def test_repeat_formats_default_step_components_omitted():
+    child = {"Curve": {"type": "rose", "lobes": 5, "depth": "0.3mm"}}
+    ast = parse_node({"Repeat": {"count": 6, "rotate": 15, "scale": 1, "offset": [0, 0], "child": child}})
+    assert set(format_node(ast)["Repeat"]) == {"count", "rotate", "child"}
+
+
+@pytest.mark.parametrize(
+    ("values", "message"),
+    [
+        ({"count": 1}, "integer >= 2"),
+        ({"count": 2.5}, "integer >= 2"),
+        ({"count": True}, "integer >= 2"),
+        ({"scale": 0}, "finite and positive"),
+        ({"scale": float("inf")}, "finite and positive"),
+        ({"rotate": float("nan")}, "rotate must be finite"),
+        ({"offset": [3]}, "two-item list"),
+        ({"rotation": 5}, "rotation"),
+        ({"children": []}, "children"),
+        ({"feature": {}}, "feature"),
+        ({"child": {"Circle": {"diameter": 10}}}, "child must be a Curve or SvgStamp"),
+        ({"child": {"Voronoi": {"seed_count": 8, "depth": "0.3mm"}}}, "child must be a Curve or SvgStamp"),
+        (
+            {
+                "child": {
+                    "Repeat": {"count": 2, "rotate": 5, "child": {"Curve": {"type": "rose", "lobes": 5, "depth": 0.3}}}
+                }
+            },
+            "child must be a Curve or SvgStamp",
+        ),
+        ({"child": {"SvgStamp": {"path": "M 0 0 L 20 20", "depth": "through"}}}, "finite depth"),
+        ({"child": {"SvgStamp": {"path": "M 0 0 L 20 20", "depth": 0.5, "feature": "profile"}}}, "finite depth"),
+    ],
+)
+def test_repeat_rejects_invalid_keys_and_values(values, message):
+    defaults = {"count": 2, "rotate": 15, "child": {"Curve": {"type": "rose", "lobes": 5, "depth": 0.3}}}
+    with pytest.raises(PMLParseError, match=message):
+        parse_node({"Repeat": {**defaults, **values}})

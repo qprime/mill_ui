@@ -826,3 +826,61 @@ children:
 """
     with pytest.raises(PMLParseError, match="finite"):
         parse_pml_yaml(pml)
+
+
+@pytest.mark.parametrize(("count", "rotation", "expected"), [(6, 10, 6), (13, 30, None)])
+def test_repeat_curve_resolves_count_copies(count, rotation, expected):
+    pml = f"""
+Sheet: {{width: 200mm, height: 200mm, thickness: 19mm}}
+children:
+- Circle:
+    diameter: 150mm
+    children:
+    - Repeat:
+        count: {count}
+        rotate: {rotation}
+        child:
+          Curve: {{type: rose, lobes: 5, depth: 0.3mm}}
+"""
+    ast = parse_pml_yaml(pml)
+    if expected is None:
+        with pytest.raises(ValueError, match="copy 12 coincides with copy 0"):
+            resolve_layout(ast)
+        return
+    intents = ast_to_removal_intents(resolve_layout(ast))
+    assert len(intents) == expected
+    assert len({intent.shape_id or intent.original_id for intent in intents}) == expected
+    assert all(intent.depth_mm() == 0.3 and intent.hint_type == "engrave" for intent in intents)
+
+
+def test_repeat_svg_resolves_all_copies_and_preserves_following_stamp():
+    pml = """
+Sheet: {width: 200mm, height: 200mm, thickness: 19mm}
+children:
+- Rect:
+    at: {x: 100mm, y: 100mm, width: 80mm, height: 60mm}
+    children:
+    - Repeat:
+        count: 3
+        offset: [10mm, 0mm]
+        child:
+          SvgStamp: {path: "M 0 0 L 10 0 L 5 8 Z", scale: none, depth: 0.3mm}
+    - SvgStamp: {path: "M 0 0 L 10 10", scale: none, depth: 0.5mm}
+"""
+    intents = ast_to_removal_intents(resolve_layout(parse_pml_yaml(pml)))
+    assert [intent.bounds.center for intent in intents] == [(100, 100), (110, 100), (120, 100), (100, 100)]
+    assert [intent.depth_mm() for intent in intents] == [0.3, 0.3, 0.3, 0.5]
+
+
+def test_repeat_svg_rejects_numeric_through_depth():
+    pml = """
+Sheet: {width: 100mm, height: 100mm, thickness: 19mm}
+children:
+- Repeat:
+    count: 2
+    offset: [10mm, 0mm]
+    child:
+      SvgStamp: {path: "M 0 0 L 10 0 L 5 8 Z", scale: none, feature: pocket, depth: 19mm}
+"""
+    with pytest.raises(ValueError, match="less than the sheet thickness"):
+        resolve_layout(parse_pml_yaml(pml))

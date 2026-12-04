@@ -149,6 +149,7 @@ Check before implementing — these already exist:
 | Voronoi cell partition (engraved edges, pocketed cells) | `generators/area/voronoi.py` |
 | String art chords between outline anchors | `generators/area/string_art.py` |
 | Motif placement (scale/rotate/translate, containment) | `generators/placement.py` |
+| Repeat a curve or SVG stamp under rotate, scale, and offset steps | `generators/placement.py`, `docs/recipes/patterns/repeat_patterns/` |
 | Surface facing with cooling | `cam/ops/face.py` |
 | Recipe finder | `validation/recipes.py` |
 | Recipe index and feature guide | `validation/recipe_docs.py`, `docs/recipes/catalog.yml`, `docs/feature_guide.md` |

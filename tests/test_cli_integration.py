@@ -1173,3 +1173,158 @@ def test_explicit_preset_is_used_and_identified_in_outputs(tmp_path, machining_c
     assert summary["machining"]["preset"] == str(preset)
     assert metrics["build"]["machining"][source.name]["preset"] == str(preset)
     assert "F777.0" in next(output.glob("*.nc")).read_text()
+
+
+def test_plot_repeat_rosette_matches_six_explicit_curves(tmp_path: Path):
+    base = """Sheet: {width: 320mm, height: 320mm, thickness: 19mm}
+children:
+- Circle:
+    diameter: 280mm
+    at: {x: 160mm, y: 160mm}
+    children:
+"""
+    repeated = (
+        base
+        + """    - Repeat:
+        count: 24
+        rotate: 15
+        child:
+          Curve:
+            type: spirograph
+            size: 108mm
+            depth: 0.3mm
+            max_cut_length: 12000mm
+            layers:
+            - {points: 20, step: 7, pen: 0.7}
+"""
+    )
+    explicit = base + "".join(
+        f"""    - Curve:
+        type: spirograph
+        size: 108mm
+        depth: 0.3mm
+        rotation: {rotation}
+        layers:
+        - {{points: 20, step: 7, pen: 0.7}}
+"""
+        for rotation in range(0, 90, 15)
+    )
+    programs = []
+    for name, content in (("repeat", repeated), ("explicit", explicit)):
+        source = tmp_path / f"{name}.pml.yml"
+        source.write_text(content)
+        output = tmp_path / name
+        _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(output), "--plot"])
+        _, _, strokes, _ = _read_plot(output)
+        assert len(strokes) == 6
+        programs.append((strokes, next(output.glob("*.plot.nc")).read_text()))
+    assert programs[0] == programs[1]
+
+
+@pytest.mark.parametrize(("depth", "accepted"), [("18.9996mm", False), ("18.9994mm", True)])
+def test_repeat_pocket_checks_posted_depth_against_stock(tmp_path: Path, depth: str, accepted: bool):
+    source = tmp_path / "pockets.pml.yml"
+    source.write_text(
+        f"""
+Sheet: {{width: 120mm, height: 120mm, thickness: 19mm}}
+children:
+- Rect:
+    at: {{x: 50mm, y: 50mm, width: 80mm, height: 80mm}}
+    children:
+    - Repeat:
+        count: 2
+        offset: [5mm, 0mm]
+        child:
+          SvgStamp:
+            path: "M 0 0 L 20 0 L 20 20 L 0 20 Z"
+            scale: none
+            feature: pocket
+            depth: {depth}
+"""
+    )
+    output = tmp_path / "out"
+    result = _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(output)], check=accepted)
+    if accepted:
+        program = next(output.glob("pocket-*.nc")).read_text()
+        assert "Z-18.999" in program
+        assert "Z-19.000" not in program
+    else:
+        assert result.returncode != 0
+        assert "less than the sheet thickness after G-code rounding" in result.stderr
+        assert not list(output.glob("*.nc"))
+
+
+@pytest.mark.parametrize(
+    ("origin", "height", "margin", "offset", "starts"),
+    [
+        ("back", "120mm", "0.0003mm", "[0.0004mm, 0mm]", [(48.0, 52.0), (48.001, 52.0)]),
+        ("front", "120.0007mm", "0mm", "[0mm, 0.0004mm]", [(48.0, 68.001), (48.0, 68.0)]),
+    ],
+)
+def test_repeat_deduplicates_in_final_work_coordinates(
+    tmp_path: Path, origin: str, height: str, margin: str, offset: str, starts: list[tuple[float, float]]
+):
+    source = tmp_path / "stamp.pml.yml"
+    source.write_text(
+        f"""
+Sheet: {{width: 120mm, height: {height}, thickness: 19mm, margin: {margin}}}
+children:
+- Rect:
+    at: {{x: 50mm, y: 50mm, width: 80mm, height: 80mm}}
+    children:
+    - Repeat:
+        count: 2
+        offset: {offset}
+        child:
+          SvgStamp: {{path: "M 0 0 L 4 4", scale: none, depth: 0.3mm}}
+"""
+    )
+    plot_out, mill_out = tmp_path / "plot", tmp_path / "mill"
+    args = ["-m", "cli.mill", "--input", str(source), "--y-origin", origin]
+    _run_cli([*args, "--out", str(plot_out), "--plot"])
+    _, _, strokes, _ = _read_plot(plot_out)
+    assert [stroke[0] for stroke in strokes] == starts
+
+    _run_cli([*args, "--out", str(mill_out)])
+    program = next(mill_out.glob("engrave-*.nc")).read_text().splitlines()
+    transfers = [line for line in program if line.startswith("G0 X")]
+    assert len(transfers) == len(starts)
+    for (x, y), line in zip(starts, transfers, strict=True):
+        assert line.startswith(f"G0 X{x:.3f} Y{y:.3f}")
+
+
+@pytest.mark.parametrize(
+    "child",
+    [
+        'SvgStamp: {path: "M 0 0 L 4 4", scale: none, depth: 0.3mm}',
+        "Curve: {type: rose, lobes: 5, size: 20mm, depth: 0.3mm}",
+    ],
+)
+def test_plot_repeat_omits_collapsed_engraving_strokes(tmp_path: Path, child: str):
+    base = """Sheet: {width: 120mm, height: 120mm, thickness: 19mm}
+children:
+- Rect:
+    at: {x: 50mm, y: 50mm, width: 80mm, height: 80mm}
+    children:
+"""
+    repeated = (
+        base
+        + f"""    - Repeat:
+        count: 8
+        scale: 0.1
+        child:
+          {child}
+"""
+    )
+    plain = base + f"    - {child}\n"
+    plots = []
+    for name, pml in (("repeat", repeated), ("plain", plain)):
+        source = tmp_path / f"{name}.pml.yml"
+        source.write_text(pml)
+        output = tmp_path / name
+        _run_cli(["-m", "cli.mill", "--input", str(source), "--out", str(output), "--plot"])
+        plots.append(_read_plot(output)[2])
+    repeated_strokes, (bare_stroke,) = plots
+    assert 1 < len(repeated_strokes) < 8
+    assert repeated_strokes[0] == bare_stroke
+    assert all(len(set(stroke)) >= 2 for stroke in repeated_strokes)

@@ -668,6 +668,22 @@ class SvgStampGen:
 
 
 @dataclass(frozen=True)
+class Repeat:
+    count: int
+    child: (
+        RoseCurveGen
+        | SpirographCurveGen
+        | LissajousCurveGen
+        | SuperformulaCurveGen
+        | HarmonographCurveGen
+        | SvgStampGen
+    )
+    rotate_deg: float = 0.0
+    scale: float = 1.0
+    offset_mm: tuple[float, float] = (0.0, 0.0)
+
+
+@dataclass(frozen=True)
 class TemplateDef:
     name: str
     params: dict[str, float | str] = field(default_factory=dict)

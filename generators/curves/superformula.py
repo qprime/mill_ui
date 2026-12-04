@@ -1,22 +1,23 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from core.work_coordinates import WorkCoordinates
 from generators.core import (
     GeneratorResult,
-    GeneratorSkipError,
     validate_domain_for_generation,
 )
-from generators.curves.emit import curve_items
-from generators.curves.sampler import PointBudgetError
+from generators.curves.emit import LengthLever, curve_items
 from generators.params.area import SuperformulaCurveParams
 from generators.utils import get_local_bounds
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
     from domains import Domain
     from domains.domain import Point2D
+    from generators.placement import Similarity
 
 SCALE_GRID_PER_LOBE = 256
 PEAK_REFINE_ITERATIONS = 50
@@ -61,6 +62,8 @@ def superformula_curve_generator(
     *,
     allow_empty: bool = False,
     shape_id_prefix: str = "superformula",
+    transforms: Sequence[Similarity] | None = None,
+    coordinates: WorkCoordinates | None = None,
 ) -> GeneratorResult:
     if not validate_domain_for_generation(
         domain,
@@ -89,31 +92,20 @@ def superformula_curve_generator(
         r = radius * math.exp(log_radius(t) - log_radius_max)
         return (r * math.cos(t), r * math.sin(t))
 
-    try:
-        items = curve_items(
-            domain,
-            superformula,
-            2 * math.pi * turns,
-            initial_segments=32 * params.m * turns,
-            tolerance_mm=params.tolerance_mm,
-            rotation_deg=params.rotation_deg,
-            min_length_mm=params.min_length_mm,
-            depth_mm=params.depth_mm,
-            shape_id_prefix=shape_id_prefix,
-        )
-    except PointBudgetError as e:
-        raise ValueError(
-            f"SuperformulaCurveGenerator: {params.m} lobes exceed the sampler's point budget at tolerance "
-            f"{params.tolerance_mm}mm; lower m or raise tolerance"
-        ) from e
-
-    if not items and not allow_empty:
-        raise GeneratorSkipError(
-            f"SuperformulaCurveGenerator: curve of size {size:.1f}mm lies entirely outside domain "
-            f"{local_bounds.width:.1f}mm x {local_bounds.height:.1f}mm"
-        )
-
-    return items
+    return curve_items(
+        domain,
+        superformula,
+        2 * math.pi * turns,
+        initial_segments=32 * params.m * turns,
+        style=params,
+        generator_name="SuperformulaCurveGenerator",
+        figure=f"curve of size {size:.1f}mm",
+        shape_id_prefix=shape_id_prefix,
+        allow_empty=allow_empty,
+        length_lever=LengthLever(f"{params.m} lobes", "m"),
+        transforms=transforms,
+        coordinates=coordinates,
+    )
 
 
 __all__ = ["superformula_curve_generator"]

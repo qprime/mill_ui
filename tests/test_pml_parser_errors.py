@@ -417,6 +417,7 @@ MINIMAL_NODE_DATA: dict[str, dict[str, Any]] = {
     "ConcentricBorder": {"insets": [10], "groove": 2, "depth": 1},
     "Place": {},
     "AtPosition": {"x": 50, "y": 50},
+    "Repeat": {"count": 2, "rotate": 15, "child": {"Curve": {"type": "rose", "lobes": 5, "depth": 1}}},
     "Subtract": {"inner_inset": 5},
     "Shell": {"wall": 5, "interior": "pocket"},
     "Arch": {"width": 50, "height": 40, "radius": 25},

@@ -3,18 +3,21 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
+from core.work_coordinates import WorkCoordinates
 from generators.core import (
     GeneratorResult,
-    GeneratorSkipError,
     validate_domain_for_generation,
 )
-from generators.curves.emit import curve_items
-from generators.curves.sampler import POINT_BUDGET, PointBudgetError
+from generators.curves.emit import LengthLever, curve_items, length_budget_error
+from generators.curves.sampler import POINT_BUDGET
 from generators.params.area import HarmonographCurveParams, HarmonographPendulumParams
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from domains import Domain
     from domains.domain import Point2D
+    from generators.placement import Similarity
 
 PRESAMPLE_PER_OSCILLATION = 64
 SEGMENTS_PER_OSCILLATION = 8
@@ -36,19 +39,14 @@ def _displacement(swings: list[_Swing], t: float) -> float:
     )
 
 
-def _budget_error(params: HarmonographCurveParams, frequency_max: float) -> ValueError:
-    return ValueError(
-        f"HarmonographCurveGenerator: {params.cycles} cycles at frequency {frequency_max} exceed the sampler's "
-        f"point budget at tolerance {params.tolerance_mm}mm; lower cycles or raise tolerance"
-    )
-
-
 def harmonograph_curve_generator(
     domain: Domain,
     params: HarmonographCurveParams,
     *,
     allow_empty: bool = False,
     shape_id_prefix: str = "harmonograph",
+    transforms: Sequence[Similarity] | None = None,
+    coordinates: WorkCoordinates | None = None,
 ) -> GeneratorResult:
     if not validate_domain_for_generation(
         domain,
@@ -63,8 +61,9 @@ def harmonograph_curve_generator(
     frequency_max = max(p.frequency for p in params.pendulums)
     oscillations = math.ceil(frequency_max * params.cycles)
     initial_segments = SEGMENTS_PER_OSCILLATION * oscillations
+    lever = LengthLever(f"{params.cycles} cycles at frequency {frequency_max}", "cycles")
     if initial_segments >= POINT_BUDGET:
-        raise _budget_error(params, frequency_max)
+        raise length_budget_error("HarmonographCurveGenerator", lever, params.tolerance_mm)
 
     scale = 1.0
     if params.size_mm is not None:
@@ -77,25 +76,20 @@ def harmonograph_curve_generator(
     def harmonograph(t: float) -> Point2D:
         return (scale * _displacement(swings_x, t), scale * _displacement(swings_y, t))
 
-    try:
-        items = curve_items(
-            domain,
-            harmonograph,
-            params.cycles,
-            initial_segments=initial_segments,
-            tolerance_mm=params.tolerance_mm,
-            rotation_deg=params.rotation_deg,
-            min_length_mm=params.min_length_mm,
-            depth_mm=params.depth_mm,
-            shape_id_prefix=shape_id_prefix,
-        )
-    except PointBudgetError as e:
-        raise _budget_error(params, frequency_max) from e
-
-    if not items and not allow_empty:
-        raise GeneratorSkipError("HarmonographCurveGenerator: figure lies entirely outside domain")
-
-    return items
+    return curve_items(
+        domain,
+        harmonograph,
+        params.cycles,
+        initial_segments=initial_segments,
+        style=params,
+        generator_name="HarmonographCurveGenerator",
+        figure="figure",
+        shape_id_prefix=shape_id_prefix,
+        allow_empty=allow_empty,
+        length_lever=lever,
+        transforms=transforms,
+        coordinates=coordinates,
+    )
 
 
 __all__ = ["harmonograph_curve_generator"]

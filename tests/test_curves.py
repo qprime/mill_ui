@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from itertools import pairwise
 from unittest.mock import patch
 
@@ -28,6 +29,7 @@ from generators.params.area import (
     SpirographLayerParams,
     SuperformulaCurveParams,
 )
+from generators.placement import Similarity, repeat_transforms
 from layout_ast.layout import Item
 
 
@@ -202,19 +204,115 @@ class TestRoseCurveGenerator:
         second = rose_curve_generator(self._square(), params)
         assert [i.geometry.data for i in first if i.geometry] == [i.geometry.data for i in second if i.geometry]
 
-    def test_outside_domain_skips_or_empty(self):
-        domain = Domain(
-            outer_boundary=((0.0, 0.0), (50.0, 0.0), (50.0, 50.0), (0.0, 50.0)),
-            local_origin=(500.0, 500.0),
-        )
-        params = RoseCurveParams(lobes=3, depth_mm=0.3, size_mm=40.0)
-        with pytest.raises(GeneratorSkipError):
-            rose_curve_generator(domain, params)
-        assert rose_curve_generator(domain, params, allow_empty=True) == []
+    def test_point_budget_names_lobes(self):
+        with pytest.raises(ValueError, match=r"625 lobes .*lower lobes or raise tolerance"):
+            rose_curve_generator(self._square(), RoseCurveParams(lobes=625, depth_mm=0.3))
 
 
 def _layer(points: int, step: int, *pens: float, **overrides) -> SpirographLayerParams:
     return SpirographLayerParams(points=points, step=step, pens=pens, **overrides)
+
+
+class TestCurveRepeat:
+    def test_rotation_matches_child_rotation_in_parent_frame(self):
+        domain = Domain.from_rectangle(200, 100, center=(110, 55))
+        params = RoseCurveParams(lobes=5, depth_mm=0.3, rotation_deg=7)
+        copies = rose_curve_generator(domain, params, transforms=repeat_transforms(2, Similarity(45)))
+        (rotated,) = rose_curve_generator(domain, replace(params, rotation_deg=52))
+        assert len(copies) == 2
+        for actual, expected in zip(_absolute_points(copies[1]), _absolute_points(rotated), strict=True):
+            assert actual == pytest.approx(expected)
+        for copy in copies:
+            assert max(math.dist(point, (110, 55)) for point in _absolute_points(copy)) <= 45.001
+
+    def test_clips_after_rotation(self):
+        domain = Domain.from_rectangle(200, 100, center=(100, 50))
+        params = LissajousCurveParams(frequency_x=3, frequency_y=2, depth_mm=0.3, width_mm=160, height_mm=50)
+        first = lissajous_curve_generator(domain, params)
+        rotated = lissajous_curve_generator(domain, replace(params, rotation_deg=90))
+        repeated = lissajous_curve_generator(domain, params, transforms=repeat_transforms(2, Similarity(90)))
+        assert len(repeated) == len(first) + len(rotated)
+        for actual, expected in zip(repeated, [*first, *rotated], strict=True):
+            assert _absolute_points(actual) == pytest.approx(_absolute_points(expected))
+        y_values = [y for item in repeated[len(first) :] for _, y in _absolute_points(item)]
+        assert min(y_values) == pytest.approx(0)
+        assert max(y_values) == pytest.approx(100)
+        assert len({item.shape_id for item in repeated}) == len(repeated)
+
+    def test_point_budget_names_generator(self):
+        domain = Domain.from_rectangle(200, 100)
+        params = RoseCurveParams(lobes=5, depth_mm=0.3)
+        transforms = repeat_transforms(3000, Similarity(offset=(1, 0)))
+        with pytest.raises(ValueError, match=r"RoseCurveGenerator: 3000 copies.*lower count or raise tolerance"):
+            rose_curve_generator(domain, params, shape_id_prefix="rose_3", transforms=transforms)
+
+    def test_spirograph_numbers_strands_and_enforces_retained_length(self):
+        domain = Domain.from_circle(180, center=(100, 100))
+        params = SpirographCurveParams(layers=(_layer(5, 2, 0.8, 0.9),), depth_mm=0.3, size_mm=70)
+        transforms = repeat_transforms(3, Similarity(10))
+        copies = spirograph_curve_generator(domain, params, transforms=transforms)
+        assert len(copies) == len({item.shape_id for item in copies}) == 6
+        first = spirograph_curve_generator(domain, params)
+        limit = replace(params, max_cut_length_mm=1.5 * sum(_piece_length(_absolute_points(item)) for item in first))
+        assert spirograph_curve_generator(domain, limit) == first
+        with pytest.raises(ValueError, match="lower the copy or strand count"):
+            spirograph_curve_generator(domain, limit, transforms=transforms)
+
+    def test_spirograph_keeps_equal_paths_at_different_depths(self):
+        domain = Domain.from_circle(280, center=(160, 160))
+        params = SpirographCurveParams(
+            layers=(_layer(20, 7, 0.7), _layer(20, 7, 0.7, depth_mm=0.4)),
+            depth_mm=0.3,
+            size_mm=108,
+            max_cut_length_mm=25_000,
+        )
+        copies = spirograph_curve_generator(domain, params, transforms=repeat_transforms(24, Similarity(15)))
+        assert len(copies) == 12
+        assert [item.feature.depth_mm for item in copies if item.feature is not None] == [0.3] * 6 + [0.4] * 6
+
+
+@pytest.mark.parametrize(
+    ("generator", "params", "name"),
+    [
+        (rose_curve_generator, RoseCurveParams(lobes=3, depth_mm=0.3, size_mm=40), "Rose"),
+        (
+            lissajous_curve_generator,
+            LissajousCurveParams(frequency_x=3, frequency_y=2, depth_mm=0.3, size_mm=40),
+            "Lissajous",
+        ),
+        (
+            spirograph_curve_generator,
+            SpirographCurveParams(layers=(_layer(5, 2, 0.7),), depth_mm=0.3, size_mm=40),
+            "Spirograph",
+        ),
+        (
+            superformula_curve_generator,
+            SuperformulaCurveParams(m=5, n1=1, n2=1, n3=1, depth_mm=0.3, size_mm=40),
+            "Superformula",
+        ),
+        (
+            harmonograph_curve_generator,
+            HarmonographCurveParams(
+                cycles=10,
+                depth_mm=0.3,
+                size_mm=40,
+                pendulums=(
+                    HarmonographPendulumParams(axis="x", amplitude_mm=20, frequency=2),
+                    HarmonographPendulumParams(axis="y", amplitude_mm=20, frequency=3),
+                ),
+            ),
+            "Harmonograph",
+        ),
+    ],
+)
+def test_curve_outside_domain_skips_or_empty(generator, params, name):
+    domain = Domain(
+        outer_boundary=((0.0, 0.0), (50.0, 0.0), (50.0, 50.0), (0.0, 50.0)),
+        local_origin=(500.0, 500.0),
+    )
+    with pytest.raises(GeneratorSkipError, match=f"{name}CurveGenerator"):
+        generator(domain, params)
+    assert generator(domain, params, allow_empty=True) == []
 
 
 class TestSpirographLayerParams:

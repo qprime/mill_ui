@@ -93,8 +93,8 @@ running an unpinned one.
 
 | Gate | Config | Command |
 |------|--------|---------|
-| Formatting | `.clang-format` (Google, IndentWidth 4, ColumnLimit 100) | `python tools/run_clang_format.py --check` |
-| Static analysis | `.clang-tidy` (`bugprone-*`, `cert-*`, `cppcoreguidelines-*`, `performance-*`, `readability-*`) | `python tools/run_clang_tidy.py` |
+| Formatting | [`src/cpp/.clang-format`](../src/cpp/.clang-format) (Google, IndentWidth 4, ColumnLimit 100) | `python tools/run_clang_format.py --check` |
+| Static analysis | [`src/cpp/.clang-tidy`](../src/cpp/.clang-tidy) (`bugprone-*`, `cert-*`, `cppcoreguidelines-*`, `performance-*`, `readability-*`) | `python tools/run_clang_tidy.py` |
 | Sanitizers | `-DMILLUI_NATIVE_SANITIZE=ON` (ASan + UBSan on `native_tests`) | `python tools/run_native_tests.py --sanitize` |
 
 Sanitizers are on-demand rather than pre-commit; an instrumented build on

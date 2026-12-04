@@ -1,5 +1,0 @@
-# Install from the repository root so CLI modules resolve from src/python.
--e .
-
-# Native extension build dependency.
-pybind11>=3.0.1

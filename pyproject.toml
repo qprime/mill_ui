@@ -16,16 +16,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+native = ["pybind11>=3.0.1"]
 dev = [
+    "mill_ui[native]",
     "pytest>=7.0",
     "pytest-cov",
     "cairosvg>=2.7.0",
     "ruff",
     "mypy",
+    "types-shapely",
     "hypothesis>=6.0",
     "mutmut>=3.0",
     "pre-commit",
-    "pybind11>=3.0.1",
 ]
 
 [tool.setuptools.packages.find]
@@ -41,6 +43,7 @@ addopts = "--cov=. --cov-branch --cov-report=term-missing:skip-covered --no-cov-
 markers = ["shipped_configuration: explicit integration checks of the repository machine/tool/preset files"]
 
 [tool.coverage.run]
+data_file = "build/.coverage"
 omit = [
     "tests/*",
     ".venv/*",

@@ -3,7 +3,7 @@
 
 Exists so agent invocations stay within the allowed `Bash(python:*)` prefix
 without needing per-flag permission prompts, mirroring tools/run_ruff.py.
-Style configuration lives in the repo-root .clang-format.
+Style configuration lives in src/cpp/.clang-format.
 
 Nothing is rewritten unless the formatter is invoked without --check.
 

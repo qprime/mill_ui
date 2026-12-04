@@ -3,7 +3,7 @@
 
 Exists so agent invocations stay within the allowed `Bash(python:*)` prefix
 without needing per-flag permission prompts, mirroring tools/run_ruff.py.
-Check selection lives in the repo-root .clang-tidy.
+Check selection lives in src/cpp/.clang-tidy.
 
 clang-tidy needs a compilation database; this configures the CMake project
 into a dedicated build directory when compile_commands.json is absent.

@@ -35,7 +35,7 @@ Requires Python 3.12+, CMake, and a C++20 compiler.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -e '.[native]'
 
 cmake -S src/cpp -B build/cpp -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
 cmake --build build/cpp
@@ -47,7 +47,7 @@ python -m cli.mill --recipe recipes/doors/shaker_door
 
 This generates G-code and an SVG blueprint in the recipe's `output/` directory.
 
-`requirements.txt` installs this checkout in editable mode so the existing `python -m cli.mill` commands find `src/python/`. In an existing virtual environment, rerun the install command and rebuild the extension after pulling the source move.
+The editable install lets commands such as `python -m cli.mill` find the packages under `src/python/`. The `native` extra supplies pybind11 for the CMake build.
 
 ### Example PML
 
@@ -258,6 +258,12 @@ python -m cli.recipes --regen
 The recipe gate checks the shipped examples separately from pytest. See the [recipe validation guide](docs/contracts/recipe_outputs.md).
 
 ## Tests
+
+From the repository root, install the development extra in your virtual environment. It includes the native build dependency from Quick Start.
+
+```bash
+.venv/bin/python -m pip install -e '.[dev]'
+```
 
 Use the repository wrappers for tests, lint, and type checks. The recipe gate runs through the CLI.
 

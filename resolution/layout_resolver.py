@@ -556,6 +556,10 @@ class LayoutResolver:
         data = item.geometry.data
         cx, cy = item.placement.center_xy_mm
 
+        def circle() -> Domain:
+            radius = float(data["diameter_mm"]) / 2 if "diameter_mm" in data else float(data["radius_mm"])
+            return Domain.from_polygon(LayoutResolver._island_arc(cx, cy, radius, 0, 2 * math.pi))
+
         def rounded_rectangle() -> Domain:
             hw, hh = float(data["w_mm"]) / 2, float(data["h_mm"]) / 2
             corners = [
@@ -576,9 +580,7 @@ class LayoutResolver:
 
         factories: dict[str, Callable[[], Domain]] = {
             "Rect": lambda: Domain.from_rectangle(float(data["w_mm"]), float(data["h_mm"]), center=(cx, cy)),
-            "Circle": lambda: Domain.from_polygon(
-                LayoutResolver._island_arc(cx, cy, float(data["diameter_mm"]) / 2, 0, 2 * math.pi)
-            ),
+            "Circle": circle,
             "RoundedRect": rounded_rectangle,
             "Polygon": lambda: Domain.from_polygon(
                 [(cx + x, cy + y) for x, y in data["points"]],

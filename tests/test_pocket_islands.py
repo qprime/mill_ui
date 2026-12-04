@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 from ruamel.yaml import YAML
+from shapely.affinity import translate
 from shapely.geometry import Point, Polygon
 
 from adapters.ast_to_removal import ast_to_removal_intents
@@ -176,6 +177,39 @@ def test_circular_island_keeps_its_boundary_through_machining_ir(center):
     assert max(math.hypot(px, py) for px, py in hole) <= 50.001001
     assert not poly.covers(Point(49, 49))
     assert parse_pml_yaml(format_pml_yaml(ast)) == ast
+
+
+def test_circular_pocket_island_has_same_region_with_radius_and_diameter():
+    pml = """
+Sheet: {width: 150mm, height: 150mm, thickness: 19mm}
+children:
+- Rect:
+    at: {x: 70mm, y: 70mm, width: 80mm, height: 80mm}
+    feature: {type: pocket, depth: 4mm}
+    children:
+    - Island:
+        children:
+        - Circle: {radius: 10mm, at: {x: 70mm, y: 70mm}}
+"""
+    center = Point(70, 70)
+    regions = []
+    for size in ("diameter: 20mm", "radius: 10mm"):
+        (pocket,) = resolve_layout(parse_pml_yaml(pml.replace("radius: 10mm", size))).items
+        assert pocket.type == "Polygon"
+        assert pocket.geometry is not None and pocket.placement is not None
+        geometry = pocket.geometry.data
+        cx, cy = pocket.placement.center_xy_mm
+        region = translate(Polygon(geometry["points"], geometry["holes"]), xoff=cx, yoff=cy)
+
+        assert region.is_valid
+        (ring,) = region.interiors
+        assert Polygon(ring).contains(center)
+        assert ring.distance(center) >= 10 - 1e-9
+        assert max(center.distance(Point(x, y)) for x, y in ring.coords) <= 10.001
+        regions.append(region)
+
+    diameter_region, radius_region = regions
+    assert diameter_region.equals(radius_region)
 
 
 def test_polygon_island_does_not_expand_to_its_bounding_rectangle():

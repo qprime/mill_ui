@@ -1,0 +1,9 @@
+project: Sheet music pocket
+
+Sheet: {width: 234.000000mm, height: 80.819304mm, thickness: 6mm, material: mdf}
+
+children:
+  - Rect:
+      at: {x: 136.315211mm, y: 41.879780mm, width: 116.557728mm, height: 54.879047mm}
+      children:
+        - SvgStamp: {path: fills.svg, scale: none, svg_unit: 1, feature: pocket, depth: 0.3mm}

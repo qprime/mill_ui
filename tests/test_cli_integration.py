@@ -1328,3 +1328,106 @@ children:
     assert 1 < len(repeated_strokes) < 8
     assert repeated_strokes[0] == bare_stroke
     assert all(len(set(stroke)) >= 2 for stroke in repeated_strokes)
+
+
+def test_sheet_music_pen_lines_and_fill_contours_share_the_same_coordinates(tmp_path: Path):
+    recipe = Path("docs/recipes/engraving/sheet_music")
+    plots = []
+    for name in ("sheet_music_pen.pml", "sheet_music_fills.pml.yml"):
+        output = tmp_path / name
+        _run_cli(["-m", "cli.mill", "--input", str(recipe / name), "--out", str(output), "--plot"])
+        plots.append(_read_plot(output)[2])
+
+    notation, fills = plots
+    staff_y = sorted(
+        stroke[0][1]
+        for stroke in notation
+        if len(stroke) == 2 and stroke[1][0] - stroke[0][0] == 210 and stroke[1][1] == stroke[0][1]
+    )
+    assert len(staff_y) == 5
+    assert [upper - lower for lower, upper in pairwise(staff_y)] == pytest.approx([7.697] * 4, abs=0.001)
+    assert len(fills) == 8
+    assert len(notation) > 100
+    assert all(stroke[0] == stroke[-1] and stroke in notation for stroke in fills)
+
+
+@pytest.fixture
+def sheet_music_recipe() -> Path:
+    pytest.importorskip("svgelements")
+    pytest.importorskip("tinycss2")
+    return Path("docs/recipes/engraving/sheet_music")
+
+
+SCORE_SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
+SCORE_PREPARE = "docs.recipes.engraving.sheet_music.prepare_sheet_music"
+
+
+def test_sheet_music_preparation_reproduces_reference(sheet_music_recipe: Path, tmp_path: Path):
+    output = tmp_path / "prepared"
+    _run_cli(["-m", SCORE_PREPARE, str(sheet_music_recipe / "first-light-source.svg"), str(output)])
+    assert len(list(output.iterdir())) == 6
+    for generated in output.iterdir():
+        assert generated.read_bytes() == (sheet_music_recipe / generated.name).read_bytes()
+
+
+@pytest.mark.parametrize(
+    ("inline", "property_name", "value"),
+    [
+        (True, "translate", "1332px 1170px"),
+        (True, "scale", "0.72"),
+        (True, "clip-path", "inset(50%)"),
+        (False, "transform", "scale(0.72)"),
+    ],
+)
+def test_sheet_music_preparation_rejects_geometry_css(
+    sheet_music_recipe: Path, tmp_path: Path, inline: bool, property_name: str, value: str
+):
+    svg = ET.parse(sheet_music_recipe / "first-light-source.svg")
+    ns = SCORE_SVG_NAMESPACE
+    declaration = f"{property_name}: {value}"
+    if inline:
+        sharp = svg.find(f'.//{ns}g[@class="accid"]/{ns}use')
+        assert sharp is not None
+        sharp.set("style", declaration)
+    else:
+        style = svg.find(f"{ns}style")
+        assert style is not None
+        style.text = f"{style.text} .accid use {{{declaration}}}"
+    source, output = tmp_path / "styled.svg", tmp_path / "prepared"
+    svg.write(source)
+    result = _run_cli(["-m", SCORE_PREPARE, str(source), str(output)], check=False)
+
+    assert result.returncode == 1
+    assert f"CSS property {property_name!r}" in result.stderr
+    assert "Flatten styles" in result.stderr
+    assert not output.exists()
+
+
+def test_sheet_music_preparation_rejects_visible_staff_label(sheet_music_recipe: Path, tmp_path: Path):
+    svg = ET.parse(sheet_music_recipe / "first-light-source.svg")
+    ns = SCORE_SVG_NAMESPACE
+    system = svg.find(f'.//{ns}g[@class="system"]')
+    assert system is not None
+    label = ET.SubElement(system, f"{ns}g", {"class": "label"})
+    ET.SubElement(label, f"{ns}text").text = "Violin"
+    source, output = tmp_path / "labeled.svg", tmp_path / "prepared"
+    svg.write(source)
+    result = _run_cli(["-m", SCORE_PREPARE, str(source), str(output)], check=False)
+
+    assert result.returncode == 1
+    assert "Violin" in result.stderr and "outside a measure" in result.stderr
+    assert not output.exists()
+
+
+def test_sheet_music_preparation_names_supported_font_for_invalid_notehead(sheet_music_recipe: Path, tmp_path: Path):
+    svg = ET.parse(sheet_music_recipe / "first-light-source.svg")
+    ns = SCORE_SVG_NAMESPACE
+    notehead = next(group for group in svg.findall(f".//{ns}defs/{ns}g") if group.attrib["id"].startswith("E0A4-"))
+    notehead[0].set("d", "M 0 0 L 250 250 L 250 0 L 0 250 Z")
+    source, output = tmp_path / "invalid-notehead.svg", tmp_path / "prepared"
+    svg.write(source)
+    result = _run_cli(["-m", SCORE_PREPARE, str(source), str(output)], check=False)
+
+    assert result.returncode == 1
+    assert "invalid outline" in result.stderr and "Bravura" in result.stderr
+    assert not output.exists()

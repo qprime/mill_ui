@@ -188,6 +188,12 @@ Shallow V-bit and engraving work: text, logos, and measuring tools.
 
 A labelled measurement grid and plain grid lines.
 
+### [Sheet music](engraving/sheet_music/)
+
+<img src="engraving/sheet_music/output/sheet_music.pml.svg" width="240">
+
+Plot and engrave one system of sheet music from an exported score SVG.
+
 ### [Shop ruler](engraving/shop_ruler/)
 
 <img src="engraving/shop_ruler/output/shop_ruler.svg" width="240">

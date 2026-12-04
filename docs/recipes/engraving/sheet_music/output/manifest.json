@@ -1,0 +1,21 @@
+{
+  "sources": [
+    "sheet_music.pml.yml",
+    "sheet_music_fills.pml.yml"
+  ],
+  "total_sheets": 2,
+  "sheets": [
+    {
+      "source": "sheet_music.pml.yml",
+      "sheet_index": 1,
+      "job_name": "sheet_music.pml",
+      "items": 30
+    },
+    {
+      "source": "sheet_music_fills.pml.yml",
+      "sheet_index": 1,
+      "job_name": "sheet_music_fills.pml",
+      "items": 9
+    }
+  ]
+}

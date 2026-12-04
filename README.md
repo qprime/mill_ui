@@ -42,6 +42,7 @@ cmake --build build/native_cam
 cp build/native_cam/python/_native.*.so cam/native/
 
 python -c "import cam.native._native"
+python -m cli.mill --recipe recipes/doors/shaker_door
 ```
 
 This generates G-code and an SVG blueprint in the recipe's `output/` directory.
@@ -93,14 +94,7 @@ children:
 PML/nest → LayoutAST → RemovalIntent IR → CAM Planner → G-code + SVG
 ```
 
-| Stage | Entry Point |
-|-------|-------------|
-| Parse PML | `pml/yaml_parser.py:parse_pml_yaml()` |
-| Resolve Layout | `resolution/layout_resolver.py:resolve_layout()` |
-| AST → IR | `adapters/ast_to_removal.py:ast_to_removal_intents()` |
-| IR → Planner | `adapters/removal_to_planner.py:removal_intents_to_hints()` |
-| Plan Passes | `cam/planner/passes/__init__.py:plan_passes()` |
-| Generate G-code | `cam/post/gcode.py:write_gcode()` |
+See the [architecture map](docs/contracts/architecture.md) for code ownership, entry points, and the contracts at each handoff.
 
 ## Feature Reference
 
@@ -193,10 +187,10 @@ Domains define *where* to machine (bounded 2D regions with inset/offset/subtract
 |---------|-------------|
 | `python -m cli.mill --project my_project` | Generate G-code and SVG blueprint |
 | `python -m cli.mill --input part.pml.yml --out plot-output --plot --pen whiteboard-fine` | Generate a pen plot, scale preview, and review record |
-| `python -m cli.mill --recipe docs/recipes/doors/shaker_door` | Run a recipe example |
+| `python -m cli.mill --recipe recipes/doors/shaker_door` | Run a recipe example |
 | `python -m cli.mill --init_project layout --sheet 1220x1220 --thickness 19` | Generate starter PML |
 | `python -m cli.nest job.nest.yml -o output/` | Run nesting |
-| `python -m cli.validate_cam --recipe docs/recipes/doors/shaker_door --summary` | Validate CAM outputs |
+| `python -m cli.validate_cam --recipe recipes/doors/shaker_door --summary` | Validate CAM outputs |
 | `python -m cli.convert_layout --from pml --to json input.pml.yml output.json` | Convert geometry between formats |
 | `python -m cli.convert_layout input.pml.yml --output formatted.pml.yml` | Validate and format authored PML |
 | `python -m cli.recipes` | Check every recipe's committed outputs against current code (`--regen` rewrites them) |
@@ -255,7 +249,7 @@ mill_ui/
 
 ## Recipes
 
-Recipes are worked examples in `docs/recipes/<category>/<recipe>/`, each with its PML input, G-code and SVG blueprint. [docs/recipes/README.md](docs/recipes/README.md) indexes them, and [docs/feature_guide.md](docs/feature_guide.md) lists every PML capability with the recipes that use it. Both are generated from the recipes and `docs/recipes/catalog.yml`.
+Recipes are worked examples in `recipes/<category>/<recipe>/`, each with its PML input, G-code and SVG blueprint. [recipes/README.md](recipes/README.md) indexes them, and [recipes/feature_guide.md](recipes/feature_guide.md) lists every PML capability with the recipes that use it. Both are generated from the recipes and `recipes/catalog.yml`.
 
 Each recipe's `output/` holds exactly the files current code generates for it, byte for byte, and git tracks all of them. The recipe gate checks this, and checks that the generated documents are current. It writes nothing, and it also runs as the `recipe-outputs` pre-commit hook:
 
@@ -269,7 +263,7 @@ When a change alters recipe output, regenerate every recipe, review every change
 python -m cli.recipes --regen
 ```
 
-Tests never read `docs/recipes/`. See [docs/recipe_outputs.md](docs/recipe_outputs.md).
+The recipe gate checks the shipped examples separately from pytest. See the [recipe validation guide](docs/validation/recipes.md).
 
 ## Tests
 
@@ -294,21 +288,23 @@ cmake --build build/native_cam
 cp build/native_cam/python/_native.*.so cam/native/
 ```
 
-See [cam/native/README.md](cam/native/README.md) for native tests and sanitizer builds.
+See [docs/cpp-build.md](docs/cpp-build.md) for native tests and sanitizer builds.
 
 ## Further Reading
 
 | Topic | Document |
 |-------|----------|
+| Documentation map | [docs/README.md](docs/README.md) |
 | Repository instructions and development workflows | [AGENTS.md](AGENTS.md) |
 | Project context & methodology | [ABOUT.md](ABOUT.md) |
+| Architecture and contracts | [docs/contracts/](docs/contracts/README.md) |
 | System invariants | [docs/invariants/README.md](docs/invariants/README.md) |
 | Coordinate system | [docs/invariants/coordinates.md](docs/invariants/coordinates.md) |
 | PML syntax | [pml/syntax_spec.md](pml/syntax_spec.md) |
 | Nest syntax | [pml/nest_syntax_spec.md](pml/nest_syntax_spec.md) |
-| Domain/Generator API | [docs/domain_generator.md](docs/domain_generator.md) |
-| Validation plan | [docs/cam_validation_plan.md](docs/cam_validation_plan.md) |
-| Planner hint schema | [docs/dev_docs/planner_hint_schema.md](docs/dev_docs/planner_hint_schema.md) |
+| Domain/Generator API | [docs/contracts/domain_generator.md](docs/contracts/domain_generator.md) |
+| Validation and evidence | [docs/validation/](docs/validation/README.md) |
+| Python and C++ development policy | [Python policy](policy/python/index.md) · [C++ build and policy](docs/cpp-build.md) |
 | Common tasks | [docs/tasks.md](docs/tasks.md) |
 
 ## License

@@ -499,7 +499,7 @@ def test_plot_rejects_closed_boundary_that_collapses_after_rounding(tmp_path: Pa
 
 
 def test_plot_blueprint_preserves_selected_box_outline(tmp_path: Path):
-    source = Path("docs/recipes/assemblies/finger_jointed_box/output/finger_jointed_box.svg")
+    source = Path("recipes/assemblies/finger_jointed_box/output/finger_jointed_box.svg")
     out = tmp_path / "plot"
     _run_cli(
         [
@@ -563,7 +563,7 @@ def test_plot_accepts_closed_blueprint_with_crossing_and_zero_signed_area(tmp_pa
 
 
 def test_plot_shaker_door_recess_and_guide(tmp_path: Path):
-    original = Path("docs/recipes/doors/shaker_door/shaker_door.pml.yml")
+    original = Path("recipes/doors/shaker_door/shaker_door.pml.yml")
     zero = tmp_path / "zero.pml.yml"
     zero.write_text(original.read_text().replace("depth: 6mm", "depth: 0mm"))
     recessed, flat, guide = (tmp_path / name for name in ("recessed", "flat", "guide"))
@@ -1331,7 +1331,7 @@ children:
 
 
 def test_sheet_music_pen_lines_and_fill_contours_share_the_same_coordinates(tmp_path: Path):
-    recipe = Path("docs/recipes/engraving/sheet_music")
+    recipe = Path("recipes/engraving/sheet_music")
     plots = []
     for name in ("sheet_music_pen.pml", "sheet_music_fills.pml.yml"):
         output = tmp_path / name
@@ -1355,11 +1355,11 @@ def test_sheet_music_pen_lines_and_fill_contours_share_the_same_coordinates(tmp_
 def sheet_music_recipe() -> Path:
     pytest.importorskip("svgelements")
     pytest.importorskip("tinycss2")
-    return Path("docs/recipes/engraving/sheet_music")
+    return Path("recipes/engraving/sheet_music")
 
 
 SCORE_SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
-SCORE_PREPARE = "docs.recipes.engraving.sheet_music.prepare_sheet_music"
+SCORE_PREPARE = "recipes.engraving.sheet_music.prepare_sheet_music"
 
 
 def test_sheet_music_preparation_reproduces_reference(sheet_music_recipe: Path, tmp_path: Path):

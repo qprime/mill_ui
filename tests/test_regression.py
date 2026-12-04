@@ -1,7 +1,7 @@
 # tests/test_regression.py - Tests for the regression comparator
 #
 # Tests metric delta comparison against a baseline.
-# See docs/cam_validation_plan.md Section 6 for strategy.
+# See docs/validation/artifacts.md Section 6 for strategy.
 
 from __future__ import annotations
 

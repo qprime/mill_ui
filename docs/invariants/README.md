@@ -4,6 +4,8 @@
 
 Load this document before modifying core system behavior.
 
+Use the [architecture map](../contracts/architecture.md) to find the code that owns each guarantee and the [validation index](../validation/README.md) for checks and evidence.
+
 ---
 
 ## What Invariants Are
@@ -134,7 +136,7 @@ assert parse_pml(format_pml(ast1)) == ast1
 | Soft failure | Return empty + flag | Optional operation, absence acceptable |
 | Never allowed | Silent partial output | — |
 
-Error messages MUST include: what failed, what constraint was violated, actual vs expected. See [error_conventions.md](../dev_docs/error_conventions.md) for format details.
+Error messages MUST include: what failed, what constraint was violated, actual vs expected. See [error_conventions.md](../../policy/python/error-conventions.md) for format details.
 
 ---
 

@@ -167,7 +167,7 @@ Those limits do not establish a safe material-removal rate or spindle capability
 Recipe comparisons retain the existing rapid-rate estimator, safe-Z policy and
 spindle dwell. Estimated times exclude acceleration, manual tool changes,
 stock handling and physical cutting trials. See
-[recipe timing evidence](../docs/evidence/altmill_recipe_tooling/timings.csv)
+[recipe timing evidence](../docs/validation/altmill_recipe_tooling/timings.csv)
 for every recipe's captured baseline and revised estimate.
 
 ## Pen profiles

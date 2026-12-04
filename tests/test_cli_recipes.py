@@ -115,7 +115,7 @@ def _write_dir(directory: Path, files: Mapping[str, str]) -> Path:
 
 
 def _make_root(tmp_path: Path, catalog: str = CATALOG) -> Path:
-    root = tmp_path / "docs" / "recipes"
+    root = tmp_path / "recipes"
     root.mkdir(parents=True)
     (root / "catalog.yml").write_text(catalog)
     return root
@@ -169,7 +169,7 @@ def test_compare_output_dirs_accepts_identical_dirs(tmp_path: Path):
 
 def test_untracked_recipe_files_lists_outputs_and_generated_documents(tmp_path: Path):
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
-    root = tmp_path / "docs" / "recipes"
+    root = tmp_path / "recipes"
     output_dir = _write_dir(root / "doors" / "x" / "output", {"a.nc": "G0\n", "b.svg": "<svg/>"})
     (root / "doors" / "README.md").write_text("# Doors\n")
     (root / "doors" / "x" / "x.pml.yml").write_text("Sheet: {}")
@@ -177,7 +177,7 @@ def test_untracked_recipe_files_lists_outputs_and_generated_documents(tmp_path: 
 
     untracked = untracked_recipe_files(tmp_path, root, [root / "doors" / "README.md"])
 
-    assert untracked == ["docs/recipes/doors/README.md", "docs/recipes/doors/x/output/b.svg"]
+    assert untracked == ["recipes/doors/README.md", "recipes/doors/x/output/b.svg"]
 
 
 def test_find_recipes_reads_category_folders(tmp_path: Path):
@@ -377,13 +377,13 @@ def test_recipe_docs_render_index_category_and_guide(tmp_path: Path):
 
     regenerate_tree(root)
     index = (root / "README.md").read_text()
-    guide = (root.parent / "feature_guide.md").read_text()
+    guide = (root / "feature_guide.md").read_text()
 
     assert '### [door](doors/door/)\n\n<img src="doors/door/output/door.svg" width="240">\n\nA part.' in index
     assert "## Panels\n\nFlat parts.\n\nNo recipes yet." in index
     assert "## [door](door/)" in (root / "doors" / "README.md").read_text()
     assert not (root / "panels" / "README.md").exists()
-    assert "Recipes: [door](recipes/doors/door/)" in guide
+    assert "Recipes: [door](doors/door/)" in guide
     assert "Spec: [pml/syntax_spec.md#profile](../pml/syntax_spec.md#profile)" in guide
     assert guide.endswith("## No recipe yet\n\n- Multi-sheet partitioning (Cutting parts out)\n")
 
@@ -401,8 +401,8 @@ def test_untracked_or_stale_generated_document_is_reported(tmp_path: Path):
     assert any(
         f.startswith(f"Generated document is no longer generated: {root / 'panels' / 'README.md'}") for f in failures
     )
-    assert "Untracked recipe file: docs/recipes/doors/README.md" in failures
-    assert "Untracked recipe file: docs/feature_guide.md" in failures
+    assert "Untracked recipe file: recipes/doors/README.md" in failures
+    assert "Untracked recipe file: recipes/feature_guide.md" in failures
 
 
 def test_recipe_readme_requires_demonstrates_and_blueprint(tmp_path: Path):
@@ -442,7 +442,7 @@ def test_recipe_must_fit_test_machine(tmp_path: Path):
 
 def test_category_recipe_outputs_are_not_gitignored():
     result = subprocess.run(
-        ["git", "check-ignore", "--no-index", "docs/recipes/doors/x/output/x.svg"],
+        ["git", "check-ignore", "--no-index", "recipes/doors/x/output/x.svg"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,

@@ -50,7 +50,7 @@ def load_heightfield(image_path: str) -> np.ndarray:
 
     if bit_depth != 16:
         raise ValueError(
-            f"Heightfield image must be 16-bit grayscale (got {bit_depth}-bit). See docs/heightfield.md for conversion."
+            f"Heightfield image must be 16-bit grayscale (got {bit_depth}-bit). See docs/contracts/heightfield.md for conversion."
         )
     if color_type != 0:
         raise ValueError(

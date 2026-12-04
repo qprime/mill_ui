@@ -48,12 +48,12 @@ Thumbs.db
 
 # Local output
 output/
-!docs/recipes/*/*/output/
-!docs/recipes/*/*/output/**
+!recipes/*/*/output/
+!recipes/*/*/output/**
 
 # Local project workspace symlink (points outside the repo)
 /projects
 
 # Temporary recipe review drawings
-/docs/recipes/*/*/*-proof.svg
-/docs/recipes/*/*/*-intent-review.svg
+/recipes/*/*/*-proof.svg
+/recipes/*/*/*-intent-review.svg

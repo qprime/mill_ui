@@ -30,19 +30,19 @@ def main() -> int:
 Examples:
 
 
-  python -m cli.validate_cam --recipe docs/recipes/doors/shaker_door
+  python -m cli.validate_cam --recipe recipes/doors/shaker_door
 
 
   python -m cli.validate_cam --svg output/drawing.svg --gcode output/toolpath.nc
 
 
-  python -m cli.validate_cam --recipe docs/recipes/doors/shaker_door --golden baseline.json
+  python -m cli.validate_cam --recipe recipes/doors/shaker_door --golden baseline.json
 
 
   python -m cli.validate_cam --svg output/drawing.svg --metrics-only
 
 
-  python -m cli.validate_cam --recipe docs/recipes/doors/shaker_door --output result.json
+  python -m cli.validate_cam --recipe recipes/doors/shaker_door --output result.json
 
 Exit codes:
   0 = PASS (all checks passed)

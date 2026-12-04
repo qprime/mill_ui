@@ -84,7 +84,7 @@ explicit_package_bases = true
 # tools/ holds standalone scripts, not a package; they import siblings via the
 # script-directory sys.path entry, which mypy does not emulate.
 mypy_path = "tools"
-exclude = ["^docs/", "^build/"]
+exclude = ["^docs/", "^recipes/", "^build/"]
 # Suppress annotation-noise errors codebase-wide; real logic errors are fixed explicitly
 disable_error_code = [
     "no-untyped-def",   # unannotated function parameters/return types

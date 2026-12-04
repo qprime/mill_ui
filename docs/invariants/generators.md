@@ -126,7 +126,7 @@ rng = np.random.default_rng(params.seed)
 x = rng.uniform(...)
 ```
 
-The PML key is `seed`. See "Deterministic Randomness" in `docs/dev_docs/project_conventions.md` for the params pattern.
+The PML key is `seed`. See "Deterministic Randomness" in `policy/python/project-conventions.md` for the params pattern.
 
 ---
 

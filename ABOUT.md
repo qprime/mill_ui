@@ -4,7 +4,7 @@
 
 mill_ui was built solo over roughly three months as an AI-augmented engineering project. It serves a dual purpose: a production CAM tool used by TenneCNC LLC for real CNC work, and a worked demonstration of structured AI-collaborative software development.
 
-The system is in active use. Recipes in `docs/recipes/` are not toy examples — they correspond to real parts that have been cut on a real CNC machine. The validation discipline (IR-level checks, recipe regression checks) exists because the cost of a bad G-code file is wasted material and machine time, not a failed unit test.
+The system is in active use. Recipes in `recipes/` are not toy examples — they correspond to real parts that have been cut on a real CNC machine. The validation discipline (IR-level checks, recipe regression checks) exists because the cost of a bad G-code file is wasted material and machine time, not a failed unit test.
 
 ## Why This Architecture
 
@@ -18,6 +18,7 @@ The codebase enforces design discipline through documents and tooling rather tha
 
 - **Invariants** capture the guarantees each subsystem must preserve. Read the applicable entries before changing behavior. [System invariants](docs/invariants/README.md)
 - **Repository instructions** link to the workflows for specifying, implementing, diagnosing, and reviewing changes. [AGENTS.md](AGENTS.md)
+- **Contracts and validation** connect architecture and code ownership to the checks and evidence for each interface. [Documentation map](docs/README.md)
 - **Recipe tests** — 70+ worked examples with golden metrics. Regressions surface as concrete diffs against known-good output, not as unit-test failures with vague messages.
 - **PML-first principle** — Every machining capability must be expressible declaratively. Python-level generators without PML syntax are considered incomplete.
 

@@ -612,7 +612,7 @@ Examples:
 
   python -m cli.mill --project cabinet --input panel.pml.yml --kerf 3.175
 
-  python -m cli.mill --recipe docs/recipes/doors/shaker_door
+  python -m cli.mill --recipe recipes/doors/shaker_door
 
   python -m cli.mill --init_project layout --sheet 1220x1220 --thickness 19
 
@@ -651,7 +651,7 @@ Exit codes:
         "--recipe",
         "-r",
         default=None,
-        help="Recipe directory (e.g., docs/recipes/doors/shaker_door)",
+        help="Recipe directory (e.g., recipes/doors/shaker_door)",
     )
     parser.add_argument(
         "--input",

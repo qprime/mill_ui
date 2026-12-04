@@ -63,7 +63,7 @@ class RecipeReadme:
 
 
 def feature_guide_path(root: Path = RECIPES_ROOT) -> Path:
-    return root.parent / FEATURE_GUIDE_NAME
+    return root / FEATURE_GUIDE_NAME
 
 
 def _load_yaml(path: Path) -> Any:
@@ -245,7 +245,7 @@ def _spec_link(spec: str, repo_root: Path, from_dir: Path) -> str:
 
 def render_feature_guide(catalog: Catalog, recipes: Sequence[Recipe], root: Path) -> str:
     guide_dir = feature_guide_path(root).parent
-    repo_root = root.parent.parent
+    repo_root = root.parent
     documents = {recipe.name: recipe_documents(recipe) for recipe in recipes}
     lines = ["# Feature Guide", "", f"{REGEN_NOTE} Capabilities and groups come from `{CATALOG_NAME}`.", ""]
     unmatched: list[str] = []

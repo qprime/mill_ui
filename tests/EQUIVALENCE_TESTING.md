@@ -87,7 +87,7 @@ assert gcode_v1 == gcode_v2
 
 ```
 RuntimeError: cam.native._native is not available. Build the native CAM core
-with a modern C++ toolchain (see cam/native/README.md) before using it.
+with a modern C++ toolchain (see docs/cpp-build.md) before using it.
 ```
 
 ### What's Missing

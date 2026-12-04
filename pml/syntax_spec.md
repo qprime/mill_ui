@@ -544,7 +544,7 @@ with exact angle matching. It never substitutes a nearby angle, surface raster,
 or ball-nose strategy. Required tools, connected insets, and complete cutting
 footprints inside the cell are checked; an impossible request errors instead
 of silently disappearing. Rectangular and arched outlines are demonstrated in
-[raised-panel doors](../docs/recipes/doors/raised_panel_doors/README.md).
+[raised-panel doors](../recipes/doors/raised_panel_doors/README.md).
 Domains with holes and nonzero starting surfaces are unsupported.
 
 Flat cutters leave rounded inside corners and retained corner stock. Sharp
@@ -1404,7 +1404,7 @@ Image requirements (strict):
 - Square pixels: `size.width / image_W_px` must equal `size.height / image_H_px` within ε=1e-4
 - File must exist
 
-See `docs/heightfield.md` for full ingest requirements, error messages, and external-pipeline expectations.
+See `docs/contracts/heightfield.md` for full ingest requirements, error messages, and external-pipeline expectations.
 
 ### Assembly Generators
 
@@ -2403,7 +2403,7 @@ must be concrete strings, numbers or booleans; arithmetic and references between
 default values are unsupported. Formatting preserves references and per-use
 overrides, so subsequent edits can still adjust the reusable design.
 
-The [multi-panel door recipe](../docs/recipes/doors/multi_panel_doors/README.md)
+The [multi-panel door recipe](../recipes/doors/multi_panel_doors/README.md)
 demonstrates a default 3mm tab height and a 4mm override on its second door,
 including a comparison measured from the emitted G-code.
 

@@ -443,7 +443,7 @@ python -m pml.convert_to_yaml job.nest.yml            # Convert in place
 
 **See Also:**
 - [PML Syntax Specification](syntax_spec.md) - For single-sheet layouts
-- [Feature guide](../docs/feature_guide.md#cutting-parts-out) - Nesting recipes
+- [Feature guide](../recipes/feature_guide.md#cutting-parts-out) - Nesting recipes
 
 ## Cutter and holding clearance
 

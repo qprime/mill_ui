@@ -1,0 +1,122 @@
+# C++ build and policy
+
+Path: `cam/native/`
+
+## 1. What this is
+
+The native CAM core provides C++20 planners compiled via pybind11 for the
+heavy toolpath operations (pocket, profile, drill, bore) and the G-code
+emitter. Python shims in `core.py` map project data structures into the
+compiled engine and translate the results back into `cam.moves` dataclasses.
+
+See the [native boundary contract](contracts/native-boundary.md) for ownership, units, and the move schema.
+
+## 2. When to use it
+
+- Produce pocket, profile, drilling, or bore toolpaths.
+- Validate native builds on a new platform or toolchain.
+- Extend the CAM kernel with additional planners or geometry primitives.
+
+## 3. How to build
+
+The extension is built manually with CMake — it is **not** installed via
+`pip`, and the compiled `.so` is gitignored. A C++20 toolchain and the
+pybind11 headers (from the project venv) are required.
+
+```bash
+source .venv/bin/activate
+PYBIND11_DIR=$(python -c "import pybind11; print(pybind11.get_cmake_dir())")
+cmake -S cam/native/cpp -B build/native_cam -Dpybind11_DIR="$PYBIND11_DIR"
+cmake --build build/native_cam
+cp build/native_cam/python/_native.cpython-*.so cam/native/
+```
+
+`core.is_native_available()` returns `False` until the `.so` sits next to
+`core.py`; every wrapper raises `RuntimeError` if called before then.
+
+## 4. Layout
+
+- [`geom2d.cpp`](../cam/native/cpp/algo/geom2d.cpp) and [`geom2d.hpp`](../cam/native/cpp/include/millui/native/algo/geom2d.hpp) — geometry primitives (convex
+  inset, winding, z-levels). No planner or emission logic.
+- `cam/native/cpp/algo/plan_2d.cpp` — pocket / profile / drill / bore
+  planners; consumes `geom2d`.
+- `cam/native/cpp/algo/post_gcode.cpp` — the G-code emitter (`std::visit`
+  over the move variant).
+- `cam/native/cpp/include/millui/native/types.hpp` — shared FFI types and
+  the `Move` variant.
+- `cam/native/cpp/bindings/py/cam_native_pybind.cpp` — dict ↔ struct
+  conversion and module init.
+- `cam/native/core.py` — Python facade gating native access.
+
+## 5. Public surface
+
+- `is_native_available()` — detect whether the extension loaded.
+- `pocket_raster(shape, setup, ...)` — plan a pocket: spiral for a convex outline (a concave one raises `ValueError`), or a bounding-box raster.
+- `profile_outline(shape, setup, ...)` — plan profile passes. Closed contours ramp
+  along the boundary and retrace the ramp segments to the start at depth, then
+  traverse the contour. Entry never shortcuts across a polygon corner.
+- `drill_peck(points, setup, ...)` — plan peck drilling.
+- `bore_helical(center, hole_d, setup, ...)` — plan a helical bore.
+- `post_gcode(moves, ...)` — emit G-code from a move-dict sequence.
+
+## 6. Tests
+
+Native unit tests use doctest (fetched via CMake `FetchContent`) and run
+under CTest:
+
+```bash
+python tools/run_native_tests.py
+```
+
+This configures with `-DMILLUI_NATIVE_TESTS=ON`, builds the `native_tests`
+target, and runs CTest. `cpp/tests/test_geometry.cpp` covers the `geom2d`
+primitives; `cpp/tests/test_post_gcode.cpp` covers emitter behavior. The
+end-to-end equivalence gate is the Python recipe suite
+(`python -m cli.recipes`), which byte-compares every recipe's `.nc`
+output.
+
+## 7. Invariants & guardrails
+
+- Requires a C++20 compiler and pybind11 headers.
+- Native API raises `RuntimeError` when accessed before a successful build;
+  callers guard with `is_native_available()`.
+- All geometry is in millimetres.
+- Bindings are deterministic; no randomised behaviour inside C++ code.
+- The build compiles clean under `-Wall -Wextra -Wpedantic -Werror`.
+
+### Tooling gates
+
+Formatting and static analysis run as pre-commit hooks, so a violation is
+rejected at commit time. Both are pinned to clang 18 — a different major
+version reformats correctly-formatted code and reports `--check` failures.
+The wrappers enforce the pin: they prefer the version-suffixed binary
+(`clang-format-18`) and exit with a version-mismatch error rather than
+running an unpinned one.
+
+| Gate | Config | Command |
+|------|--------|---------|
+| Formatting | `.clang-format` (Google, IndentWidth 4, ColumnLimit 100) | `python tools/run_clang_format.py --check` |
+| Static analysis | `.clang-tidy` (`bugprone-*`, `cert-*`, `cppcoreguidelines-*`, `performance-*`, `readability-*`) | `python tools/run_clang_tidy.py` |
+| Sanitizers | `-DMILLUI_NATIVE_SANITIZE=ON` (ASan + UBSan on `native_tests`) | `python tools/run_native_tests.py --sanitize` |
+
+Sanitizers are on-demand rather than pre-commit; an instrumented build on
+every commit is disproportionate for a tree this size. Every `.clang-tidy`
+disable carries a one-line comment explaining it, per the guidelines.
+
+## C++ policy
+
+Mill UI uses the same neutral policy compiler as SentinelSender, with a C++20 / GCC / application profile and Mill UI's own layer and invariant context. The profile selects guidance for the native extension. See the [generation index](../policy/generation/index.md) before editing C++ and the [review index](../policy/review/index.md) before reviewing it.
+
+From the repository root, install the pinned compiler into an isolated environment. It requires Git and Python 3.12 or later.
+
+```sh
+python3 -m venv build/polc-venv
+build/polc-venv/bin/python -m pip install \
+  'git+https://github.com/qprime/cpp-policy-compiler.git@50c974060401916ad8a3dacc658496fb2295f453'
+build/polc-venv/bin/polc project build --root .
+build/polc-venv/bin/polc project check --root .
+```
+
+Edit the authored [profile](../.polc/project.md) or the [project context](../.polc/context/) to change the C++ guidance. Regenerate both projections with `project build`. `project check` compares the checked-in projections with the locked inputs without writing files. Commit the context and generated changes together. The policy examples are reference material outside the project build targets.
+
+To evaluate a compiler upgrade, install the candidate in a separate environment and run its `polc project diff --root .`. After reviewing the diff, `polc project accept --root .` updates the lock and both projections. Update the source pin in the profile and installation command in the same change.

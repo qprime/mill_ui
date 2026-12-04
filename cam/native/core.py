@@ -60,7 +60,7 @@ def _require_native() -> None:
     if _native is None:
         raise RuntimeError(
             "cam.native._native is not available. Build the native CAM core with a "
-            "modern C++ toolchain (see cam/native/README.md) before using it."
+            "modern C++ toolchain (see docs/cpp-build.md) before using it."
         )
 
 

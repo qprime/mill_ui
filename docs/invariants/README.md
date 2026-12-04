@@ -31,7 +31,7 @@ These invariants affect everything. Violating any one breaks the system.
 
 | ID | Invariant | Rule |
 |----|-----------|------|
-| CS-1 | ALL_MILLIMETERS | All dimensions use millimeters. No unit conversions. |
+| CS-1 | ALL_MILLIMETERS | Pipeline geometry and dimensions use millimeters. [Coordinate invariants](coordinates.md#primary-axiomatic) |
 | CS-7 | Z_POSITIVE_AWAY | Z positive away from material, negative into material. |
 | DS-1 | FROZEN_DATACLASSES | All core dataclasses are frozen (immutable). |
 | DS-2 | USE_REPLACE | Use `replace()` to modify frozen dataclasses, never mutate. |
@@ -91,40 +91,15 @@ Before modifying a subsystem, read the files for each affected area. A change ca
 
 ### Always Go Through RemovalIntent IR
 
-**Wrong:**
-```python
-hints = convert_ast_to_hints_directly(ast)
-```
-
-**Correct:**
-```python
-intents = ast_to_removal_intents(ast)
-hints = removal_intents_to_hints(intents)
-```
+Use [the RemovalIntent handoff](pipeline.md#always-go-through-removalintent-ir) for machining intent and validation.
 
 ### Don't Mutate Frozen Dataclasses
 
-**Wrong:**
-```python
-item.geometry.data["w_mm"] = 100
-```
-
-**Correct:**
-```python
-new_item = replace(item, geometry=Geometry(data={**item.geometry.data, "w_mm": 100}))
-```
+Follow the [frozen dataclass discipline](data_structures.md#frozen-dataclass-discipline) when updating an IR value.
 
 ### Semantic Equivalence, Not Syntax Preservation
 
-**Wrong:**
-```python
-assert format_pml(parse_pml(pml_input)) == pml_input
-```
-
-**Correct:**
-```python
-assert parse_pml(format_pml(ast1)) == ast1
-```
+Use [semantic round-trip checks](pipeline.md#semantic-equivalence) for PML parser and formatter changes.
 
 ---
 

@@ -4,13 +4,13 @@
 
 mill_ui was built solo over roughly three months as an AI-augmented engineering project. It serves a dual purpose: a production CAM tool used by TenneCNC LLC for real CNC work, and a worked demonstration of structured AI-collaborative software development.
 
-The system is in active use. Recipes in `recipes/` are not toy examples — they correspond to real parts that have been cut on a real CNC machine. The validation discipline (IR-level checks, recipe regression checks) exists because the cost of a bad G-code file is wasted material and machine time, not a failed unit test.
+The system is in active use. The recipes include real parts and shop workflows. IR checks and recipe regression checks catch design and compilation problems before they cost stock and machine time. [Recipe index](recipes/README.md)
 
 ## Why This Architecture
 
-Most CAM software is procedural: read input, generate paths, write output. mill_ui uses compiler-construction discipline — explicit intermediate representations, validation at each layer, a reverse path from layout back to source — because that architecture is what makes the system *safe to drive with an AI assistant*.
+mill_ui uses explicit intermediate representations and targeted validation at each layer. Those boundaries give an assistant a way to diagnose a design problem before changing its source. [Architecture map](docs/contracts/architecture.md)
 
-When an AI generates PML, the human reviewer cannot verify the resulting toolpaths line by line. They can only verify the *design* — the SVG blueprint, the shape of the part, the joinery. The compiler pipeline guarantees that if the design is correct, the toolpath is correct, because every layer between PML and G-code is validated against the layer above it. That guarantee is what lets a human collaborate with an AI on real manufacturing work without losing the trust boundary.
+When an AI generates PML, the operator reviews the design in the SVG blueprint. The compiler checks machining intent and planned motion against the configured setup before emitting programs. The operator still verifies the physical setup and authorizes execution. [Architecture and handoff](docs/contracts/architecture.md#artifacts-and-execution-handoff)
 
 ## Development Methodology
 
@@ -19,7 +19,7 @@ The codebase enforces design discipline through documents and tooling rather tha
 - **Invariants** capture the guarantees each subsystem must preserve. Read the applicable entries before changing behavior. [System invariants](docs/invariants/README.md)
 - **Repository instructions** link to the workflows for specifying, implementing, diagnosing, and reviewing changes. [AGENTS.md](AGENTS.md)
 - **Contracts** document architecture, code ownership, and the interfaces the workflows verify. [Documentation map](docs/README.md)
-- **Recipe tests** — 70+ worked examples with golden metrics. Regressions surface as concrete diffs against known-good output, not as unit-test failures with vague messages.
+- **Recipe verification** compares compiled artifacts with checked-in outputs. [Recipe output contract](docs/contracts/recipe_outputs.md)
 - **PML-first principle** — Every machining capability must be expressible declaratively. Python-level generators without PML syntax are considered incomplete.
 
 This approach scales human attention to the architectural and invariant level while AI handles the implementation level. The result is a codebase that demonstrates what AI-augmented engineering produces when architectural judgment and invariant discipline are treated as deliberate human contributions — every design decision, invariant, and validation rule in this system reflects that.
@@ -35,11 +35,11 @@ What mill_ui does today:
 - Nine machining feature types: profile (with tabs), pocket, surface facing, hole, engrave, bevel, chamfer, roundover, wave
 - SVG and PDF blueprint export with dimensions
 - Machine configuration (endmill library, feed rates, per-machine profiles)
-- Optional native C++ backend for performance on large jobs
+- Native C++ planning and G-code generation. [Native boundary](docs/contracts/native-boundary.md)
 
 What it deliberately doesn't do:
 
-- 3D toolpaths (the system is 2.5D)
+- General-purpose 3D CAM. [Supported heightfield relief carving](docs/contracts/heightfield.md)
 - GUI editing (the input is declarative; visualization is read-only SVG)
 - Adaptive clearing or trochoidal milling (the planner is geometric, not feed-optimized)
 

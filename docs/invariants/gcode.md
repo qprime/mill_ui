@@ -26,7 +26,7 @@
 ## Safety Rules
 
 ### Safe Z
-- All rapid moves (G0) must be at or above `safe_z_mm` (default: 5.0mm)
+- All rapid moves (G0) must be at or above the effective `safe_z_mm`. [Retract height defaults](defaults.md#safety-defaults)
 - Program must end with Z at or above safe_z
 - Never rapid at cutting depth
 
@@ -35,7 +35,7 @@
 - Cutting without spindle running = broken tool
 
 ### Plunge Depth
-- Single plunge must not exceed `max_stepdown_mm` (default: 26.0mm)
+- Single plunge must stay within the configured `max_stepdown_mm`. [Validator default](defaults.md#safety-defaults)
 - Deeper cuts require multiple passes
 
 ---

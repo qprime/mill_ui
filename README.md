@@ -6,7 +6,7 @@ It is a compiler-style CAM system that turns declarative panel layouts into vali
 
 ## Why
 
-mill_ui is a CAM system architected from the ground up for AI-driven workflows. You describe what you want to build in natural language, an AI assistant generates PML, you review the SVG blueprint, iterate, then cut. The compiler-style pipeline and IR-level validation exist specifically to make AI-generated layouts safe to trust — every design is validated *before* any toolpath is generated, so errors surface as design problems rather than wrecked stock.
+mill_ui is a CAM system designed for AI-driven workflows. You describe what you want to build, an AI assistant generates PML, and you review the SVG blueprint and iterate. The compiler checks machining intent before planning and checks the planned motion before export. The operator reviews the output and authorizes machine execution. [Architecture and handoff](docs/contracts/architecture.md#artifacts-and-execution-handoff)
 
 Most CAM software is built around a GUI for a human operator clicking through toolpath setup for every job. That workflow doesn't compose with AI assistants. mill_ui inverts the model: declarative input, explicit IRs, and validation at each layer. The architecture is what makes it suitable as a platform — extensible in a way GUI-based CAM isn't.
 
@@ -24,10 +24,10 @@ These are the design decisions that distinguish mill_ui from conventional CAM so
 - **Machining features** — profile (with tabs), pocket, surface facing, hole, engrave, bevel, chamfer, roundover, wave texture.
 - **Layout managers** — Frame, Grid, Split, Inset, Place, and Panel for relative positioning. Island preserves pocket material; Keepout declares fixture zones.
 - **Assembly system** — Boxes, cabinets, cubbies, and beam structures. Joinery (finger, half-lap, captured, butt) resolved automatically from panel interfaces. Multi-sheet partitioning when parts exceed a single sheet.
-- **Nesting** — Bin-pack parts across sheets with guillotine (~62% utilization) or maxrects (~83%) algorithms. Holding strategies (onion skin, tabs) and non-rectangular shapes supported.
+- **Nesting** — Bin-pack parts across sheets with guillotine or MaxRects. Supports onion skin, tabs, and non-rectangular shapes. [Nest syntax](docs/contracts/nest_syntax.md)
 - **Blueprint export** — SVG and PDF blueprints with dimensions, generated alongside G-code.
 - **Machine configuration** — YAML-based endmill library, feed rates, and per-machine profiles.
-- **Recipe test discipline** — 70+ worked examples with golden-metric validation provide regression coverage across the full feature surface.
+- **Recipe test discipline** — The worked examples give the recipe gate real layouts and nest jobs to compile and compare against checked-in artifacts. [Recipe index](recipes/README.md)
 
 ## Quick Start
 
@@ -152,6 +152,7 @@ Nest:
     height: 1245mm
     thickness: 19mm
   kerf: 6.35mm
+  gap_margin: 6.35mm
   holding:
     onion_skin: 0.3mm
   parts:
@@ -171,7 +172,7 @@ Nest:
         tab_height: 3mm
 ```
 
-Algorithms: **guillotine** (~62% utilization) and **maxrects** (~83% utilization). Supports RoundedRect, Polygon, Circle, and Triangle shape primitives.
+See the [nest syntax specification](docs/contracts/nest_syntax.md#algorithms) for choosing a packing algorithm and authoring part shapes.
 
 ### Domain/Generator System
 
@@ -193,7 +194,6 @@ Domains define *where* to machine (bounded 2D regions with inset/offset/subtract
 | `python -m cli.mill --init_project layout --sheet 1220x1220 --thickness 19` | Generate starter PML |
 | `python -m cli.nest job.nest.yml -o output/` | Run nesting |
 | `python -m cli.validate_cam --recipe recipes/doors/shaker_door --summary` | Validate CAM outputs |
-| `python -m cli.convert_layout --from pml --to json input.pml.yml output.json` | Convert geometry between formats |
 | `python -m cli.convert_layout input.pml.yml --output formatted.pml.yml` | Validate and format authored PML |
 | `python -m cli.recipes` | Check every recipe's committed outputs against current code (`--regen` rewrites them) |
 
@@ -241,21 +241,15 @@ See the [architecture map](docs/contracts/architecture.md) for individual source
 
 ## Recipes
 
-Recipes are worked examples in `recipes/<category>/<recipe>/`, each with its PML input, G-code and SVG blueprint. [recipes/README.md](recipes/README.md) indexes them, and [recipes/feature_guide.md](recipes/feature_guide.md) lists every PML capability with the recipes that use it. Both are generated from the recipes and `recipes/catalog.yml`.
+Recipes are worked examples with authored PML or nest input and generated review and machining artifacts. Browse the [recipe index](recipes/README.md) or find an example by capability in the [feature guide](recipes/feature_guide.md).
 
-Each recipe's `output/` holds exactly the files current code generates for it, byte for byte, and git tracks all of them. The recipe gate checks this, and checks that the generated documents are current. It writes nothing, and it also runs as the `recipe-outputs` pre-commit hook:
+Check the saved outputs and generated indexes with the same command used by the `recipe-outputs` pre-commit hook:
 
 ```bash
 python -m cli.recipes
 ```
 
-When a change alters recipe output, regenerate every recipe, review every changed file, and commit all of them with the change. An unintended change is a regression to fix in code; outputs are never reverted to make the gate pass:
-
-```bash
-python -m cli.recipes --regen
-```
-
-The recipe gate checks the shipped examples separately from pytest. See the [recipe validation guide](docs/contracts/recipe_outputs.md).
+The [recipe output contract](docs/contracts/recipe_outputs.md) covers regeneration, review, and what to commit.
 
 ## Tests
 

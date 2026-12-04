@@ -124,144 +124,17 @@ Follow domain boundaries.
 
 ## Parameter Reference
 
-### FlatPocketParams
+See the parameter classes for supported fields, defaults, and validation. For authored layouts, use the [PML generator syntax](pml_syntax.md#generators).
 
-```python
-FlatPocketParams(
-    depth_mm: float,        # Pocket depth (required, positive)
-    allowance_mm: float = 0.0,  # Inward allowance from boundary
-)
-```
-
-### ProfileParams
-
-```python
-ProfileParams(
-    side: "outside" | "inside" | "on",  # Cut position relative to boundary
-    depth: "through" | float,           # Cut depth
-    loop_selection: LoopSelection = "outer_only",  # Which boundaries to cut
-    tab_count: int = 0,                 # Number of holding tabs
-    tab_width_mm: float = 10.0,         # Tab width
-    tab_height_mm: float = 3.0,         # Tab height above cut
-)
-```
-
-**Loop selection options:**
-- `"outer_only"` - Only the outer boundary
-- `"inner_only"` - Only inner boundaries (holes)
-- `"all_loops"` - All boundaries
-- `[0, 2]` - Specific indices (0=outer, 1+=inner)
-
-### WaveParams
-
-```python
-WaveParams(
-    amplitude_mm: float,      # Wave height from centerline
-    wavelength_mm: float,     # Distance between peaks
-    depth_mm: float,          # Groove depth
-    direction_rad: float = 0.0,   # Wave direction (0=along X)
-    phase_rad: float = 0.0,       # Phase offset
-    tool_width_mm: float = 3.175, # Tool width for line spacing
-    wave_count: int | None = None,  # Fixed count or fit to domain
-)
-```
-
-### GridParams
-
-```python
-GridParams(
-    spacing_x_mm: float,    # Horizontal line spacing
-    spacing_y_mm: float,    # Vertical line spacing
-    line_width_mm: float,   # Groove width
-    depth_mm: float,        # Groove depth
-    offset_x_mm: float = 0.0,  # Grid origin X offset
-    offset_y_mm: float = 0.0,  # Grid origin Y offset
-)
-```
-
-### RaisedPanelParams
-
-```python
-RaisedPanelParams(
-    border_width_mm: float,   # Width of angled border
-    border_depth_mm: float,   # Depth at outer edge (deeper)
-    field_depth_mm: float,    # Depth of center field (shallower)
-    angle_degrees: float = 15.0,  # Bevel angle (informational)
-)
-```
-
-### BeadParams
-
-```python
-BeadParams(
-    width_mm: float,          # Bead groove width
-    depth_mm: float,          # Bead groove depth
-    offset_mm: float = 0.0,   # Distance from boundary to centerline
-    loop_selection: LoopSelection = "outer_only",
-)
-```
-
-### ChamferParams
-
-```python
-ChamferParams(
-    width_mm: float,          # Horizontal chamfer width
-    depth_mm: float,          # Vertical chamfer depth
-    loop_selection: LoopSelection = "outer_only",
-)
-```
-
-### LinePatternParams
-
-```python
-LinePatternParams(
-    angle_deg: float = 0.0,     # Line angle (0=horizontal, 90=vertical)
-    spacing_mm: float = 25.0,   # Distance between lines
-    line_width_mm: float = 4.0, # Groove width
-    depth_mm: float = 3.0,      # Groove depth
-)
-```
-
-### ConcentricBorderParams
-
-```python
-ConcentricBorderParams(
-    insets_mm: tuple[float, ...],  # Inset distances, e.g., (15.0, 30.0, 45.0)
-    groove_width_mm: float = 3.0,  # Groove width
-    depth_mm: float = 2.0,         # Groove depth
-)
-```
-
-### HoleGridParams
-
-```python
-HoleGridParams(
-    spacing_mm: float,              # Center-to-center distance between holes
-    diameter_mm: float,             # Hole diameter
-    depth_mm: "through" | float,    # Hole depth or "through"
-    pattern: "rectangular" | "hexagonal" | "offset" = "rectangular",
-    inset_mm: float = 0.0,          # Additional inset from domain boundary
-    align: "center" | "corner" = "center",  # Grid alignment within domain
-)
-```
-
-**Pattern options:**
-- `"rectangular"` - Standard grid aligned to X/Y axes
-- `"hexagonal"` - Honeycomb pattern (rows offset by spacing/2, row spacing × √3/2)
-- `"offset"` - Like rectangular but alternating rows offset by spacing/2
-
-### SVGPathParams
-
-```python
-SVGPathParams(
-    svg_path: str,            # SVG path data (d attribute)
-    depth_mm: float,          # Engrave depth
-    scale: float = 1.0,       # Scale factor
-    center: Point2D | None = None,  # Placement center
-)
-```
+| Parameters | Source |
+| --- | --- |
+| `FlatPocketParams`, `GridParams`, `RaisedPanelParams`, `LinePatternParams`, `ConcentricBorderParams`, `HoleGridParams` | [Area parameters](../../src/python/generators/params/area.py) |
+| `ProfileParams`, `WaveParams`, `ChamferParams`, `BeadParams` | [Loop parameters](../../src/python/generators/params/loop.py) |
+| `SVGPathParams` | [SVG parameters](../../src/python/generators/svg/params.py) |
 
 ## Common Patterns
+
+These snippets use `Domain` and the named generators and parameter classes from the [Python API](../../src/python/generators/__init__.py).
 
 ### Shaker Door
 

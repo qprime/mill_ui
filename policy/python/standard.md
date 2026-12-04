@@ -426,19 +426,15 @@ output = render(validated)
 
 ### Pattern: Dependency Direction
 
-Imports flow downward:
-
-```
-Input/CLI  →  Parser  →  IR/Model  →  Validation  →  Backend/Output
-```
-
-Each layer may import from layers to its right, never to its left.
+The CLI or application coordinates parsing, validation, and output. Parsers, validators, and backends may depend on shared model types. Keep the model independent of those consumers, and put code that needs both sides of a boundary in the adapter. See the [Mill UI layer map](../../docs/contracts/architecture.md).
 
 | Trigger | Action |
 |---------|--------|
 | Lower layer needs a higher layer's type | Adapter at the boundary; do not pull higher-layer imports down. |
 | Wrapper type used by multiple layers | Lives at the layer that owns the precondition. |
-| Ambiguity check | Delete the higher-level module mentally — does the lower-level module still import? If not, dependency is inverted. |
+| Ambiguity check | Check whether the shared model can still import after removing its consumers. |
+
+Example using a hypothetical model and renderer:
 
 ```python
 # model.py — no renderer dependency

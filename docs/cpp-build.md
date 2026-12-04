@@ -115,6 +115,6 @@ build/polc-venv/bin/polc project build --root .
 build/polc-venv/bin/polc project check --root .
 ```
 
-Edit the authored [profile](../.polc/project.md) or the [project context](../.polc/context/) to change the C++ guidance. Regenerate both projections with `project build`. `project check` compares the checked-in projections with the locked inputs without writing files. Commit the context and generated changes together. The policy examples are reference material outside the project build targets.
+Edit the authored [profile](../.polc/project.md), [layer rules](../.polc/context/layers.md), or [native invariants](../.polc/context/invariants.md) to change the C++ guidance. Regenerate both projections with `project build`. `project check` compares the checked-in projections with the locked inputs without writing files. Commit the context and generated changes together. Each projection includes a copy of the profile. [Generation profile](../policy/generation/configuration.md) · [Review profile](../policy/review/configuration.md)
 
 To evaluate a compiler upgrade, install the candidate in a separate environment and run its `polc project diff --root .`. After reviewing the diff, `polc project accept --root .` updates the lock and both projections. Update the source pin in the profile and installation command in the same change.

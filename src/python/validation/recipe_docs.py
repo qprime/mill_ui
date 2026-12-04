@@ -219,8 +219,12 @@ def render_index(
     guide_link = _relative_link(feature_guide_path(root), root)
     lines = ["# Recipes", "", REGEN_NOTE, "", f"See the [feature guide]({guide_link}) for every PML capability.", ""]
     for category in catalog.categories:
-        lines += [f"## {category.title}", "", category.description, ""]
         members = _members(category, recipes)
+        title = category.title
+        if members:
+            category_link = _relative_link(root / category.key / README_NAME, root)
+            title = f"[{title}]({category_link})"
+        lines += [f"## {title}", "", category.description, ""]
         if not members:
             lines += ["No recipes yet.", ""]
         for recipe in members:

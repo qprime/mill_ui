@@ -127,7 +127,7 @@ The rule: diagram path bakes transforms into shape coordinates during IR generat
 
 ## PML Round-Trip Convention
 
-Every field must survive `parse → format → parse` with an equal AST. `test_recipe_round_trips_to_identical_ast` in `tests/test_compositional_pml.py` enforces this for every recipe; a formatter that drops a field fails it even when formatting twice is stable.
+Every field must survive `parse → format → parse` with an equal AST. The [compositional parser tests](../../tests/test_compositional_pml.py) check this against a [test-owned corpus](../../tests/fixtures/pml_round_trip/) and targeted field cases. See the [semantic equivalence invariant](../../docs/invariants/pipeline.md#semantic-equivalence).
 
 - Formatter emits only non-default fields (e.g., dogbone omitted when all defaults)
 - Parser accepts both detailed and simplified forms; formatter emits simplest valid form
@@ -165,9 +165,7 @@ actual moves; do not introduce a second relief/surface implementation.
 
 ## Test Organization
 
-- No shared pytest fixtures — all test state built via `_make_*()` factory functions inline in each test file
-- Golden file pattern: generate → normalize → compare; auto-create if missing locally, fail in CI
-- Use inline PML or files under `tests/fixtures/` for focused checks. Use `recipes/` when an integration test exercises a shipped example. `python -m cli.recipes` checks the full recipe collection separately.
+- Follow the [testing invariants](../../docs/invariants/testing.md) for test-owned inputs, tracked goldens, and the shared machining configuration fixture. Use the [recipe gate](../../docs/contracts/recipe_outputs.md#commands) to check shipped recipes.
 - Parametrize with descriptive IDs: `pytest.param(..., id="profile_outside_through")`
 - Property-based tests use Hypothesis `@st.composite` strategies for domain geometry
 

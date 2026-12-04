@@ -1,9 +1,5 @@
 # Common Tasks
 
-<!-- spec-style -->
-
-**As-Of:** 2026-01-22
-
 Load this document when you need code examples for standard operations.
 
 ---
@@ -60,7 +56,7 @@ from adapters.ast_to_removal import ast_to_removal_intents
 intents = ast_to_removal_intents(ast)
 ```
 
-**Key point:** Building AST directly gives maximum control. Serialize with `LayoutAST.to_json()` / `LayoutAST.from_json()`.
+This example builds a layout for IR inspection. Use authored PML or a nest job for a [machining build](#task-10-generate-g-code).
 
 ---
 
@@ -94,7 +90,7 @@ children:
 ast = parse_pml(pml_source)
 ```
 
-**Key point:** `resolve_layout` converts CompositionalLayoutAST to flat LayoutAST.
+`parse_pml()` parses and resolves a single sheet. Use `parse_pml_yaml()` to inspect the authored tree or pass it to the [machining resolver](contracts/architecture.md#layout-and-machining-context).
 
 ---
 
@@ -117,13 +113,13 @@ items = expand_template(
 )
 ```
 
-**Key point:** Templates are PML files with parameter substitution. See `src/python/templates/*.pml.yml` for available templates and `docs/contracts/pml_syntax.md` for template syntax.
+Templates are PML files with parameter substitution. See the [built-in templates](../src/python/templates/) and [template syntax](contracts/pml_syntax.md#closed-key-sets).
 
 ---
 
 ## Task 4: Validate at IR Level
 
-**Use case:** Check layout validity before expensive CAM execution.
+Check individual constraints on the `ast` from [Task 1](#task-1-generate-layout-programmatically). Use the [normal compile command](#task-10-generate-g-code) to run the complete validation pipeline.
 
 ```python
 from adapters.ast_to_removal import ast_to_removal_intents
@@ -153,7 +149,9 @@ Check a built recipe or pass the artifacts directly.
 
 ```bash
 python -m cli.validate_cam --recipe recipes/doors/shaker_door --summary
-python -m cli.validate_cam --svg output/drawing.svg --gcode output/toolpath.nc
+python -m cli.validate_cam \
+  --svg recipes/doors/shaker_door/output/shaker_door.svg \
+  --gcode recipes/doors/shaker_door/output/profile-9.53mm.nc
 ```
 
 Use `--pml` to supply the source for intent checks, `--golden` to compare against saved metrics, or `--metrics-only` to extract metrics. Exit codes are `0` for pass, `1` for warnings, and `2` for failure. See the [validation invariants](invariants/validation.md) and [verification workflow](workflows/implement.md#verify-a-change) for related checks.
@@ -162,62 +160,27 @@ Use `--pml` to supply the source for intent checks, `--golden` to compare agains
 
 ## Task 6: Extract Metrics
 
-**Use case:** Get stable metrics for deterministic comparison.
+Read an existing recipe's artifacts from the repository root:
 
 ```python
-from validation.metrics import extract_svg_metrics, extract_gcode_metrics
+from validation.metrics import extract_gcode_metrics
+from validation.metrics.svg_metrics import extract_svg_metrics_from_file
 
-svg_metrics = extract_svg_metrics("output/drawing.svg")
-gcode_metrics = extract_gcode_metrics("output/toolpath.nc")
+output = "recipes/doors/shaker_door/output"
+svg_metrics = extract_svg_metrics_from_file(f"{output}/shaker_door.svg")
+gcode_metrics = extract_gcode_metrics(f"{output}/profile-9.53mm.nc")
 
-print(f"SVG layers: {svg_metrics.to_dict()['layers']['count']}")
-print(f"G-code depth: {gcode_metrics.to_dict()['z_profile']['max_plunge_z_mm']}")
+print(f"SVG layers: {svg_metrics.layer_count}")
+print(f"Deepest plunge Z: {gcode_metrics.z_profile.max_plunge_z_mm} mm")
 ```
 
-**Key point:** Metrics enable regression testing without byte-level comparison.
+Use `cli.validate_cam --metrics-only` to extract metrics from the command line.
 
 ---
 
 ## Task 7: Create Design with Domains
 
-**Use case:** Build complex designs using domain algebra and generators.
-
-```python
-from domains import Domain
-from generators import (
-    flat_pocket_generator,
-    profile_generator,
-    FlatPocketParams,
-    ProfileParams,
-)
-from layout_ast.layout import LayoutAST, Sheet
-
-outer_domain = Domain.from_rectangle(
-    width_mm=400.0,
-    height_mm=600.0,
-    center=(200.0, 300.0),
-)
-
-panel_result = outer_domain.inset(50.0)
-panel_domain = panel_result.domains[0]
-
-profile_items = profile_generator(
-    outer_domain,
-    ProfileParams(side="outside", depth="through"),
-)
-
-pocket_items = flat_pocket_generator(
-    panel_domain,
-    FlatPocketParams(depth_mm=6.0),
-)
-
-ast = LayoutAST(
-    sheet=Sheet(width_mm=450, height_mm=650, thickness_mm=19.0),
-    items=tuple(profile_items + pocket_items),
-)
-```
-
-**Key point:** Domains define *where*, generators define *what*. See `docs/contracts/domain_generator.md`.
+Use domain algebra to define a machining region, then pass it to a generator. The [domain and generator quick start](contracts/domain_generator.md#quick-start) shows how to build a frame and recessed panel and inspect the resulting removal intents.
 
 ---
 
@@ -240,139 +203,38 @@ current artifacts. Use `--no-svg` when blueprints are not needed.
 
 ## Task 9: Run Tests
 
-**Use case:** Verify changes with appropriate test level.
-
-**Activate venv first:** `source .venv/bin/activate`
-
-```bash
-# Full test suite
-python tools/run_tests.py -x
-
-# Recipe validation
-python -m cli.recipes
-
-# Validate specific recipe
-python -m cli.validate_cam --recipe recipes/doors/shaker_door --summary
-```
-
-Prefer tests at the IR level when the behavior is visible there. Use the applicable CLI and artifact checks when behavior depends on those boundaries. See [Verify a change](workflows/implement.md#verify-a-change) for the full set of checks.
+Follow [Verify a change](workflows/implement.md#verify-a-change) for the test commands and selection of checks. The [testing invariants](invariants/testing.md) define when to use IR, CLI, and artifact tests.
 
 ---
 
 ## Task 10: Generate G-code
 
-**Use case:** Export CNC-ready G-code from PML layouts.
+Compile an authored PML file or a project from the repository root with the [Quick Start environment](../README.md#quick-start). Use a dedicated output directory for a standalone job.
 
-**CLI (unified command - generates G-code and SVG):**
 ```bash
-source .venv/bin/activate
-
-# Projects (user workspaces in $MILL_UI_PROJECTS)
-python -m cli.mill --project my_table
-python -m cli.mill --project my_table --input layout.pml
-
-# Recipes (examples in recipes/<category>/<recipe>/)
-python -m cli.mill --recipe recipes/doors/shaker_door
+python -m cli.mill --input part.pml.yml --out output/
+python -m cli.mill --project my_table --input layout.pml.yml
 ```
 
-**Projects vs Recipes:**
-- `--project`: User workspace for real manufacturing (looks in `$MILL_UI_PROJECTS`)
-- `--recipe`: Recipe directory for examples/documentation (outputs to `{recipe}/output/`)
+`--input` accepts PML and `.nest.yml` sources. `--project` finds files in the configured projects workspace. A recipe can also be compiled with `--recipe <directory>` and writes to that recipe's `output/`. See the [recipe output contract](contracts/recipe_outputs.md) for authoring, review, and regeneration.
 
-Recipe inputs may be PML layouts or nesting jobs. Both run with
-`python -m cli.mill --recipe <directory>` and keep their generated machining
-artifacts in `output/`. The recipe gate checks both input types through the
-machining pipeline and compares their saved outputs. Nesting-only layout export
-with `cli.nest` remains available separately.
-
-Recipes should demonstrate production PML layouts. Preserve the declared sheet
-size and place parts toward the working area's lower-left corner with clearance
-for the full selected cutter sweep. Extra space for a fixture or machining
-operation should have an explicit purpose. Distinguish the sheet margin (a
-no-cut zone) from unused working stock in review visuals. Move related features
-together in the front authoring frame; back setups retain the registered
-whole-sheet mirror. Do not shrink sheets solely to improve presentation.
-
-Manually positioned recipe groups use lower-left placement with the complete
-selected cutter sweep inside the margin. Automatic assembly/nesting layouts
-retain their packer's cutter padding. Full-bed surfacing and the production
-sheet's sheet-wide waste-cut workflow retain their intentional sheet alignment.
-Keep temporary diagnostic and review drawings outside recipe directories and out
-of commits. Recipe blueprints in `output/` are generated through the normal CLI
-workflow.
-
-Part-cutting recipes explicitly declare a 10mm sheet margin and show its
-translucent red no-cut border, matching fixture keepouts in color and opacity.
-This shared no-cut treatment is the blueprint standard in dark and print themes;
-the physical sheet outline remains distinct. Blueprints name the configured
-margin in their notes. Full-bed
-spoilboard surfacing is the explicit exception: its zero margin and edge overrun
-are intentional and labeled, rather than presented as a clamped part-cutting job.
-
-**Options:**
-- `--kerf 6.35` — Exact profile diameter constraint; omitted uses the configured production role
-- `--theme dark` — Blueprint theme (dark/light/print)
-- `--no-svg` — Skip SVG generation
-- `--no-clean` — Don't clean output directory before writing
-
-**Regenerate all recipe outputs:**
-```bash
-python -m cli.recipes --regen
-```
-
-**Programmatic (using shared pipeline):**
-```python
-from pml import parse_pml
-from cam.pipeline import run_pipeline, write_pipeline_outputs
-from pathlib import Path
-
-pml = """
-Sheet:
-  width: 300mm
-  height: 200mm
-  thickness: 19mm
-
-children:
-  - RoundedRect:
-      id: table_top
-      radius: 20mm
-      corners: [tl, tr]
-      children:
-        - Profile:
-            side: outside
-            depth: through
-"""
-
-ast = parse_pml(pml)
-
-result = run_pipeline(ast, kerf_mm=3.175)
-
-outputs = write_pipeline_outputs(
-    result,
-    output_dir=Path("output"),
-    job_name="table_top",
-)
-```
-
-**Supported shapes:** Rect, Circle, Polygon, RoundedRect (including selective corner rounding).
-
-**Key point:** The unified pipeline handles tool compensation automatically and generates all outputs (G-code and SVG) in one step.
+`--machine` selects the machine and its preset. Use the [machine configuration guide](../machines/README.md) for tool selection, feed precedence, and explicit overrides. Use `--theme dark` to choose a blueprint theme or `--no-svg` to omit the blueprint. See the [CLI reference](../README.md#cli) for the other entry points.
 
 ---
 
 ## Task 11: Control Dimension Label Placement
 
-**Use case:** Change where dimension labels appear in SVG blueprints.
+Choose where [the dimension layout code](../src/python/diagram_ir/dimensions.py) places labels in SVG blueprints.
 
 ```python
-from diagram_ir.dimensions import place_on_rails, DimensionPlacement
+from diagram_ir.dimensions import DimensionRequest, place_on_rails
 
 placed = place_on_rails(
-    requests,
-    sheet_width_mm=ast.sheet.width_mm,
-    offset_x=offset_x,
-    offset_y=offset_y,
-    placement_mode="shape_relative",  # or "sheet_edge"
+    [DimensionRequest(orientation="horizontal", a=25, b=425, anchor=50, text="400 mm")],
+    sheet_width_mm=450,
+    offset_x=0,
+    offset_y=0,
+    placement_mode="shape_relative",
 )
 ```
 
@@ -386,78 +248,12 @@ placed = place_on_rails(
 
 ## Task 12: Multi-Sheet Assembly
 
-**Use case:** Generate G-code and SVG when an assembly's panels exceed a single sheet.
+Compile the authored assembly into a dedicated output directory. This example partitions the [base cabinet](../recipes/assemblies/base_cabinet/) into two sheets using the configured production machine.
 
-**CLI:**
 ```bash
-source .venv/bin/activate
-
-# Automatic — if panels overflow, multiple sheet outputs are generated
-python -m cli.mill --input big_box.pml.yml --out output/
+python -m cli.mill --input recipes/assemblies/base_cabinet/base_cabinet.pml.yml --out output/base-cabinet/
 ```
 
-Output for a 3-sheet assembly:
-```
-output/
-  sheet_1.rough.nc
-  74_multi_sheet_assembly_sheet_1.svg
-  sheet_2.rough.nc
-  74_multi_sheet_assembly_sheet_2.svg
-  sheet_3.rough.nc
-  74_multi_sheet_assembly_sheet_3.svg
-  manifest.json
-```
+Each sheet receives its own SVG and `sheet_N.`-prefixed programs. `manifest.json` lists the sheets, and the machining summary and metrics cover the entire build. [Multi-sheet output contract](contracts/recipe_outputs.md#output-structure)
 
-**Programmatic:**
-```python
-from pml.yaml_parser import parse_pml_yaml
-from resolution.layout_resolver import resolve_layout_multi
-from cam.pipeline import run_pipeline, write_pipeline_outputs
-from pathlib import Path
-
-pml = """
-Sheet:
-  width: 500mm
-  height: 500mm
-  thickness: 6mm
-  margin: 10mm
-  material: mdf
-children:
-- Assembly:
-    type: box
-    width: 400mm
-    depth: 300mm
-    height: 200mm
-    thickness: 6mm
-    joinery: finger
-    bottom: captured
-    top: none
-    show_labels: true
-"""
-
-comp_ast = parse_pml_yaml(pml)
-asts = resolve_layout_multi(comp_ast)
-
-for i, ast in enumerate(asts):
-    suffix = f"_sheet_{i + 1}" if len(asts) > 1 else ""
-    result = run_pipeline(ast, kerf_mm=3.175)
-    write_pipeline_outputs(result, output_dir=Path("output"), job_name=f"box{suffix}")
-```
-
-**Key point:** Use `resolve_layout_multi()` instead of `resolve_layout()`. The latter raises `ValueError` when the assembly requires multiple sheets. Partitioning is automatic — no PML syntax change needed. Mixed content (shapes + overflowing assembly) is an error.
-
-### Production source builds
-
-Use `python -m cli.mill --input part.pml.yml` or
-`python -m cli.nest job.nest.yml`. Machine selection applies to the whole job:
-`--machine genmitsu_4040_pro` uses its independent preset and travel limits.
-Configure supported cutting combinations before using that machine. Recipes use
-`machines/defaults.yml:recipe_machine`. `--preset path.yml` and `--endmills path.yml`
-are explicit current build inputs. To validate custom outputs, supply the same
-inputs to `cli.validate_cam`; no old metrics/manifest settings are recovered.
-
-Use `machining.tools` for a deliberate job-level role replacement and `tool` on
-an operation for an exact operation cutter. Parameters follow operation `feeds`
-> job `machining.feeds` > preset. A tool change re-resolves its own base settings.
-`--kerf` must match the configured profile tool exactly. No intermediate export
-or replay step is part of the manufacturing workflow.
+For programmatic layout inspection, [the machining resolver](contracts/architecture.md#layout-and-machining-context) selects cutter clearance before partitioning. A panel that exceeds one sheet or unrelated shapes mixed with an overflowing assembly cause a build error. [Assembly syntax](contracts/pml_syntax.md#multi-sheet-partitioning)

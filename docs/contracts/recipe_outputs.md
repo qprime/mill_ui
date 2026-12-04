@@ -69,6 +69,12 @@ Nest recipes first run through `cli.nest.nest_machining_job`, then compile every
 4. Review the generated blueprints with the owner and resolve design errors. Keep temporary diagnostic/review drawings outside the recipe directories and out of commits.
 5. Stage every file in the new `output/` and every changed generated document, and commit them with the recipe.
 
+### Recipe layout and review
+
+Preserve the declared stock size and place manually positioned parts toward the working area's lower-left corner with clearance for the full selected cutter sweep. Move related features together in the front authoring frame and preserve the registered whole-sheet mirror for back setups. Automatic assembly and nesting layouts use their packer's cutter clearance. Full-bed spoilboard surfacing and the production sheet's sheet-wide waste-cut workflow keep their intended sheet alignment.
+
+Part-cutting recipes declare a 10 mm no-cut margin. The blueprint shows that margin separately from unused working stock and the physical sheet outline. The full-bed surfacing recipe declares a zero margin and labels the intentional edge overrun. Follow the [blueprint margin convention](../invariants/svg.md#invariants) and the [coordinate invariants](../invariants/coordinates.md#working-area-coordinate-system).
+
 ## Output structure
 
 ```

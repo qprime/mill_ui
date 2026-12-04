@@ -8,7 +8,7 @@
 
 | ID | Type | Invariant | Description |
 |----|------|-----------|-------------|
-| TS-1 | HARD | TEST_AT_IR | Write tests against RemovalIntent IR, not full CAM pipeline (see PL-4) |
+| TS-1 | HARD | TEST_AT_IR | Exercise the closest boundary that proves the behavior. Use RemovalIntent IR for machining intent and the pipeline for compiled artifacts (see PL-4). |
 | TS-2 | HARD | NO_DUPLICATE_COVERAGE | Before adding a test file, verify no existing file tests the same code paths |
 | TS-3 | HARD | TEST_PROJECT_CODE | Tests must exercise project logic, not Python builtins |
 | TS-4 | HARD | PYTEST_ONLY | Tests are collected by pytest. No hand-rolled runners or print-based reporting |
@@ -31,7 +31,8 @@ assert "G1 X100" in gcode
 **Right:**
 ```python
 intents = ast_to_removal_intents(ast)
-assert intents[0].bounds == Bounds2D(x_min=50, x_max=150, ...)
+assert intents[0].bounds.x_min == 50
+assert intents[0].bounds.x_max == 150
 ```
 
 **When full pipeline is appropriate:** Tests of the artifact checkers (SVG and G-code metrics and invariants, the validation runner, `validate_cam`) and CLI tests. They run the pipeline on a small inline PML to get real artifacts to check.
@@ -110,13 +111,13 @@ A test that needs PML writes it inline, as a module constant in its own file. A 
 ## Production-independent machining tests
 
 General tests must not read or copy the repository's `machines/` configuration.
-`tests/conftest.py` selects a fresh configuration directory per test and clears
+[`tests/conftest.py`](../../tests/conftest.py) selects a fresh configuration directory per test and clears
 process-local tool/feed caches.
 A missing test configuration fails instead of falling back to production files.
 
 Tests that compile, plan with configured tools, or validate machining outputs
 request `machining_config`, directly or through a module's `usefixtures` marker.
-`tests/machining_fixtures.py` constructs new synthetic machine, cutter, material,
+[`tests/machining_fixtures.py`](../../tests/machining_fixtures.py) constructs new synthetic machine, cutter, material,
 preset and default-selection files for each test. These use test-owned IDs and
 settings. They do not load production files. Pure parser/IR tests need no machine
 configuration. Inputs live separately from temporary output directories so output
@@ -139,3 +140,5 @@ Tests that deliberately validate shipped configuration carry the
 The first command excludes shipped-configuration checks. The second explicitly
 enables those checks. The recipe gate intentionally
 validates the actual shipped production configuration and canonical artifacts.
+
+The [G-code equivalence tests](../../tests/test_gcode_equivalence.py) check that conversion through RemovalIntent preserves emitted G-code. The [native build guide](../cpp-build.md#3-how-to-build) covers the extension required by those tests.

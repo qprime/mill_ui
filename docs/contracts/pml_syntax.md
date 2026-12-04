@@ -137,7 +137,7 @@ children:                           # Required - list of child nodes
 
 `safe_z` is the height above the stock top (Z0) that the tool lifts to between cuts. Rapids run at this height, and each cut entry feeds down from it. Set it when something taller than the stock sits in the cut area, such as a clamp or fixture inside the margin. It must be > 0.
 
-When `safe_z` is absent, the machine config's `defaults.safe_z_mm` applies (3mm for `altmill_4x4`, the `cli.mill` default for `--project` and `--input` runs). Runs without a machine config, such as recipes, use 6mm.
+When `safe_z` is absent, the selected machine's `defaults.safe_z_mm` applies. Recipe builds select the recipe machine from `machines/defaults.yml`. [Retract height defaults](../invariants/defaults.md#safety-defaults)
 
 ### Working-Area Dimensions
 

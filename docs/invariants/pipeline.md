@@ -11,7 +11,7 @@
 | PL-1 | HARD | PIPELINE_ORDER | PML/nest → LayoutAST → RemovalIntent IR → CAM Planner → G-code |
 | PL-2 | HARD | IR_LAYER_REQUIRED | All AST-to-CAM conversion MUST pass through RemovalIntent IR layer |
 | PL-3 | HARD | SEMANTIC_NOT_SYNTAX | Round-trip preserves semantics, not surface syntax |
-| PL-4 | HARD | TEST_AT_IR | Write tests against RemovalIntent IR, not full CAM pipeline |
+| PL-4 | HARD | TEST_AT_IR | Choose the nearest boundary that proves the behavior. See [TS-1](testing.md#test-at-ir-level-ts-1). |
 | PL-5 | HARD | DETERMINISTIC | Pipeline is deterministic |
 | PL-6 | STRUCTURAL | LAYOUT_TOPDOWN | Layout managers subdivide regions top-down |
 | PL-7 | STRUCTURAL | SHAPES_EMIT_ABSOLUTE | Shapes emit items with absolute coordinates |
@@ -34,7 +34,7 @@ hints = convert_ast_to_hints_directly(ast)
 **Correct:**
 ```python
 intents = ast_to_removal_intents(ast)
-hints = removal_intents_to_hints(intents)
+planner_input = removal_intents_to_planner_input(intents)
 ```
 
 **Why:** RemovalIntent is the semantic validation layer. Bypassing it means no validation, no extensibility.
@@ -43,38 +43,22 @@ hints = removal_intents_to_hints(intents)
 
 ## Test at IR Level
 
-**Wrong:**
-```python
-gcode = generate_full_pipeline(ast)
-assert "G1 X100" in gcode
-```
-
-**Correct:**
-```python
-intents = ast_to_removal_intents(ast)
-assert intents[0].bounds == Bounds2D(x_min=50, x_max=150, ...)
-```
-
-**Why:** IR tests are fast, portable, and focused. CAM tests require native backend and are slow.
+Follow [TS-1](testing.md#test-at-ir-level-ts-1) when selecting a test boundary. Test the compiled artifacts when the behavior depends on planning, posting, or rendering.
 
 ---
 
 ## Semantic Equivalence
 
-**Wrong assumption:**
+Compare the compositional AST before and after formatting. Formatting may change whitespace, key order, and comments.
+
 ```python
-pml_output = format_pml(parse_pml(pml_input))
-assert pml_output == pml_input
+from pml import format_pml_yaml, parse_pml_yaml
+
+ast = parse_pml_yaml(pml_input)
+assert parse_pml_yaml(format_pml_yaml(ast)) == ast
 ```
 
-**Correct:**
-```python
-ast1 = parse_pml(pml_input)
-ast2 = parse_pml(format_pml(ast1))
-assert ast1 == ast2
-```
-
-**Why:** Round-trip preserves semantics, not surface syntax. Whitespace, key order, and comments may change.
+See the [PML round-trip test corpus](../../tests/fixtures/pml_round_trip/) and the [formatter convention](../../policy/python/project-conventions.md#pml-round-trip-convention) for field coverage.
 
 ---
 
@@ -140,7 +124,7 @@ Keep pipeline layers separate. Don't mix concerns.
 
 **Wrong:**
 ```python
-def build_layout(...):
+def build_layout(parts):
     ast = LayoutAST(...)
     gcode = generate_gcode(ast)  # <-- mixing layers
     return ast
@@ -150,8 +134,8 @@ def build_layout(...):
 ```python
 ast = build_layout(...)
 intents = ast_to_removal_intents(ast)
-hints = removal_intents_to_hints(intents)
-gcode = plan_and_generate(hints)
+planner_input = removal_intents_to_planner_input(intents)
+gcode = plan_and_generate(planner_input)
 ```
 
 ---
@@ -211,7 +195,7 @@ Shape handler special-cases a child type:
 ```python
 for child in node.children:
     if isinstance(child, PocketGen):
-        # hand-build polygon Item from shape geometry
+        ...  # hand-build polygon Item from shape geometry
     else:
         self._resolve_node(child, region, items, params)
 ```

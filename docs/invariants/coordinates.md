@@ -8,7 +8,7 @@
 
 | ID | Type | Invariant | Description |
 |----|------|-----------|-------------|
-| CS-1 | HARD | ALL_MILLIMETERS | All dimensions use millimeters. No unit conversions. |
+| CS-1 | HARD | ALL_MILLIMETERS | Pipeline geometry and dimensions use millimeters. Convert supported external units when reading the source. |
 | CS-2 | HARD | RIGHT_HANDED_CARTESIAN | Right-handed Cartesian coordinate system |
 | CS-6 | HARD | SHEET_XY_PLANE | 2D CAM output lies in X-Y plane, Z for cut depth only |
 | CS-7 | HARD | Z_POSITIVE_AWAY | Z positive away from material, negative into material |

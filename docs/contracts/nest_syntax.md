@@ -73,7 +73,7 @@ Nest:                           # Required root key
 
   Sheet:                        # Required sheet specification
     width: 1200mm
-    height: 2400mm
+    height: 1200mm
     thickness: 19mm
 
   kerf: 6.35mm                  # Optional exact profile constraint; omitted uses selected preset
@@ -88,7 +88,6 @@ Nest:                           # Required root key
       height: 600mm
       quantity: 20
       template: shaker          # Optional template
-      holding:                  # Optional per-part override
 ```
 
 ## Algorithms
@@ -104,16 +103,12 @@ Nest:
 
 ### maxrects
 
-MaxRects algorithm - higher utilization with free rectangle tracking. Best for mixed part sizes.
+MaxRects tracks free rectangles and can improve utilization for mixed part sizes. Utilization depends on the job's parts, clearance, and sheet dimensions.
 
 ```yaml
 Nest:
   algorithm: maxrects
 ```
-
-**Typical utilization:**
-- `guillotine`: ~62% for uniform parts
-- `maxrects`: ~83% for mixed sizes
 
 ## Sheet Specification
 
@@ -138,9 +133,7 @@ margin: 10mm    # No-cut zone around sheet edges (default: 10mm)
 
 Nesting reserves one kerf of outside-profile clearance between nominal part
 edges and the working-area boundary, in addition to the sheet margin. It does
-not add that clearance to part dimensions. Between parts, spacing remains
-`kerf + gap_margin` when using the API's additional gap setting. The requested
-kerf must accommodate the cutter used in the subsequent machining run.
+not add that clearance to part dimensions. See [cutter and holding clearance](#cutter-and-holding-clearance) for spacing between parts and how `gap_margin` affects holding stock.
 
 ## Holding Strategies
 
@@ -155,6 +148,8 @@ Leaves a thin layer of material under the part. Snap off after the job.
 ```yaml
 Nest:
   algorithm: guillotine
+  kerf: 6.35mm
+  gap_margin: 6.35mm
   holding:
     onion_skin: 0.3mm
   Sheet:
@@ -175,6 +170,8 @@ Discrete bridges hold the part at multiple points. Cut free with a hand tool.
 ```yaml
 Nest:
   algorithm: maxrects
+  kerf: 6.35mm
+  gap_margin: 6.35mm
   holding:
     tab_count: 4
     tab_height: 3mm
@@ -403,22 +400,9 @@ Nest:
 
 ## Output
 
-Running a `.nest.yml` file produces:
-- Multiple `LayoutAST` objects (one per sheet needed)
-- Each output sheet contains positioned parts in working-area coordinates; the physical sheet margin is applied at export
-- Templates are expanded to full geometry (profiles, pockets, etc.)
+The compiler resolves positioned parts and templates into one `LayoutAST` per sheet, then plans and exports machining directly. The sheet margin is applied at export. The CLI writes G-code, blueprints unless `--no-svg` was selected, `metrics.json`, `machining_summary.json`, and `manifest.json` for a multi-sheet job. [Shared output contract](recipe_outputs.md#output-structure)
 
-**CLI output files:**
-- `{prefix}_{N}.pml.yml` - One PML file per sheet
-- `manifest.json` - Nesting summary with utilization metrics
-- `{prefix}_{N}.blueprint.{theme}.svg` - Optional SVG blueprints
-
-Recipes containing a `.nest.yml` source also support the complete machining
-workflow through `python -m cli.mill --recipe <recipe-directory>`. This writes
-normal per-sheet blueprints, G-code, machining summaries, metrics and a manifest
-to the recipe's `output/`. The nesting source's kerf is used unless `--kerf`
-explicitly overrides both packing and machining. The recipe regeneration and
-validation commands include nesting recipes and their generated artifacts.
+Use `python -m cli.mill --recipe <recipe-directory>` for a nesting recipe. Use `--kerf` to override the source's exact cutter constraint for both packing and machining. [Recipe verification](recipe_outputs.md#commands)
 
 ## CLI Usage
 
@@ -429,17 +413,6 @@ python -m cli.nest --project my_project job.nest.yml
 # With SVG blueprints (the default)
 python -m cli.nest job.nest.yml -o output/ --theme dark
 ```
-
-## Migration from Legacy Format
-
-Convert legacy nest files to YAML:
-
-```bash
-python -m pml.convert_to_yaml job.nest.yml --dry-run  # Preview
-python -m pml.convert_to_yaml job.nest.yml            # Convert in place
-```
-
----
 
 **See Also:**
 - [PML Syntax Specification](pml_syntax.md) - For single-sheet layouts

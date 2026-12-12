@@ -364,6 +364,32 @@ parts:
 | `panel_recess` | 6mm | Panel pocket depth |
 | `panel_style` | pocket | Panel generator type |
 
+#### Arched panel
+
+The [arched_panel template](../../src/python/templates/arched_panel.pml.yml)
+profiles a rectangular door and pockets a [curved opening](pml_syntax.md#arch).
+The defaults are `arch_shape: cathedral`, `arch_span: "100%"`,
+`arch_rise: 22.225mm`, `frame_width: 50.8mm` and `panel_recess: 5mm`.
+Override any of these independently. Supply the percent sign for a span.
+A bare numeric template argument denotes millimeters.
+
+```yaml
+Nest:
+  algorithm: maxrects
+  Sheet: {width: 700mm, height: 475mm, thickness: 19mm}
+  margin: 10mm
+  parts:
+    - name: door
+      width: 381mm
+      height: 609.6mm
+      template:
+        name: arched_panel
+        params: {arch_shape: eyebrow, arch_span: "85%", arch_rise: 38.1mm}
+```
+
+This part fits the sheet after a quarter-turn. Its curved width is still 85%
+of the 279.4 mm opening measured across the finished door.
+
 ### Parts with Shape Primitives
 
 The `shape` field specifies a shape primitive instead of the default `Rect`. It is mutually exclusive with `template`.

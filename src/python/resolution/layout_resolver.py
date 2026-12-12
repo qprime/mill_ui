@@ -162,6 +162,7 @@ from layout_ast.layout import (
     Placement,
     UnresolvedFeature,
 )
+from resolution.arch import resolve_arch_domain
 
 if TYPE_CHECKING:
     from assembly.beam import BeamSpec, Cutout, EdgeFeature, FaceFeature
@@ -2610,7 +2611,7 @@ class LayoutResolver:
         items: list[Item],
         params: dict[str, Any],
     ) -> None:
-        arch_domain = Domain.from_arch(node.width_mm, node.height_mm, node.radius_mm, center=region.center)
+        arch_domain = resolve_arch_domain(node, region)
         bounds = arch_domain.bounds
         arch_region = ResolvedRegion(
             x_min=bounds.x_min,

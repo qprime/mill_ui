@@ -1,0 +1,47 @@
+project: arched_panel_doors
+
+Sheet:
+  working_width: 820mm
+  working_height: 650mm
+  margin: 10mm
+  thickness: 19mm
+  material: mdf
+  show_dimensions: false
+
+components:
+  door:
+    params:
+      shape: cathedral
+      span: "100%"
+      rise: 22.225mm
+    body:
+      Rect:
+        children:
+          - Profile: {side: outside, depth: through, tab_count: 4, tab_height: 3mm}
+          - Frame:
+              width: 50.8mm
+              children:
+                - Arch:
+                    shape: ${shape}
+                    span: ${span}
+                    rise: ${rise}
+                    children:
+                      - Pocket: {depth: 5mm}
+
+children:
+  - AtPosition:
+      x: 203.7mm
+      y: 318mm
+      width: 381mm
+      height: 609.6mm
+      child:
+        UseComponent: {name: door}
+  - AtPosition:
+      x: 604.7mm
+      y: 318mm
+      width: 381mm
+      height: 609.6mm
+      child:
+        UseComponent:
+          name: door
+          args: {shape: eyebrow, span: "85%", rise: 38.1mm}

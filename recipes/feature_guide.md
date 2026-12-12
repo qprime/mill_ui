@@ -10,7 +10,7 @@ Cut around a shape: outside, inside or on the line, through the sheet or to a de
 
 Spec: [docs/contracts/pml_syntax.md#profile](../docs/contracts/pml_syntax.md#profile)
 
-Recipes: [cabinet_side](panels/cabinet_side/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [curve_coasters](patterns/curve_coasters/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [edge_treatments](panels/edge_treatments/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [multi_panel_doors](doors/multi_panel_doors/), [pattern_coasters](patterns/pattern_coasters/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [radial_patterns](patterns/radial_patterns/), [raised_panel_doors](doors/raised_panel_doors/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [repeat_patterns](patterns/repeat_patterns/), [shaker_door](doors/shaker_door/), [shop_ruler](engraving/shop_ruler/)
+Recipes: [arched_panel_doors](doors/arched_panel_doors/), [cabinet_side](panels/cabinet_side/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [curve_coasters](patterns/curve_coasters/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [edge_treatments](panels/edge_treatments/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [multi_panel_doors](doors/multi_panel_doors/), [pattern_coasters](patterns/pattern_coasters/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [radial_patterns](patterns/radial_patterns/), [raised_panel_doors](doors/raised_panel_doors/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [repeat_patterns](patterns/repeat_patterns/), [shaker_door](doors/shaker_door/), [shop_ruler](engraving/shop_ruler/)
 
 ### Tabs
 
@@ -18,7 +18,7 @@ Small bridges that keep a through-cut part attached to the sheet.
 
 Spec: [docs/contracts/pml_syntax.md#profile](../docs/contracts/pml_syntax.md#profile)
 
-Recipes: [clamp_keepouts](shop/clamp_keepouts/), [decorated_shaker_door](doors/decorated_shaker_door/), [hinge_cup_door](doors/hinge_cup_door/), [multi_panel_doors](doors/multi_panel_doors/), [nested_cabinet_job](production/nested_cabinet_job/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [shaker_door](doors/shaker_door/)
+Recipes: [arched_panel_doors](doors/arched_panel_doors/), [clamp_keepouts](shop/clamp_keepouts/), [decorated_shaker_door](doors/decorated_shaker_door/), [hinge_cup_door](doors/hinge_cup_door/), [multi_panel_doors](doors/multi_panel_doors/), [nested_cabinet_job](production/nested_cabinet_job/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [shaker_door](doors/shaker_door/)
 
 ### Onion skin
 
@@ -76,7 +76,7 @@ Clear an enclosed area to a depth.
 
 Spec: [docs/contracts/pml_syntax.md#pocket](../docs/contracts/pml_syntax.md#pocket)
 
-Recipes: [cabinet_side](panels/cabinet_side/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [multi_panel_doors](doors/multi_panel_doors/), [pocket_corner_test](shop/pocket_corner_test/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [radial_patterns](patterns/radial_patterns/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [shaker_door](doors/shaker_door/)
+Recipes: [arched_panel_doors](doors/arched_panel_doors/), [cabinet_side](panels/cabinet_side/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [multi_panel_doors](doors/multi_panel_doors/), [pocket_corner_test](shop/pocket_corner_test/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [radial_patterns](patterns/radial_patterns/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [shaker_door](doors/shaker_door/)
 
 ### Holes
 
@@ -200,7 +200,7 @@ The basic part outlines.
 
 Spec: [docs/contracts/pml_syntax.md#rect](../docs/contracts/pml_syntax.md#rect)
 
-Recipes: [cabinet_side](panels/cabinet_side/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [curve_coasters](patterns/curve_coasters/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [edge_treatments](panels/edge_treatments/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [layout_board](engraving/layout_board/), [multi_panel_doors](doors/multi_panel_doors/), [pattern_coasters](patterns/pattern_coasters/), [pocket_corner_test](shop/pocket_corner_test/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [radial_patterns](patterns/radial_patterns/), [raised_panel_doors](doors/raised_panel_doors/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [relief_carving](patterns/relief_carving/), [repeat_patterns](patterns/repeat_patterns/), [shaker_door](doors/shaker_door/), [sheet_music](engraving/sheet_music/), [shop_ruler](engraving/shop_ruler/), [sign](engraving/sign/), [svg_artwork](engraving/svg_artwork/)
+Recipes: [arched_panel_doors](doors/arched_panel_doors/), [cabinet_side](panels/cabinet_side/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [curve_coasters](patterns/curve_coasters/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [edge_treatments](panels/edge_treatments/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [layout_board](engraving/layout_board/), [multi_panel_doors](doors/multi_panel_doors/), [pattern_coasters](patterns/pattern_coasters/), [pocket_corner_test](shop/pocket_corner_test/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [radial_patterns](patterns/radial_patterns/), [raised_panel_doors](doors/raised_panel_doors/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [relief_carving](patterns/relief_carving/), [repeat_patterns](patterns/repeat_patterns/), [shaker_door](doors/shaker_door/), [sheet_music](engraving/sheet_music/), [shop_ruler](engraving/shop_ruler/), [sign](engraving/sign/), [svg_artwork](engraving/svg_artwork/)
 
 ### RoundedRect, Ellipse, Polygon, Triangle
 
@@ -216,7 +216,7 @@ A rectangle with an arched top.
 
 Spec: [docs/contracts/pml_syntax.md#arch](../docs/contracts/pml_syntax.md#arch)
 
-Recipes: [raised_panel_doors](doors/raised_panel_doors/)
+Recipes: [arched_panel_doors](doors/arched_panel_doors/), [raised_panel_doors](doors/raised_panel_doors/)
 
 ### Line, Polyline, Spline
 
@@ -234,7 +234,7 @@ A border region and an inner region of a parent shape.
 
 Spec: [docs/contracts/pml_syntax.md#frame](../docs/contracts/pml_syntax.md#frame)
 
-Recipes: [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [layout_board](engraving/layout_board/), [multi_panel_doors](doors/multi_panel_doors/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [shaker_door](doors/shaker_door/), [shop_ruler](engraving/shop_ruler/), [sign](engraving/sign/)
+Recipes: [arched_panel_doors](doors/arched_panel_doors/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [layout_board](engraving/layout_board/), [multi_panel_doors](doors/multi_panel_doors/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [shaker_door](doors/shaker_door/), [shop_ruler](engraving/shop_ruler/), [sign](engraving/sign/)
 
 ### Split, SplitGrid, SplitHorizontal, SplitVertical
 
@@ -250,7 +250,7 @@ Repeat children in a grid, or place them at given positions.
 
 Spec: [docs/contracts/pml_syntax.md#grid](../docs/contracts/pml_syntax.md#grid)
 
-Recipes: [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [cabinet_side](panels/cabinet_side/), [frames_and_trays](panels/frames_and_trays/), [joinery_test_coupons](shop/joinery_test_coupons/), [multi_panel_doors](doors/multi_panel_doors/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [shop_ruler](engraving/shop_ruler/), [side_table_frame](beams/side_table_frame/), [sign](engraving/sign/)
+Recipes: [arched_panel_doors](doors/arched_panel_doors/), [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [cabinet_side](panels/cabinet_side/), [frames_and_trays](panels/frames_and_trays/), [joinery_test_coupons](shop/joinery_test_coupons/), [multi_panel_doors](doors/multi_panel_doors/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [shop_ruler](engraving/shop_ruler/), [side_table_frame](beams/side_table_frame/), [sign](engraving/sign/)
 
 ### Subtract, Shell
 
@@ -266,7 +266,7 @@ Named, parameterised pieces of PML used more than once.
 
 Spec: [docs/contracts/pml_syntax.md#components](../docs/contracts/pml_syntax.md#components)
 
-Recipes: [multi_panel_doors](doors/multi_panel_doors/)
+Recipes: [arched_panel_doors](doors/arched_panel_doors/), [multi_panel_doors](doors/multi_panel_doors/)
 
 ## Face decorations
 
@@ -512,7 +512,7 @@ A clamp margin, or a sheet given by its cuttable area.
 
 Spec: [docs/contracts/pml_syntax.md#working-area-dimensions](../docs/contracts/pml_syntax.md#working-area-dimensions)
 
-Recipes: [base_cabinet](assemblies/base_cabinet/), [bookcase](assemblies/bookcase/), [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [cabinet_side](panels/cabinet_side/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [cubby_organizer](assemblies/cubby_organizer/), [curve_coasters](patterns/curve_coasters/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [edge_treatments](panels/edge_treatments/), [finger_jointed_box](assemblies/finger_jointed_box/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [joinery_test_coupons](shop/joinery_test_coupons/), [layout_board](engraving/layout_board/), [long_spliced_rail](beams/long_spliced_rail/), [multi_panel_doors](doors/multi_panel_doors/), [nested_cabinet_job](production/nested_cabinet_job/), [pattern_coasters](patterns/pattern_coasters/), [pocket_corner_test](shop/pocket_corner_test/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [radial_patterns](patterns/radial_patterns/), [raised_panel_doors](doors/raised_panel_doors/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [relief_carving](patterns/relief_carving/), [repeat_patterns](patterns/repeat_patterns/), [shaker_door](doors/shaker_door/), [shop_ruler](engraving/shop_ruler/), [side_table_frame](beams/side_table_frame/), [sign](engraving/sign/), [spoilboard_surfacing](shop/spoilboard_surfacing/), [svg_artwork](engraving/svg_artwork/)
+Recipes: [arched_panel_doors](doors/arched_panel_doors/), [base_cabinet](assemblies/base_cabinet/), [bookcase](assemblies/bookcase/), [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [cabinet_side](panels/cabinet_side/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [cubby_organizer](assemblies/cubby_organizer/), [curve_coasters](patterns/curve_coasters/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [edge_treatments](panels/edge_treatments/), [finger_jointed_box](assemblies/finger_jointed_box/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [joinery_test_coupons](shop/joinery_test_coupons/), [layout_board](engraving/layout_board/), [long_spliced_rail](beams/long_spliced_rail/), [multi_panel_doors](doors/multi_panel_doors/), [nested_cabinet_job](production/nested_cabinet_job/), [pattern_coasters](patterns/pattern_coasters/), [pocket_corner_test](shop/pocket_corner_test/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [radial_patterns](patterns/radial_patterns/), [raised_panel_doors](doors/raised_panel_doors/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [relief_carving](patterns/relief_carving/), [repeat_patterns](patterns/repeat_patterns/), [shaker_door](doors/shaker_door/), [shop_ruler](engraving/shop_ruler/), [side_table_frame](beams/side_table_frame/), [sign](engraving/sign/), [spoilboard_surfacing](shop/spoilboard_surfacing/), [svg_artwork](engraving/svg_artwork/)
 
 ### Material
 
@@ -520,7 +520,7 @@ The stock material that selects feeds and speeds.
 
 Spec: [docs/contracts/pml_syntax.md#document-structure](../docs/contracts/pml_syntax.md#document-structure)
 
-Recipes: [base_cabinet](assemblies/base_cabinet/), [bookcase](assemblies/bookcase/), [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [cubby_organizer](assemblies/cubby_organizer/), [decorated_shaker_door](doors/decorated_shaker_door/), [finger_jointed_box](assemblies/finger_jointed_box/), [hinge_cup_door](doors/hinge_cup_door/), [joinery_test_coupons](shop/joinery_test_coupons/), [long_spliced_rail](beams/long_spliced_rail/), [multi_panel_doors](doors/multi_panel_doors/), [pocket_corner_test](shop/pocket_corner_test/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [repeat_patterns](patterns/repeat_patterns/), [shaker_door](doors/shaker_door/), [sheet_music](engraving/sheet_music/), [side_table_frame](beams/side_table_frame/), [spoilboard_surfacing](shop/spoilboard_surfacing/)
+Recipes: [arched_panel_doors](doors/arched_panel_doors/), [base_cabinet](assemblies/base_cabinet/), [bookcase](assemblies/bookcase/), [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [cubby_organizer](assemblies/cubby_organizer/), [decorated_shaker_door](doors/decorated_shaker_door/), [finger_jointed_box](assemblies/finger_jointed_box/), [hinge_cup_door](doors/hinge_cup_door/), [joinery_test_coupons](shop/joinery_test_coupons/), [long_spliced_rail](beams/long_spliced_rail/), [multi_panel_doors](doors/multi_panel_doors/), [pocket_corner_test](shop/pocket_corner_test/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [repeat_patterns](patterns/repeat_patterns/), [shaker_door](doors/shaker_door/), [sheet_music](engraving/sheet_music/), [side_table_frame](beams/side_table_frame/), [spoilboard_surfacing](shop/spoilboard_surfacing/)
 
 ### Kerf override
 

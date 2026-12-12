@@ -1,0 +1,68 @@
+{
+  "constraint_audit": {
+    "tabs": {
+      "status": "honored",
+      "count": 2,
+      "safety_critical": false
+    }
+  },
+  "complexity": {
+    "total_moves": 5794,
+    "rapid_moves": 80,
+    "cut_moves": 5338,
+    "rapid_ratio": 0.014
+  },
+  "fidelity": {
+    "tool_changes": 2,
+    "passes": [
+      {
+        "name": "pocket",
+        "tool_diameter_mm": 9.525,
+        "move_count": 5652
+      },
+      {
+        "name": "profile",
+        "tool_diameter_mm": 9.525,
+        "move_count": 142
+      }
+    ]
+  },
+  "output_size": {
+    "total_bytes": 160554,
+    "total_lines": 5602,
+    "files": {
+      "pocket-9.53mm": {
+        "bytes": 156968,
+        "lines": 5450
+      },
+      "profile-9.53mm": {
+        "bytes": 3586,
+        "lines": 152
+      }
+    }
+  },
+  "errors": [],
+  "warnings": [],
+  "build": {
+    "kerf_mm": null,
+    "theme": "dark",
+    "y_origin": "back",
+    "source": "arched_panel_doors.pml.yml",
+    "machining": {
+      "arched_panel_doors.pml.yml": {
+        "machine": "Sienci AltMill MK2 4x4",
+        "preset": "altmill_production",
+        "material": "mdf",
+        "requested_kerf_mm": null,
+        "selected_profile_diameter_mm": 9.525,
+        "selected_profile_tool": "Example 3/8 carbide mortise compression",
+        "job_overrides": {
+          "tools": {},
+          "feeds": {}
+        }
+      }
+    },
+    "requested_kerf_mm": null,
+    "selected_profile_diameter_mm": 9.525
+  }
+}

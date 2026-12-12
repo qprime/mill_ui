@@ -188,7 +188,8 @@ height: 50.5mm    # Float
 depth: 6mm
 ```
 
-Bare numbers without `mm` are also accepted:
+The formatter can use scientific notation for small dimensions. For example,
+`1e-05mm` means `0.00001mm`. Bare numbers without `mm` are also accepted.
 
 ```yaml
 width: 100        # Interpreted as 100mm
@@ -372,9 +373,62 @@ With positioning (rx/ry omitted → fills region):
 
 #### Arch
 
-The arch keeps its declared width and height and is centered in its parent region.
-Wrap it in `AtPosition` to choose its center. Profiles and generated features
-inside the arch use the same positioned domain.
+Use `shape`, `span` and `rise` together to give a rectangular opening a curved
+top. Put the [Frame](#frame) **outside** the Arch to size the opening first.
+For example, this standalone layout pockets a soft cathedral in a door blank.
+
+```yaml
+Sheet: {width: 381mm, height: 609.6mm, thickness: 19mm}
+children:
+  - Frame:
+      width: 50.8mm
+      children:
+        - Arch:
+            shape: cathedral
+            span: "85%"
+            rise: 22.225mm
+            children:
+              - Pocket: {depth: 5mm}
+```
+
+Choose `eyebrow` for a low circular segment. In both modes the arch fills its
+parent region. Optional positive `width` and `height` override the corresponding
+dimensions about the same center. Use `AtPosition` to choose another center.
+
+- `span` requires a percentage greater than 0% and at most 100%. For an opening
+  of width `W`, the curved width is `W × span / 100` with span in percentage
+  points. Each side gets half the unused width as a flat shoulder. At 100% the
+  curve meets the sides directly.
+- `rise` is a positive length in millimeters, strictly less than the opening
+  height. The peak stays at the top center. Increasing rise lowers the
+  shoulders and leaves their widths unchanged. The sides and bottom are straight.
+  An eyebrow's rise cannot exceed half the curved width. All dimensions and
+  percentages must be finite.
+
+In this example the opening is 279.4 mm wide. The 237.49 mm curve leaves
+20.955 mm on each side, even if the rise increases to 38.1 mm. When the
+door is resized, the percentage scales with the opening and the rise stays
+fixed. Use a percentage such as `"85%"` for a component or template argument
+too. See the [two-door recipe](../../recipes/doors/arched_panel_doors/)
+and the [nest template](nest_syntax.md#arched-panel).
+
+**Curve geometry.** Measure `x` from the center and `y` upward from the
+shoulder line. For half-span `a`, rise `h` and `|x| ≤ a` the curves are
+
+| Shape | Height above the shoulder |
+| --- | --- |
+| `cathedral` | `y = h × (1 + cos(πx/a)) / 2`, with horizontal tangents at both ends |
+| `eyebrow` | `y = sqrt(R² − x²) − (R − h)`, where `R = (a² + h²) / (2h)` |
+
+Layout resolution samples each curve symmetrically, including the peak and both
+ends. The maximum distance between the mathematical curve and the polygon
+chords is 0.01 mm before output rounding. Blueprint and removal intent use
+that same polygon. Nesting rotates the completed outline with the door.
+
+**Semicircular arch.** The existing form requires `width`, `height` and
+`radius`. The radius sets both half-span and rise. Keep `shape`, `span` and
+`rise` out of this form. An immediate Frame **inside** either kind of Arch
+insets the actual outline once for all its children.
 
 ```yaml
 - Arch:

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24.762 -64.763 1019.525 851.525" width="1019.5250000000001mm" height="851.5250000000001mm">
+  <style>.default { stroke: #e8e8e8; fill: none; stroke-width: 1; }
+.sheet-outline { stroke: #6b8e7f; fill: none; stroke-width: 1; stroke-dasharray: 2,2; }
+.profile { stroke: #e8e8e8; fill: none; stroke-width: 2; }
+.pocket { stroke: #6496c8; fill: #6496c8; fill-opacity: 0.2; stroke-width: 1.5; }
+.hole { stroke: #e8e8e8; fill: none; stroke-width: 1.5; }
+.engrave { stroke: #888888; fill: none; stroke-width: 0.25; }
+.bevel { stroke: #ffb454; fill: none; stroke-width: 1.5; }
+.chamfer { stroke: #8bd49c; fill: none; stroke-width: 1.5; stroke-dasharray: 6,2; }
+.roundover { stroke: #cba6f7; fill: none; stroke-width: 1.5; stroke-dasharray: 2,2; }
+.edge-unplanned { stroke: #ff6b6b; fill: none; stroke-width: 1.5; stroke-dasharray: 4,2; }
+.edge-label { fill: #e8e8e8; stroke: none; font-family: monospace; font-size: 8px; }
+.keepout { stroke: #ff6b6b; fill: #ff6b6b; fill-opacity: 0.15; stroke-width: 1; stroke-dasharray: 4,2; }
+.waste { stroke: #ff9500; fill: none; stroke-width: 2; stroke-dasharray: 8,4; }
+.toolpath { stroke: #5ab9ea; fill: none; stroke-width: 1; stroke-dasharray: 4,2; }
+.dimension { stroke: #5ab9ea; fill: none; stroke-width: 1; }
+.dimension-text { fill: #5ab9ea; font-family: monospace; font-size: 10px; }
+.construction { stroke: #6b8e7f; fill: none; stroke-width: 0.5; stroke-dasharray: 2,2; }
+.label { fill: #ffcc00; font-family: monospace; font-size: 8px; font-weight: bold; }
+.notes { fill: #cccccc; font-family: monospace; font-size: 10px; }
+.table { stroke: #5c4a32; fill: #c4a46c; fill-opacity: 0.2; stroke-width: 1; }
+.envelope { stroke: #ff6b6b; fill: none; stroke-width: 2; }
+.spoilboard { stroke: none; fill: #4ecdc4; fill-opacity: 0.1; stroke-width: 0; }
+.effective-envelope { stroke: #ffd93d; fill: none; stroke-width: 1; stroke-dasharray: 4,2; }
+.origin { stroke: #ff6b6b; fill: #ff6b6b; stroke-width: 1; }
+.centerline { stroke: #6b8e7f; fill: none; stroke-width: 0.5; stroke-dasharray: 8,4; }
+.soft-limit { stroke: #ff9500; fill: none; stroke-width: 1.5; stroke-dasharray: 6,3; }
+.t-track { stroke: none; fill: #66cc88; fill-opacity: 0.25; stroke-width: 0; }
+.margin-zone { fill: #ff6b6b; fill-opacity: 0.15; }
+.legend { fill: #cccccc; font-family: monospace; font-size: 10px; }
+.title { fill: #cccccc; font-family: monospace; font-size: 14px; font-weight: bold; }
+.section-label { fill: #5ab9ea; font-family: monospace; font-size: 9px; font-weight: bold; }
+.callout-box { stroke: #5ab9ea; fill: none; stroke-width: 1; }
+.callout-detail { stroke: #e8e8e8; fill: none; stroke-width: 1.5; }
+.beam-assembly { stroke: #e8e8e8; fill: none; stroke-width: 1; }
+.beam-layer { stroke: #6496c8; fill: #6496c8; fill-opacity: 0.15; stroke-width: 1; }
+.beam-splice { stroke: #ff9500; fill: none; stroke-width: 1.5; stroke-dasharray: 4,2; }
+.title-subtitle { fill: #cccccc; font-family: monospace; font-size: 9px; }
+.callout-ref-text { fill: #5ab9ea; font-family: monospace; font-size: 7px; }
+.callout-dim-text { fill: #5ab9ea; font-family: monospace; font-size: 8px; }
+.beam-dim-text { fill: #5ab9ea; font-family: monospace; font-size: 8px; }
+.beam-segment-text { fill: #5ab9ea; font-family: monospace; font-size: 7px; }
+.heightfield-border { stroke: #ffcc00; fill: none; stroke-width: 1; stroke-dasharray: 4,2; }</style>
+  <rect x="-24.7625" y="-64.7625" width="1019.5250000000001" height="851.5250000000001" fill="#1a1a1a" />
+  <g id="SHEET_OUTLINE" class="sheet-outline">
+    <rect x="0.000" y="0.000" width="840.000" height="670.000" stroke="#6b8e7f" fill="none" stroke-width="1" stroke-dasharray="2,2" id="sheet_boundary" />
+    <rect x="0.000" y="0.000" width="840.000" height="10.000" fill="#ff6b6b" fill-opacity="0.15" id="margin_bottom" />
+    <rect x="0.000" y="660.000" width="840.000" height="10.000" fill="#ff6b6b" fill-opacity="0.15" id="margin_top" />
+    <rect x="0.000" y="10.000" width="10.000" height="650.000" fill="#ff6b6b" fill-opacity="0.15" id="margin_left" />
+    <rect x="830.000" y="10.000" width="10.000" height="650.000" fill="#ff6b6b" fill-opacity="0.15" id="margin_right" />
+  </g>
+  <g id="PROFILE_CUTS" class="profile-cuts">
+    <path d="M 23.200 646.800 L 404.200 646.800 L 404.200 37.200 L 23.200 37.200 Z" stroke="#e8e8e8" fill="none" stroke-width="2" id="generated_profile_0" />
+    <path d="M 424.200 646.800 L 805.200 646.800 L 805.200 37.200 L 424.200 37.200 Z" stroke="#e8e8e8" fill="none" stroke-width="2" id="generated_profile_2" />
+  </g>
+  <g id="PROFILE_TOOLPATHS" class="profile-toolpaths">
+    <path d="M 18.437 651.562 L 408.962 651.562 L 408.962 32.438 L 18.437 32.438 Z" stroke="#5ab9ea" fill="none" stroke-width="1" stroke-dasharray="4,2" id="generated_profile_0_toolpath" />
+    <path d="M 419.438 651.562 L 809.963 651.562 L 809.963 32.438 L 419.438 32.438 Z" stroke="#5ab9ea" fill="none" stroke-width="1" stroke-dasharray="4,2" id="generated_profile_2_toolpath" />
+  </g>
+  <g id="POCKET_REGIONS" class="pocket-regions">
+    <path d="M 74.000 596.000 L 353.400 596.000 L 353.400 110.225 L 349.724 110.187 L 346.047 110.073 L 342.371 109.885 L 338.695 109.623 L 335.018 109.289 L 331.342 108.886 L 327.666 108.416 L 323.989 107.882 L 320.313 107.288 L 316.637 106.639 L 312.961 105.938 L 309.284 105.190 L 305.608 104.401 L 301.932 103.576 L 298.255 102.721 L 294.579 101.840 L 290.903 100.942 L 287.226 100.030 L 283.550 99.113 L 279.874 98.195 L 276.197 97.283 L 272.521 96.385 L 268.845 95.504 L 265.168 94.649 L 261.492 93.824 L 257.816 93.035 L 254.139 92.287 L 250.463 91.586 L 246.787 90.937 L 243.111 90.343 L 239.434 89.809 L 235.758 89.339 L 232.082 88.936 L 228.405 88.602 L 224.729 88.340 L 221.053 88.152 L 217.376 88.038 L 213.700 88.000 L 210.024 88.038 L 206.347 88.152 L 202.671 88.340 L 198.995 88.602 L 195.318 88.936 L 191.642 89.339 L 187.966 89.809 L 184.289 90.343 L 180.613 90.937 L 176.937 91.586 L 173.261 92.287 L 169.584 93.035 L 165.908 93.824 L 162.232 94.649 L 158.555 95.504 L 154.879 96.385 L 151.203 97.283 L 147.526 98.195 L 143.850 99.113 L 140.174 100.030 L 136.497 100.942 L 132.821 101.840 L 129.145 102.721 L 125.468 103.576 L 121.792 104.401 L 118.116 105.190 L 114.439 105.938 L 110.763 106.639 L 107.087 107.288 L 103.411 107.882 L 99.734 108.416 L 96.058 108.886 L 92.382 109.289 L 88.705 109.623 L 85.029 109.885 L 81.353 110.073 L 77.676 110.187 L 74.000 110.225 Z" stroke="#6496c8" fill="#6496c8" fill-opacity="0.2" stroke-width="1.5" id="generated_pocket_1" />
+    <path d="M 475.000 596.000 L 754.400 596.000 L 754.400 126.100 L 733.445 126.100 L 731.332 124.609 L 729.200 123.144 L 727.050 121.707 L 724.882 120.297 L 722.696 118.914 L 720.493 117.559 L 718.272 116.233 L 716.035 114.934 L 713.782 113.665 L 711.513 112.423 L 709.229 111.211 L 706.929 110.027 L 704.614 108.873 L 702.285 107.749 L 699.942 106.654 L 697.585 105.588 L 695.215 104.553 L 692.832 103.548 L 690.437 102.573 L 688.029 101.628 L 685.609 100.714 L 683.178 99.831 L 680.736 98.979 L 678.284 98.157 L 675.821 97.367 L 673.349 96.608 L 670.867 95.881 L 668.376 95.185 L 665.876 94.520 L 663.368 93.888 L 660.853 93.287 L 658.330 92.718 L 655.800 92.181 L 653.263 91.676 L 650.720 91.204 L 648.171 90.763 L 645.617 90.355 L 643.058 89.980 L 640.495 89.637 L 637.927 89.326 L 635.356 89.048 L 632.781 88.802 L 630.203 88.590 L 627.623 88.410 L 625.041 88.262 L 622.457 88.147 L 619.872 88.066 L 617.286 88.016 L 614.700 88.000 L 612.114 88.016 L 609.528 88.066 L 606.943 88.147 L 604.359 88.262 L 601.777 88.410 L 599.197 88.590 L 596.619 88.802 L 594.044 89.048 L 591.473 89.326 L 588.905 89.637 L 586.342 89.980 L 583.783 90.355 L 581.229 90.763 L 578.680 91.204 L 576.137 91.676 L 573.600 92.181 L 571.070 92.718 L 568.547 93.287 L 566.032 93.888 L 563.524 94.520 L 561.024 95.185 L 558.533 95.881 L 556.051 96.608 L 553.579 97.367 L 551.116 98.157 L 548.664 98.979 L 546.222 99.831 L 543.791 100.714 L 541.371 101.628 L 538.963 102.573 L 536.568 103.548 L 534.185 104.553 L 531.815 105.588 L 529.458 106.654 L 527.115 107.749 L 524.786 108.873 L 522.471 110.027 L 520.171 111.211 L 517.887 112.423 L 515.618 113.665 L 513.365 114.934 L 511.128 116.233 L 508.907 117.559 L 506.704 118.914 L 504.518 120.297 L 502.350 121.707 L 500.200 123.144 L 498.068 124.609 L 495.955 126.100 L 475.000 126.100 Z" stroke="#6496c8" fill="#6496c8" fill-opacity="0.2" stroke-width="1.5" id="generated_pocket_3" />
+  </g>
+  <g id="TITLE_BLOCK" class="title-block">
+    <text x="-14.7625" y="-50.7625" fill="#cccccc" font-family="monospace" font-size="14px" font-weight="bold">BLUEPRINT PROOF DRAWING</text>
+    <text x="-14.7625" y="-36.7625" fill="#cccccc" font-family="monospace" font-size="9px">Units: millimeters (mm)</text>
+  </g>
+  <g id="LEGEND" class="legend">
+    <text x="862.7625" y="-50.7625" fill="#cccccc" font-family="monospace" font-size="10px" font-weight="bold">LEGEND</text>
+    <line x1="862.7625" y1="-32.7625" x2="877.7625" y2="-32.7625" stroke="#6b8e7f" stroke-width="1" stroke-dasharray="2,2" />
+    <text x="882.7625" y="-29.762500000000003" fill="#cccccc" font-family="monospace" font-size="10px">Sheet Outline</text>
+    <line x1="862.7625" y1="-16.762500000000003" x2="877.7625" y2="-16.762500000000003" stroke="#e8e8e8" stroke-width="2" />
+    <text x="882.7625" y="-13.762500000000003" fill="#cccccc" font-family="monospace" font-size="10px">Profile Cuts</text>
+    <rect x="862.7625" y="-3.762500000000003" width="15.0" height="8" stroke="#6496c8" stroke-width="1.5" fill="#6496c8" fill-opacity="0.2" />
+    <text x="882.7625" y="2.237499999999997" fill="#cccccc" font-family="monospace" font-size="10px">Pocket Regions</text>
+    <line x1="862.7625" y1="15.237499999999997" x2="877.7625" y2="15.237499999999997" stroke="#5ab9ea" stroke-width="1" stroke-dasharray="4,2" />
+    <text x="882.7625" y="18.237499999999997" fill="#cccccc" font-family="monospace" font-size="10px">Toolpath Centerline</text>
+    <line x1="862.7625" y1="31.237499999999997" x2="877.7625" y2="31.237499999999997" stroke="#5ab9ea" stroke-width="1" />
+    <text x="882.7625" y="34.2375" fill="#cccccc" font-family="monospace" font-size="10px">Dimensions</text>
+  </g>
+  <g id="NOTES" class="notes">
+    <text x="20.0" y="704.7625" fill="#cccccc" font-family="monospace" font-size="10px" font-weight="bold">NOTES</text>
+    <text x="20.0" y="716.7625" fill="#cccccc" font-family="monospace" font-size="10px">Sheet: 840.0 × 670.0 × 19.0mm</text>
+    <text x="20.0" y="728.7625" fill="#cccccc" font-family="monospace" font-size="10px">Clamp margin: 10mm (shaded; no cutting)</text>
+    <text x="20.0" y="740.7625" fill="#cccccc" font-family="monospace" font-size="10px">Features: 2 pockets, 2 profiles</text>
+    <text x="20.0" y="752.7625" fill="#cccccc" font-family="monospace" font-size="10px">Depths:</text>
+    <text x="30.0" y="764.7625" fill="#cccccc" font-family="monospace" font-size="10px">• pocket: 5.0mm</text>
+  </g>
+</svg>

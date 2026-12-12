@@ -8,6 +8,12 @@ See the [feature guide](feature_guide.md) for every PML capability.
 
 One-piece cabinet doors cut from a single sheet of 19mm MDF.
 
+### [Soft cathedral and low eyebrow doors](doors/arched_panel_doors/)
+
+<img src="doors/arched_panel_doors/output/arched_panel_doors.svg" width="240">
+
+One PML component sets the arch shape, span and rise independently inside a fixed frame.
+
 ### [Decorated Shaker door](doors/decorated_shaker_door/)
 
 <img src="doors/decorated_shaker_door/output/decorated_shaker_door.svg" width="240">

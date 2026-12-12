@@ -11,6 +11,8 @@ from ruamel.yaml import YAML
 from core.constants import BACK_FACE_FEATURE_TYPES, GOLDEN_ANGLE_DEG, DepthMode
 from layout_ast.compositional import (
     Arch,
+    ArchCurve,
+    ArchShape,
     AtPosition,
     Cell,
     ChamferGen,
@@ -175,7 +177,7 @@ _NODE_KEYS: dict[str, tuple[str, ...]] = {
     "Repeat": ("child", "count", "offset", "rotate", "scale"),
     "Subtract": ("children", "inner_inset"),
     "Shell": ("children", "depth", "interior", "wall"),
-    "Arch": ("children", "feature", "height", "id", "label", "radius", "width"),
+    "Arch": ("children", "feature", "height", "id", "label", "radius", "rise", "shape", "span", "width"),
     "Polygon": ("at", "children", "feature", "id", "label", "points"),
     "Triangle": ("base", "children", "feature", "height", "id", "label"),
     "Ellipse": ("at", "children", "feature", "id", "label", "rx", "ry"),
@@ -417,7 +419,7 @@ def parse_dimension(value: Any) -> float:
     if isinstance(value, (int, float)):
         return float(value)
     if isinstance(value, str):
-        match = re.match(r"^(-?[\d.]+)\s*mm$", value.strip())
+        match = re.match(r"^(-?[\d.]+(?:[eE][+-]?\d+)?)\s*mm$", value.strip())
         if match:
             return float(match.group(1))
         try:
@@ -425,6 +427,31 @@ def parse_dimension(value: Any) -> float:
         except ValueError:
             pass
     raise ValueError(f"Invalid dimension: {value}")
+
+
+def _parse_template_argument(value: Any) -> float | str:
+    # Substitution operates on YAML text. Only pass through known scalar spellings.
+    if isinstance(value, str):
+        if value in ArchShape:
+            return str(value)
+        if value.endswith("%"):
+            _parse_percentage(value, "template argument")
+            return value
+    if isinstance(value, bool):
+        raise ValueError(f"expected a dimension, percentage or arch shape, got {value!r}")
+    dimension = parse_dimension(value)
+    if not math.isfinite(dimension):
+        raise ValueError(f"expected a finite dimension, got {value!r}")
+    return dimension
+
+
+def _parse_percentage(value: Any, field: str) -> float:
+    if not isinstance(value, str) or not re.fullmatch(r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?%", value):
+        raise ValueError(f"{field} must be a percentage such as 85%, got {value!r}")
+    number = float(value[:-1])
+    if not math.isfinite(number):
+        raise ValueError(f"{field} must be a finite percentage, got {value!r}")
+    return number
 
 
 def parse_dimension_or_through(value: Any) -> float | str:
@@ -1489,6 +1516,41 @@ def _parse_repeat_node(node_data: dict[str, Any], ctx: str) -> Repeat:
     return Repeat(count, child, rotate, scale, (offset_x, offset_y))
 
 
+def _parse_arch_node(data: dict[str, Any], ctx: str, *, children: tuple[Any, ...], feature: Feature | None) -> Arch:
+    def dimension(key: str) -> float:
+        value = _require(data, key, ctx)
+        if isinstance(value, bool):
+            raise PMLParseError(f"{key} must be a dimension, got {value!r}", ctx)
+        try:
+            return parse_dimension(value)
+        except (ValueError, OverflowError) as exc:
+            raise PMLParseError(f"{key} must be a dimension, got {value!r}", ctx) from exc
+
+    try:
+        curve = None
+        if any(key in data for key in ("shape", "span", "rise")):
+            if "radius" in data:
+                raise PMLParseError(f"radius cannot accompany shape, span or rise, got {data['radius']!r}", ctx)
+            shape = _require(data, "shape", ctx)
+            if not isinstance(shape, str) or shape not in ArchShape:
+                raise PMLParseError(f"shape must be cathedral or eyebrow, got {shape!r}", ctx)
+            span = _parse_percentage(_require(data, "span", ctx), "span")
+            curve = ArchCurve(ArchShape(shape), span, dimension("rise"))
+
+        return Arch(
+            width_mm=dimension("width") if curve is None or "width" in data else None,
+            height_mm=dimension("height") if curve is None or "height" in data else None,
+            radius_mm=dimension("radius") if curve is None else None,
+            curve=curve,
+            children=children,
+            feature=feature,
+            id=data.get("id"),
+            label=data.get("label"),
+        )
+    except ValueError as exc:
+        raise PMLParseError(str(exc), ctx) from exc
+
+
 def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-type dispatcher
     if not isinstance(data, dict):
         raise PMLParseError(f"Expected dict, got {type(data).__name__}", path)
@@ -1900,15 +1962,7 @@ def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-ty
         )
 
     elif node_type == "Arch":
-        return Arch(
-            width_mm=parse_dimension(_require(node_data, "width", f"{path}.Arch")),
-            height_mm=parse_dimension(_require(node_data, "height", f"{path}.Arch")),
-            radius_mm=parse_dimension(_require(node_data, "radius", f"{path}.Arch")),
-            children=children,
-            feature=feature,
-            id=node_id,
-            label=node_label,
-        )
+        return _parse_arch_node(node_data, ctx, children=children, feature=feature)
 
     elif node_type == "Polygon":
         points = tuple(
@@ -2471,7 +2525,7 @@ def parse_nest_yaml(source: str) -> NestJob:  # noqa: C901 — nest config parse
             raise NestParseError(f"Invalid quantity for part '{name}': {quantity}")
 
         template = None
-        template_params: dict[str, float] = {}
+        template_params: dict[str, float | str] = {}
 
         template_block = part_data.get("template")
         if template_block is not None:
@@ -2493,8 +2547,8 @@ def parse_nest_yaml(source: str) -> NestJob:  # noqa: C901 — nest config parse
                     )
                 for k, v in params_block.items():
                     try:
-                        template_params[k] = parse_dimension(v)
-                    except ValueError as e:
+                        template_params[k] = _parse_template_argument(v)
+                    except (ValueError, OverflowError) as e:
                         raise NestParseError(f"Invalid template param '{k}' for part '{name}': {e}") from e
             elif isinstance(template_block, str):
                 template = template_block

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
+from enum import StrEnum
 from typing import Any, Literal
 
 from core.constants import GOLDEN_ANGLE_DEG
@@ -561,15 +563,44 @@ class Subtract:
     children: tuple[Any, ...] = ()
 
 
+class ArchShape(StrEnum):
+    CATHEDRAL = "cathedral"
+    EYEBROW = "eyebrow"
+
+
+@dataclass(frozen=True)
+class ArchCurve:
+    shape: ArchShape
+    span_percent: float
+    rise_mm: float
+
+    def __post_init__(self) -> None:
+        if not 0 < self.span_percent <= 100:
+            raise ValueError(f"Arch: span must be in (0%, 100%], got {self.span_percent}%")
+        if not math.isfinite(self.rise_mm) or self.rise_mm <= 0:
+            raise ValueError(f"Arch: rise must be finite and positive, got {self.rise_mm}mm")
+
+
 @dataclass(frozen=True)
 class Arch:
-    width_mm: float
-    height_mm: float
-    radius_mm: float
+    width_mm: float | None = None
+    height_mm: float | None = None
+    radius_mm: float | None = None
     children: tuple[Any, ...] = ()
     feature: Any = None
     id: str | None = None
     label: str | None = None
+    curve: ArchCurve | None = None
+
+    def __post_init__(self) -> None:
+        dimensions = (self.width_mm, self.height_mm, self.radius_mm)
+        if self.curve is None and None in dimensions:
+            raise ValueError(f"Arch: expected width, height and radius for a semicircle, got {dimensions}")
+        if self.curve is not None and self.radius_mm is not None:
+            raise ValueError(f"Arch: radius cannot accompany shape, span or rise, got {self.radius_mm}mm")
+        for field_name, value in (("width", self.width_mm), ("height", self.height_mm), ("radius", self.radius_mm)):
+            if value is not None and (not math.isfinite(value) or value <= 0):
+                raise ValueError(f"Arch: {field_name} must be finite and positive, got {value}mm")
 
 
 @dataclass(frozen=True)

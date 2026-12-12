@@ -867,11 +867,19 @@ def format_node(node: Any) -> dict[str, Any]:  # noqa: C901 — AST node-type di
         return {"Subtract": result}
 
     elif isinstance(node, Arch):
-        result: dict[str, Any] = {
-            "width": dim(node.width_mm),
-            "height": dim(node.height_mm),
-            "radius": dim(node.radius_mm),
-        }
+        result: dict[str, Any] = {}
+        if node.width_mm is not None:
+            result["width"] = dim(node.width_mm)
+        if node.height_mm is not None:
+            result["height"] = dim(node.height_mm)
+        if node.radius_mm is not None:
+            result["radius"] = dim(node.radius_mm)
+        if node.curve is not None:
+            result["shape"] = node.curve.shape.value
+            result["span"] = f"{_number(node.curve.span_percent)}%"
+            result["rise"] = dim(node.curve.rise_mm)
+        if node.label is not None:
+            result["label"] = node.label
         if node.feature:
             result["feature"] = format_feature(node.feature)
         if node.id:
@@ -1283,7 +1291,7 @@ def format_nest_yaml(job: NestJob) -> str:
             if part.template_params:
                 part_data["template"] = {
                     "name": part.template,
-                    "params": {k: dim(v) for k, v in part.template_params.items()},
+                    "params": {k: v if isinstance(v, str) else dim(v) for k, v in part.template_params.items()},
                 }
             else:
                 part_data["template"] = part.template

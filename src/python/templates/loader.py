@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from layout_ast.compositional import (
     CompositionalLayoutAST,
+    Panel,
     TemplateDef,
 )
 from layout_ast.layout import Item, Sheet
@@ -44,7 +46,7 @@ def load_pml_template(name: str) -> tuple[TemplateDef, str]:
 
 def expand_template(
     template_name: str,
-    params: dict[str, float],
+    params: Mapping[str, float | str],
     region_width: float,
     region_height: float,
     sheet_thickness: float,
@@ -60,7 +62,7 @@ def expand_template(
 def bind_template(
     template_def: TemplateDef,
     raw_text: str,
-    params: dict[str, float],
+    params: Mapping[str, float | str],
     sheet: Sheet,
     *,
     components: dict[str, Any] | None = None,
@@ -96,7 +98,10 @@ def bind_template(
     body = substituted_def.body
     if components is not None:
         body = bind_template_components(body, components)
-    return CompositionalLayoutAST(sheet=sheet, root=body), resolved_params
+    # Match the implicit document Panel in parse_pml_yaml so formatting
+    # preserves the template body itself, including a root shape's features.
+    root = Panel(children=(body,)) if body is not None else None
+    return CompositionalLayoutAST(sheet=sheet, root=root), resolved_params
 
 
 def clear_template_cache() -> None:

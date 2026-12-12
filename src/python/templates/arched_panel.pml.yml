@@ -1,0 +1,23 @@
+Template:
+  name: arched_panel
+  params:
+    arch_shape: cathedral
+    arch_span: "100%"
+    arch_rise: 22.225mm
+    frame_width: 50.8mm
+    panel_recess: 5mm
+  body:
+    Rect:
+      id: door
+      children:
+        - Profile: {side: outside, depth: through}
+        - Frame:
+            width: ${frame_width}
+            children:
+              - Arch:
+                  shape: ${arch_shape}
+                  span: ${arch_span}
+                  rise: ${arch_rise}
+                  children:
+                    - Pocket:
+                        depth: ${panel_recess}

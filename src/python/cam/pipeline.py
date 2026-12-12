@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import time
@@ -843,6 +844,7 @@ def write_run_outputs(
     clean_output_dir: bool = True,
     build_params: dict[str, Any] | None = None,
     provenance: Mapping[str, str] | None = None,
+    order: dict[str, Any] | None = None,
 ) -> dict[str, Path]:
     filenames = _gcode_filenames(runs)
 
@@ -867,5 +869,11 @@ def write_run_outputs(
         manifest_path = output_dir / "manifest.json"
         manifest_path.write_text(json.dumps(build_run_manifest(runs), indent=2))
         outputs["manifest"] = manifest_path
+
+    if order is not None:
+        order_path = output_dir / "order.json"
+        hashes = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in outputs.values()}
+        order_path.write_text(json.dumps({**order, "outputs": hashes}, indent=2, sort_keys=True), encoding="utf-8")
+        outputs["order"] = order_path
 
     return outputs

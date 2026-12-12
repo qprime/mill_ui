@@ -35,7 +35,10 @@ def output_directory(path: Path) -> Path:
 
 
 def digest(value: Any) -> str:
-    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    try:
+        encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Content identity requires finite JSON values, got {exc}") from exc
     return hashlib.sha256(encoded.encode()).hexdigest()
 
 
@@ -224,7 +227,7 @@ class Catalog:
         data = _mapping(_yaml(raw, "manifest"), "manifest", "format catalog styles")
         if _positive_int(data["format"], "format") != 1 or not isinstance(data["styles"], list) or not data["styles"]:
             raise ValueError("Catalog: expected format 1 with at least one style")
-        return _id(data["catalog"], "catalog"), data["styles"]
+        return _id(data["catalog"], "catalog"), [_mapping(entry, "style") for entry in data["styles"]]
 
     def styles(self) -> tuple[Style, ...]:
         return tuple(self._styles[key] for key in sorted(self._styles))

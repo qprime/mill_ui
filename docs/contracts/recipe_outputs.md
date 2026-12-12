@@ -43,6 +43,8 @@ The gate also rejects design errors from every generated sheet, even when its fi
 
 Nest recipes first run through `cli.nest.nest_machining_job`, then compile every generated sheet through the same machining pipeline and artifact writer as PML recipes. The gate also fails jobs that produce no sheets, leave parts unplaced, or use under 30% of the overall sheet area. Nesting uses the source job's kerf; an explicit `cli.mill --recipe ... --kerf` overrides both packing and machining. PML recipes retain their 3.175mm compilation default.
 
+[Product orders](nest_syntax.md#catalog-products) use `cli.nest` and the shared output writer with an additional order record. Catalog discovery and private libraries are independent of recipe discovery and the recipe gate.
+
 ## Adding a recipe
 
 1. Create `recipes/<category>/<recipe>/` with `<recipe>.pml.yml` (or several input files) and a `README.md` in this form:

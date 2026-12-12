@@ -17,6 +17,8 @@ def render_blueprint_svg(
     y_origin: str = "back",
     view_face: str = "front",
     edge_tools: Sequence[ToolSelection] | None = None,
+    *,
+    padding_mm: float | None = None,
 ) -> str:
     from adapters.layoutast_to_ir import layoutast_to_diagram_ir
     from diagram_ir.diagram import ViewportSpec
@@ -42,7 +44,9 @@ def render_blueprint_svg(
 
     return render_diagram_svg(
         diagram=diagram_ir,
-        viewport=ViewportSpec(y_flip=False),
+        viewport=ViewportSpec(y_flip=False)
+        if padding_mm is None
+        else ViewportSpec(y_flip=False, padding_mm=padding_mm),
         theme=diagram_theme,
     )
 

@@ -1,0 +1,17 @@
+Nest:
+  algorithm: maxrects
+  Sheet: {width: 1220mm, height: 1220mm, thickness: 18mm, material: mdf}
+  margin: 10mm
+  gap_margin: 10mm
+  holding: {onion_skin: 0.3mm}
+  parts:
+    - name: upper
+      width: 397mm
+      height: 597mm
+      quantity: 4
+      product: {style: demo:doors/shaker/classic, revision: 1}
+    - name: tall
+      width: 397mm
+      height: 717mm
+      quantity: 2
+      product: {style: demo:doors/shaker/classic, revision: 1}

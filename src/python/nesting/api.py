@@ -3,11 +3,12 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
-from layout_ast.layout import MachiningClearance
+from layout_ast.layout import LayoutAST, MachiningClearance
 from pml.nest_parser import HoldingSpec
 
 from .layout_generator import nesting_result_to_asts
 from .sheet_packer import pack_sheets
+from .template_expander import supports_quarter_turn
 from .types import PartSpec, SheetSpec
 from .validation import validate_nesting_result
 
@@ -130,6 +131,8 @@ def nest_and_generate(
     output_format: str = "ast",
     algorithm: str = "maxrects",
     machining_clearance: MachiningClearance | None = None,
+    *,
+    local_parts: dict[str, LayoutAST] | None = None,
 ) -> dict[str, Any]:
     if output_format not in _VALID_OUTPUT_FORMATS:
         raise ValueError(f"Invalid output_format '{output_format}'. Must be one of: {', '.join(_VALID_OUTPUT_FORMATS)}")
@@ -138,6 +141,14 @@ def nest_and_generate(
         raise ValueError(f"Invalid algorithm '{algorithm}'. Must be one of: {', '.join(_VALID_ALGORITHMS)}")
 
     part_specs = _parts_from_dicts(parts)
+
+    if local_parts:
+        part_specs = [
+            replace(spec, allow_rotation=False)
+            if spec.name in local_parts and not supports_quarter_turn(local_parts[spec.name].items)
+            else spec
+            for spec in part_specs
+        ]
 
     sheet_spec = SheetSpec(
         width_mm=sheet_width_mm,
@@ -167,7 +178,7 @@ def nest_and_generate(
     if not validation.is_valid:
         raise ValueError(validation.summary())
 
-    asts = nesting_result_to_asts(result)
+    asts = nesting_result_to_asts(result, local_parts=local_parts)
     if machining_clearance is not None:
         asts = [replace(ast, machining_clearance=machining_clearance) for ast in asts]
     output = asts

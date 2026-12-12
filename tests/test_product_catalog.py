@@ -53,6 +53,13 @@ def test_collection_and_data_only_preset(library, tmp_path):
         labels = set(ElementTree.parse(svg).getroot().itertext())
         assert {"397.0mm", "597.0mm"} <= labels
         assert str(library) not in svg.read_text()
+        if part.style.reference.endswith("/beaded"):
+            dimensions = ElementTree.parse(svg).find(".//*[@id='DIMENSIONS']")
+            assert dimensions is not None
+            labels_xy = [(float(node.attrib["x"]), float(node.attrib["y"])) for node in dimensions.findall("{*}text")]
+            assert len(labels_xy) == 6
+            for position, (x, y) in enumerate(labels_xy):
+                assert all(abs(x - u) > 10 or abs(y - v) > 10 for u, v in labels_xy[position + 1 :])
     classic = configure(catalog, CLASSIC, 1, SIZE)
     slim = configure(catalog, "demo:doors/shaker/slim", 1, SIZE)
     assert classic.pins == slim.pins
@@ -82,7 +89,9 @@ def test_isolation_disappearance_and_offline_restore(library, tmp_path, external
     replay = configure(after, ref, 1, SIZE, pinned=pin)
     assert replay.record() == pin and replay.layout == part.layout
     component = restored / "demo" / "bead.yml"
-    component.write_text(component.read_text().replace("15mm", "20mm"))
+    definition = YAML(typ="safe").load(component)
+    definition["params"]["inset"] = "20mm"
+    YAML().dump(definition, component)
     with pytest.raises(ValueError, match=r"changed pinned component:bead"):
         configure(after, ref, 1, SIZE, pinned=pin)
     component.unlink()

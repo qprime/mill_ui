@@ -217,6 +217,7 @@ Each part specifies:
 | `width` | Yes | Part width in millimeters |
 | `height` | Yes | Part height in millimeters |
 | `quantity` | No | Number of copies (default: 1) |
+| `product` | No | [Catalog style and revision](#catalog-products), exclusive with `template` and `shape` |
 | `template` | No | Template to apply to part |
 | `shape` | No | Shape primitive (mutually exclusive with `template`) |
 | `holding` | No | Per-part holding strategy override (see Holding Strategies) |
@@ -235,6 +236,87 @@ parts:
     height: 800mm
     quantity: 4
 ```
+
+### Catalog products
+
+Use [the catalog](product_catalog.md) to choose a style and revision. The
+[example order](../examples/door-order.nest.yml) uses one definition at two
+finished sizes. Set quantity to one for a single front and remove the other line.
+
+```yaml
+Nest:
+  algorithm: maxrects
+  Sheet: {width: 1220mm, height: 1220mm, thickness: 18mm, material: mdf}
+  margin: 10mm
+  gap_margin: 10mm
+  holding: {onion_skin: 0.3mm}
+  parts:
+    - name: upper
+      width: 397mm
+      height: 597mm
+      quantity: 4
+      product: {style: demo:doors/shaker/classic, revision: 1}
+    - name: tall
+      width: 397mm
+      height: 717mm
+      quantity: 2
+      product: {style: demo:doors/shaker/classic, revision: 1}
+```
+
+The line name identifies the order line. Use unique names made of letters,
+digits, underscores and hyphens throughout a product job. Use positive integer
+quantities. Width and height always mean finished part dimensions. The
+`product` mapping requires a qualified `style` and a positive integer
+`revision`. Its optional `inputs` mapping supplies other allowed dimensions,
+for example `inputs: {divider: 60mm}` on `demo:doors/two-panel`. Supply neither
+width nor height inside `inputs`. Unknown, locked and out-of-range values fail.
+
+The job chooses compatible stock, gap, machine, tools and holding. A part's
+holding override or the job default applies to the product's outside profile.
+The compiler expands the style at its finished size before packing. It rotates
+the resulting items together when permitted. In this example the two local
+recesses measure 283 × 457 mm and 283 × 577 mm at 6 mm depth in both orientations.
+The fronts require only a front setup.
+
+#### Build and repeat
+
+Run from the repository root with new output directories. The example uses
+only the installed demo and the normal machine configuration.
+
+```sh
+python -m cli.nest docs/examples/door-order.nest.yml -o /tmp/door-first
+python -m cli.nest docs/examples/door-order.nest.yml --replay /tmp/door-first/order.json -o /tmp/door-repeat
+python -m cli.nest docs/examples/door-order.nest.yml --compare /tmp/door-first/order.json
+```
+
+For private jobs pass `--catalog "$MY_DOORS"` once per external root on every
+invocation. Keep the authored nest and all records outside the checkout.
+`cli.nest` writes `order.json` with each successful product order, including a
+single sheet. The record identifies the authored source by name and SHA-256,
+the compiler version and revision, material and sheet dimensions, machine,
+effective tool catalog, preset and used tools. Each product line has its design
+and dependency pins, resolved values, local feature dimensions, face, depth
+and geometry hashes. Placements give the line and zero-based instance, one-based
+sheet, physical center in mm and counterclockwise angle. For example, the
+`upper_0_` prefix in a blueprint identifies instance 0 of line `upper`.
+The output map hashes each program, blueprint and report including the
+multi-sheet manifest when present. Retain the referenced files and original
+source alongside the [library backup](product_catalog.md#private-use-and-recovery).
+
+`--replay` checks the original source bytes and pins, rebuilds using current
+configuration and verifies stock, setup, placements and program content before
+writing the repeat. A missing or changed dependency stops the build. Restore
+the matching setup to repeat a production run. Review a different setup or
+placement as a new job since machine coordinates can change.
+
+To evaluate an upgrade, copy the authored nest to a proposed job, change the
+revision, then run `python -m cli.nest proposed.nest.yml --catalog "$MY_DOORS" --compare reviewed/order.json`.
+The design-only diff shows before and after product quantities, parameters,
+local features and pins without generating programs. For example, increasing
+the rails from 70 to 80 mm shortens the two fields to 437 and 557 mm. Accept
+a change explicitly by compiling the proposed source to a fresh location.
+Keep the earlier source and record. These checks establish software evidence
+only. Record any physical trial separately with its actual revision and setup.
 
 ### Parts with Templates
 

@@ -86,7 +86,7 @@ from layout_ast.layout import (
     Sheet,
 )
 from pml.measurement_fields import MEASUREMENT_KEYS, parse_measurement_fields
-from pml.nest_parser import HoldingSpec, NestJob, NestParseError, NestPart
+from pml.nest_parser import HoldingSpec, NestJob, NestParseError, NestPart, ProductRef
 
 _DIMENSION_MATCH_TOLERANCE_MM = 1e-9
 
@@ -2345,6 +2345,37 @@ def _parse_holding_block(block: dict[str, Any], path: str) -> HoldingSpec:
         raise NestParseError(f"Invalid holding in {path}: {e}") from e
 
 
+def _parse_product(part: dict[str, Any]) -> ProductRef | None:
+    if "product" not in part:
+        return None
+    path = f"Nest.parts.{part['name']}.product"
+    if "template" in part or "shape" in part:
+        raise NestParseError("product is mutually exclusive with template and shape (PM-18 violation)", path)
+    data = part["product"]
+    if not isinstance(data, dict):
+        raise NestParseError(f"Expected product mapping, got {data!r}", path)
+    _reject_unknown_keys(data, ("style", "revision", "inputs"), "product", path, error_type=NestParseError)
+    style, revision = data.get("style"), data.get("revision")
+    if not isinstance(style, str) or ":" not in style or type(revision) is not int or revision < 1:
+        raise NestParseError(f"Expected catalog:style and positive revision, got {style!r}, {revision!r}", path)
+    inputs = data.get("inputs", {})
+    if (
+        not isinstance(inputs, dict)
+        or not all(isinstance(k, str) for k in inputs)
+        or inputs.keys() & {"width", "height"}
+    ):
+        raise NestParseError(f"Expected input mapping without finished dimensions, got {inputs!r}", path)
+    values = {}
+    for key, value in inputs.items():
+        try:
+            if isinstance(value, bool):
+                raise ValueError(f"Expected dimension, got {value!r}")
+            values[key] = parse_dimension(value)
+        except ValueError as exc:
+            raise NestParseError(str(exc), f"{path}.inputs.{key}") from exc
+    return ProductRef(style, revision, values)
+
+
 def parse_nest_yaml(source: str) -> NestJob:  # noqa: C901 — nest config parser
     yaml = YAML()
     yaml.preserve_quotes = True
@@ -2420,7 +2451,7 @@ def parse_nest_yaml(source: str) -> NestJob:  # noqa: C901 — nest config parse
 
         _reject_unknown_keys(
             part_data,
-            ("name", "width", "height", "quantity", "template", "shape", "holding"),
+            ("name", "width", "height", "quantity", "template", "shape", "holding", "product"),
             "nest part",
             "Nest.parts",
             error_type=NestParseError,
@@ -2436,7 +2467,7 @@ def parse_nest_yaml(source: str) -> NestJob:  # noqa: C901 — nest config parse
             raise NestParseError(f"Invalid dimensions for part '{name}': {e}") from e
 
         quantity = part_data.get("quantity", 1)
-        if not isinstance(quantity, int) or quantity < 1:
+        if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity < 1:
             raise NestParseError(f"Invalid quantity for part '{name}': {quantity}")
 
         template = None
@@ -2565,9 +2596,15 @@ def parse_nest_yaml(source: str) -> NestJob:  # noqa: C901 — nest config parse
                 shape=shape,
                 shape_params=shape_params,
                 holding=resolved_holding,
+                product=_parse_product(part_data),
             )
         )
 
+    if any(part.product for part in parts):
+        names = [part.name for part in parts]
+        valid_ids = all(isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9_-]+", name) for name in names)
+        if not valid_ids or len(set(names)) != len(names):
+            raise NestParseError(f"Product lines require unique identifier names, got {names!r}")
     try:
         machining = _parse_machining(nest_block.get("machining"), "Nest.machining")
     except PMLParseError as exc:

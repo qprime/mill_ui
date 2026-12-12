@@ -12,6 +12,9 @@ from export.blueprint_svg import render_blueprint_svg
 from product_catalog.library import DEMO, Catalog, output_directory
 from product_catalog.parts import ConfiguredPart, configure
 
+# A full-size part has no spare sheet area for stacked dimensions.
+_PREVIEW_PADDING_MM = 70.0
+
 
 def write_previews(parts: list[ConfiguredPart], directory: Path) -> Path:
     directory = output_directory(directory)
@@ -20,7 +23,7 @@ def write_previews(parts: list[ConfiguredPart], directory: Path) -> Path:
     for index, part in enumerate(parts, 1):
         style, sheet = part.style, part.layout.sheet
         filename = f"part-{index}.svg"
-        drawings.append((filename, render_blueprint_svg(part.layout)))
+        drawings.append((filename, render_blueprint_svg(part.layout, padding_mm=_PREVIEW_PADDING_MM)))
         figures.append(
             f"<article><h2>{escape(style.name)}</h2><code>{escape(style.reference)} · r{style.revision}</code>"
             f"<p>{sheet.width_mm:g} &times; {sheet.height_mm:g} mm · {sheet.thickness_mm:g} mm {escape(sheet.material.upper())}</p>"

@@ -921,6 +921,8 @@ def _collect_hole_diameters(ast: LayoutAST) -> list[str]:
 
 
 def _collect_part_inventory(ast: LayoutAST) -> list[str]:
+    if "nested_instances" in ast.config:
+        return sorted(ast.config["nested_instances"])
     parts: set[str] = set()
     for item in ast.items:
         if item.kind != "shape" or item.feature is None:

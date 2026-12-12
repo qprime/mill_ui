@@ -448,3 +448,18 @@ def test_cabinet_upper_door_in_part_coordinates(rotated, rail, field_height):
     size = field["w_mm"], field["h_mm"]
     assert (size[::-1] if rotated else size) == (283, field_height)
     assert pocket.feature.depth_mm == 6
+
+
+def test_quarter_turn_includes_decorative_pocket_hole():
+    from product_catalog.library import Catalog
+    from product_catalog.parts import configure
+
+    part = configure(Catalog(), "demo:doors/shaker/beaded", 1, {"width": 397, "height": 597})
+    spec = PartSpec("beaded", 397, 597)
+    placed = expand_part_to_items(spec, (500, 400), True, 18, local=part.layout)
+    (before,) = (item for item in part.layout.items if item.geometry and item.geometry.data.get("holes"))
+    (after,) = (item for item in placed if item.geometry and item.geometry.data.get("holes"))
+    assert before.geometry and after.geometry and after.placement
+    assert after.placement.center_xy_mm == (500, 400)
+    assert after.feature == before.feature
+    assert before.geometry.data["holes"] == [[[y, -x] for x, y in hole] for hole in after.geometry.data["holes"]]

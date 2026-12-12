@@ -20,6 +20,8 @@
 | NS-10 | STRUCTURAL | USABLE_FORMULA | usable = dimension - 2*margin |
 | NS-11 | HARD | MACHINING_EDGE_CLEARANCE | Geometry-only nesting reserves requested kerf at working-area edges. Manufacturing nesting reserves the selected actual profile cutter diameter, preserving nominal dimensions even when requested kerf differs. |
 | NS-12 | HARD | LAYOUT_WORKING_COORDINATES | Convert physical packing placements to working-area coordinates when producing LayoutAST/PML; export applies the physical sheet margin once. |
+| NS-13 | HARD | PRODUCT_PLACEMENT | Preserve each product's resolved features, face, depth and line/instance identity through rigid placement. Exclude unsupported turns before packing. |
+| NS-14 | HARD | PRODUCT_REPLAY | Check exact style and dependency identities against the reviewed order and recompile from the original authored source. No fallback to another catalog or revision. |
 
 ---
 
@@ -110,6 +112,19 @@ keeps the original physical sheet dimensions and margin; the exporter applies
 that margin once, as required by CS-13/CS-14.
 
 ---
+
+## Product orders
+
+[Product nests](../contracts/nest_syntax.md#catalog-products) bind a local
+layout per named line before selecting cutter clearance. Product holding
+comes from the job. Legacy template holding remains part of its definition.
+Rectangles, circles, lines, polylines and polygons with interior loops support
+quarter-turns. Other product geometry is restricted to unrotated placement.
+An unplaceable part fails the manufacturing job. Do not write product programs
+if a required feature has no planned moves, a sheet fails validation, a copy
+is missing or the requested replay differs. The order record references
+review files and fingerprints the setup without storing a reusable tool
+configuration or exporting a resolved layout.
 
 ## Rotation
 

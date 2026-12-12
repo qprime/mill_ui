@@ -44,6 +44,10 @@ styles:
 - Optional `components` maps local names to file and revision pairs. Each file is an ordinary PML component definition with `body` and optional `params`. [Beaded Shaker](../../src/python/templates/demo/beaded.pml.yml) places a [reusable detail](../../src/python/templates/demo/bead.yml) inside the region supplied by its parent. The detail owns only its pattern. List external SVG dependencies under `assets`, e.g. `assets: [{file: art/mark.svg, revision: 2}]`. All references, including SVG paths in components, are relative to the catalog root and must stay within it.
 - `features` declares exact required counts after expansion. Format 1 targets one-piece fronts with a full-size outside through profile and optional finite-depth front pockets, engravings and holes. A missing generated detail, incompatible stock or impossible field fails. Keep holding and feed overrides out of the design. Ordinary two-sided PML remains separate.
 
+## Production orders
+
+See [catalog products in nest jobs](nest_syntax.md#catalog-products) for a one-off build, mixed order, pinned replay and design comparison. Product nesting supports part-local shapes. Sheet keepouts, absolute island bounds, dogbones, rest machining and heightfields are outside this first format. Polygon interiors such as a beaded border travel with their outer loop.
+
 ## Private use and recovery
 
 Keep each shop library outside Mill UI, in a local directory, a separate private Git checkout or a restored backup. The operator manages permissions, backups and synchronization. Pass paths from local configuration with repeated `--catalog` options before the action. For example, `python -m cli.catalog --catalog "$MY_DOORS" list` adds a shop to the demo. For an isolated library use `Catalog([Path("shop-library")])` in Python. The compiler builds an in-memory index. It writes no library cache or credentials. Keep job sources, previews, saved orders, machining outputs and any redirected logs in shop-controlled locations. Use a new or empty output directory for each review.

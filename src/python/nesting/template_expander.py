@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
-from layout_ast.layout import Feature, Geometry, Item
+from layout_ast.layout import Feature, Geometry, Item, LayoutAST
 from layout_ast.layout import Placement as ASTPlacement
 from templates.loader import expand_template
 
@@ -88,6 +88,10 @@ def _rotate_corners(shape_params: dict[str, Any] | None) -> dict[str, Any] | Non
     return {**shape_params, "corners": rotated}
 
 
+def supports_quarter_turn(items: tuple[Item, ...]) -> bool:
+    return all(item.type in {"Rect", "Circle", "Polygon", "Polyline", "Line"} for item in items)
+
+
 def _quarter_turn(item: Item) -> Geometry:
     """Rotate center-relative geometry counterclockwise, including interior loops."""
     if item.geometry is None:
@@ -97,6 +101,8 @@ def _quarter_turn(item: Item) -> Geometry:
         return Geometry({**data, "w_mm": data["h_mm"], "h_mm": data["w_mm"]})
     if item.type == "Circle":
         return item.geometry
+    if item.type == "Line":
+        return Geometry({**data, **{key: [-data[key][1], data[key][0]] for key in ("start", "end")}})
     if item.type in ("Polygon", "Polyline"):
         turned = {**data, "points": [[-y, x] for x, y in data["points"]]}
         if "holes" in data:
@@ -111,21 +117,23 @@ def expand_part_to_items(
     rotated: bool,
     sheet_thickness_mm: float,
     shape_id_prefix: str = "",
+    *,
+    local: LayoutAST | None = None,
 ) -> list[Item]:
     cx, cy = center_xy
 
-    if part_spec.template:
-        params = part_spec.template_params or {}
-
+    if part_spec.template or local is not None:
         region_w, region_h = get_part_bounds(part_spec)
-
-        items = expand_template(
-            template_name=part_spec.template,
-            params=params,
-            region_width=region_w,
-            region_height=region_h,
-            sheet_thickness=sheet_thickness_mm,
-        )
+        if local is not None:
+            sheet = local.sheet
+            if (sheet.width_mm, sheet.height_mm, sheet.thickness_mm) != (region_w, region_h, sheet_thickness_mm):
+                raise ValueError(f"Product {part_spec.name}: expected matching finished stock, got {sheet}")
+            items = list(local.items)
+        else:
+            assert part_spec.template
+            items = expand_template(
+                part_spec.template, part_spec.template_params or {}, region_w, region_h, sheet_thickness_mm
+            )
 
         template_center_x = region_w / 2
         template_center_y = region_h / 2
@@ -143,6 +151,8 @@ def expand_part_to_items(
                 offset_x, offset_y = -offset_y, offset_x
                 item = replace(item, geometry=_quarter_turn(item))
 
+            if local and part_spec.holding and item.feature and item.feature.type == "profile":
+                item = replace(item, feature=replace(item.feature, **part_spec.holding.to_dict()))
             final_x = cx + offset_x
             final_y = cy + offset_y
 
@@ -197,20 +207,29 @@ def expand_part_to_items(
 def placement_to_items(
     placement: NestedPart,
     sheet_thickness_mm: float,
+    *,
+    local: LayoutAST | None = None,
 ) -> list[Item]:
-    prefix = f"{placement.part_spec.name}_{placement.instance_id}_"
+    prefix = f"{placement.instance_name}_"
     items = expand_part_to_items(
         part_spec=placement.part_spec,
         center_xy=(placement.x_mm, placement.y_mm),
         rotated=placement.rotated,
         sheet_thickness_mm=sheet_thickness_mm,
         shape_id_prefix=prefix,
+        local=local,
     )
-    return [replace(item, part_id=prefix) for item in items]
+    return [
+        replace(item, part_id=prefix, label=placement.instance_name)
+        if local is not None and item.feature and item.feature.type == "profile"
+        else replace(item, part_id=prefix)
+        for item in items
+    ]
 
 
 __all__ = [
     "expand_part_to_items",
     "get_part_bounds",
     "placement_to_items",
+    "supports_quarter_turn",
 ]

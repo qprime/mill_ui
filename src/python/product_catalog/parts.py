@@ -52,6 +52,11 @@ def _check_assets(node: Any, assets: set[str]) -> None:
 
 def _check_layout(style: Style, layout: LayoutAST) -> None:
     sheet = layout.sheet
+    for item in layout.items:
+        if item.kind != "shape" or not item.geometry or "islands" in item.geometry.data:
+            raise ValueError(
+                f"{style.reference}: expected part-local shape geometry, got {item.shape_id} with {item.kind} or sheet islands"
+            )
     features = [item for item in layout.items if item.feature is not None]
     counts = Counter(i.feature.type for i in features if i.feature)
     if layout.unresolved_features or counts != style.features:
@@ -72,6 +77,8 @@ def _check_layout(style: Style, layout: LayoutAST) -> None:
             or feature.onion_skin_mm is not None
             or feature.feeds_override
             or feature.dogbone
+            or feature.dogbone_corners is not None
+            or feature.dogbone_reference_point is not None
             or feature.rest
         ):
             raise ValueError(f"{style.reference}: expected front design without setup overrides, got {feature}")
@@ -105,6 +112,12 @@ def configure(
     pinned: dict[str, Any] | None = None,
 ) -> ConfiguredPart:
     style = catalog.inspect(reference, revision)
+    if pinned is not None and (pinned.get("style"), pinned.get("revision"), pinned.get("sha256")) != (
+        reference,
+        revision,
+        style.sha256,
+    ):
+        raise ValueError(f"Catalog: changed pinned style {reference} revision {revision}")
     if material is not None and material != style.material:
         raise ValueError(f"{reference}: material must be {style.material}, got {material!r}")
     if thickness_mm is not None and dimension(thickness_mm) != style.thickness_mm:

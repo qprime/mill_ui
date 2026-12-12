@@ -244,6 +244,10 @@ class NestedPart:
     instance_id: int = 0
 
     @property
+    def instance_name(self) -> str:
+        return f"{self.part_spec.name}_{self.instance_id}"
+
+    @property
     def effective_width_mm(self) -> float:
         if self.rotated:
             return self.part_spec.height_mm

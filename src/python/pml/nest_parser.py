@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from layout_ast.layout import MachiningSpec
+from layout_ast.layout import LayoutAST, MachiningSpec
 
 _HOLDING_FIELDS = frozenset({"onion_skin_mm", "tab_count", "tab_height_mm", "tab_width_mm"})
 
@@ -50,6 +50,13 @@ class HoldingSpec:
 
 
 @dataclass(frozen=True)
+class ProductRef:
+    style: str
+    revision: int
+    inputs: dict[str, float]
+
+
+@dataclass(frozen=True)
 class NestPart:
     name: str
     width_mm: float
@@ -60,6 +67,7 @@ class NestPart:
     shape: str | None = None
     shape_params: dict[str, Any] = field(default_factory=dict)
     holding: HoldingSpec | None = None
+    product: ProductRef | None = None
 
 
 @dataclass(frozen=True)
@@ -78,7 +86,7 @@ class NestJob:
     kerf_explicit: bool = False
 
 
-def nest_job_to_api_params(job: NestJob) -> dict[str, Any]:
+def nest_job_to_api_params(job: NestJob, *, local_parts: dict[str, LayoutAST] | None = None) -> dict[str, Any]:
     parts = []
     for part in job.parts:
         part_dict: dict[str, Any] = {
@@ -87,6 +95,8 @@ def nest_job_to_api_params(job: NestJob) -> dict[str, Any]:
             "height_mm": part.height_mm,
             "quantity": part.quantity,
         }
+        if part.product and (local_parts is None or part.name not in local_parts):
+            raise ValueError(f"Nesting: missing configured product for line {part.name!r}")
         if part.template:
             part_dict["template"] = part.template
             part_dict["template_params"] = part.template_params
@@ -99,6 +109,7 @@ def nest_job_to_api_params(job: NestJob) -> dict[str, Any]:
 
     return {
         "parts": parts,
+        **({"local_parts": local_parts} if local_parts else {}),
         "sheet_width_mm": job.sheet_width_mm,
         "sheet_height_mm": job.sheet_height_mm,
         "sheet_thickness_mm": job.sheet_thickness_mm,
@@ -114,5 +125,6 @@ __all__ = [
     "NestJob",
     "NestParseError",
     "NestPart",
+    "ProductRef",
     "nest_job_to_api_params",
 ]

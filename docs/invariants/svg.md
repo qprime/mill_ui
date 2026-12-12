@@ -34,6 +34,12 @@ SVG-5 applies to layout blueprints. A pen preview uses one SVG `polyline` per or
 
 ---
 
+## Nested sheet inventory
+
+A nested blueprint lists one inventory entry per placed instance from the
+sheet layout. Individual machining features retain their distinct SVG IDs.
+Catalog profiles also carry the visible line and instance label.
+
 ## Shape Types
 
 Registered shape renderers in `src/python/diagram_render/render_svg.py`:

@@ -1,0 +1,17 @@
+Template:
+  name: divided
+  params: {stile_w: 57mm, rail_h: 70mm, panel_recess: 6mm, divider: 50mm}
+  body:
+    Rect:
+      id: door
+      children:
+        - Profile: {side: outside, depth: through}
+        - Frame:
+            width: ${stile_w}
+            rail_height: ${rail_h}
+            children:
+              - SplitHorizontal:
+                  count: 2
+                  gap: ${divider}
+                  children:
+                    - Pocket: {depth: '${panel_recess}'}

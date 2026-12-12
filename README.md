@@ -192,6 +192,7 @@ Domains define *where* to machine (bounded 2D regions with inset/offset/subtract
 | `python -m cli.mill --input part.pml.yml --out plot-output --plot --pen whiteboard-fine` | Generate a pen plot, scale preview, and review record |
 | `python -m cli.mill --recipe recipes/doors/shaker_door` | Run a recipe example |
 | `python -m cli.mill --init_project layout --sheet 1220x1220 --thickness 19` | Generate starter PML |
+| `python -m cli.catalog list` | Discover [configurable fronts and previews](docs/contracts/product_catalog.md) |
 | `python -m cli.nest job.nest.yml -o output/` | Run nesting |
 | `python -m cli.validate_cam --recipe recipes/doors/shaker_door --summary` | Validate CAM outputs |
 | `python -m cli.convert_layout input.pml.yml --output formatted.pml.yml` | Validate and format authored PML |

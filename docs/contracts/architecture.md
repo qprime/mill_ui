@@ -34,6 +34,10 @@ flowchart LR
 
 [`src/python/cli/mill.py`](../../src/python/cli/mill.py) handles authored layouts, recipes, and pen plots. `write_recipe_outputs` routes each recipe source through its PML or nesting entry point and then the shared artifact writer. [`src/python/cli/nest.py`](../../src/python/cli/nest.py) packs and compiles a nest job. [`src/python/cli/recipes.py`](../../src/python/cli/recipes.py) verifies and regenerates the checked-in recipe artifacts. [CLI reference](../../README.md#cli) · [Recipe contract](recipe_outputs.md)
 
+## Product discovery
+
+[`cli.catalog`](../../src/python/cli/catalog.py) lists styles and builds a local preview index. [Catalog](../../src/python/product_catalog/library.py) owns library identity, revision lookup and dependency locations. [configure](../../src/python/product_catalog/parts.py) binds the selected [PML template](../../src/python/templates/loader.py) and components, resolves one finished part to a local LayoutAST and checks required features via RemovalIntent. Previews use the shared blueprint writer. [Product contract](product_catalog.md)
+
 ## Authored input
 
 `parse_pml_yaml` and `format_pml_yaml` own PML parsing and formatting. `parse_nest_yaml` reads parts, stock, and packing options for nesting. PML describes part geometry and machining features. A nest job describes how to pack parts and references templates for part content. [PML and nest entry points](../../src/python/pml/yaml_parser.py) · [PML formatter](../../src/python/pml/yaml_formatter.py) · [PML spec](pml_syntax.md) · [Nest spec](nest_syntax.md)

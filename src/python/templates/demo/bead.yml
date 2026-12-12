@@ -1,0 +1,6 @@
+params: {inset: 15mm}
+body:
+  ConcentricBorder:
+    insets: ['${inset}']
+    groove: 4mm
+    depth: 3mm

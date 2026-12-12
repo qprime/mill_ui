@@ -1,0 +1,37 @@
+format: 1
+catalog: demo
+styles:
+  - &classic
+    id: doors/shaker/classic
+    revision: 1
+    name: Classic Shaker
+    representative: {width: 397mm, height: 597mm}
+    material: mdf
+    thickness: 18mm
+    family: {file: shaker.pml.yml, revision: 1}
+    inputs:
+      width: [200mm, 800mm]
+      height: [250mm, 1200mm]
+    locked: {stile_w: 57mm, rail_h: 70mm, panel_recess: 6mm}
+    features: {profile: 1, pocket: 1}
+  - <<: *classic
+    id: doors/shaker/slim
+    name: Slim Shaker
+    locked: {stile_w: 35mm, rail_h: 35mm, panel_recess: 6mm}
+  - <<: *classic
+    id: doors/shaker/beaded
+    name: Beaded Shaker
+    family: {file: demo/beaded.pml.yml, revision: 1}
+    components:
+      bead: {file: demo/bead.yml, revision: 1}
+    features: {profile: 1, pocket: 2}
+  - <<: *classic
+    id: doors/two-panel
+    name: Two Panel
+    family: {file: demo/divided.pml.yml, revision: 1}
+    inputs:
+      width: [200mm, 800mm]
+      height: [300mm, 1200mm]
+      divider: [35mm, 70mm]
+    defaults: {divider: 50mm}
+    features: {profile: 1, pocket: 2}

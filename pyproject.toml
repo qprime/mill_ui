@@ -34,7 +34,7 @@ dev = [
 where = ["src/python"]
 
 [tool.setuptools.package-data]
-templates = ["*.pml.yml"]
+templates = ["*.pml.yml", "catalog.yml", "demo/*.yml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

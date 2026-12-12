@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Any
 
 from layout_ast.compositional import (
     CompositionalLayoutAST,
     TemplateDef,
 )
 from layout_ast.layout import Item, Sheet
-from pml.yaml_parser import PMLParseError, parse_template_yaml, substitute_params
+from pml.yaml_parser import PMLParseError, bind_template_components, parse_template_yaml, substitute_params
 from resolution.layout_resolver import LayoutResolver
 
 TEMPLATE_SEARCH_PATHS = [
@@ -50,6 +51,22 @@ def expand_template(
 ) -> list[Item]:
     template_def, raw_text = load_pml_template(template_name)
 
+    ast, _ = bind_template(template_def, raw_text, params, Sheet(region_width, region_height, sheet_thickness))
+    if ast.root is None:
+        return []
+    return list(LayoutResolver(ast).resolve().items)
+
+
+def bind_template(
+    template_def: TemplateDef,
+    raw_text: str,
+    params: dict[str, float],
+    sheet: Sheet,
+    *,
+    components: dict[str, Any] | None = None,
+) -> tuple[CompositionalLayoutAST, dict[str, float | str]]:
+    """Bind a specific source, independently of the installed template search path."""
+    template_name = template_def.name
     reserved = set(params) & {"outer_w", "outer_h"}
     unknown = set(params) - set(template_def.params)
     if reserved or unknown:
@@ -60,8 +77,8 @@ def expand_template(
             template_name,
         )
     resolved_params = {**template_def.params, **params}
-    resolved_params["outer_w"] = region_width
-    resolved_params["outer_h"] = region_height
+    resolved_params["outer_w"] = sheet.width_mm
+    resolved_params["outer_h"] = sheet.height_mm
 
     # Bind a dependent default to the caller's effective dimension. An explicit
     # override, even one equal to the original default, always wins.
@@ -76,26 +93,10 @@ def expand_template(
     substituted_text = substitute_params(raw_text, resolved_params)
     substituted_def = parse_template_yaml(substituted_text, parse_body=True)
 
-    if substituted_def.body is None:
-        return []
-
-    synthetic_sheet = Sheet(
-        width_mm=region_width,
-        height_mm=region_height,
-        thickness_mm=sheet_thickness,
-        margin_mm=0.0,
-    )
-
-    synthetic_ast = CompositionalLayoutAST(
-        sheet=synthetic_sheet,
-        components={},
-        root=substituted_def.body,
-    )
-
-    resolver = LayoutResolver(synthetic_ast)
-    resolved_ast = resolver.resolve()
-
-    return list(resolved_ast.items)
+    body = substituted_def.body
+    if components is not None:
+        body = bind_template_components(body, components)
+    return CompositionalLayoutAST(sheet=sheet, root=body), resolved_params
 
 
 def clear_template_cache() -> None:
@@ -103,6 +104,7 @@ def clear_template_cache() -> None:
 
 
 __all__ = [
+    "bind_template",
     "clear_template_cache",
     "expand_template",
     "find_template_file",

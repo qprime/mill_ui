@@ -2214,6 +2214,11 @@ def _parse_components(data: dict[str, Any]) -> dict[str, ComponentDef]:
     return components
 
 
+def bind_template_components(body: Any, definitions: dict[str, Any]) -> Any:
+    """Bind library-owned component definitions with ordinary PML use semantics."""
+    return _bind_component_uses(body, _parse_components(definitions))
+
+
 def _parse_sheet_dimension(sheet: dict, axis: str, margin_mm: float) -> float:
     candidates = []
     for key in (f"working_{axis}", f"physical_{axis}", axis):

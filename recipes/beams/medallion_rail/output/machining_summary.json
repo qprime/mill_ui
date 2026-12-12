@@ -1,0 +1,179 @@
+{
+  "machining": {
+    "machine": "Sienci AltMill MK2 4x4",
+    "preset": "altmill_production",
+    "material": "mdf",
+    "requested_kerf_mm": null,
+    "selected_profile_diameter_mm": 9.525,
+    "selected_profile_tool": "Example 3/8 carbide mortise compression",
+    "job_overrides": {
+      "tools": {},
+      "feeds": {}
+    }
+  },
+  "stock": {
+    "width_mm": 500.0,
+    "height_mm": 400.0,
+    "thickness_mm": 19.0,
+    "material": "mdf"
+  },
+  "files": [
+    {
+      "filename": "bore-6.35mm.nc",
+      "operation": "bore",
+      "tool_name": "1/4 upcut spiral",
+      "tool_geometry": {
+        "kind": "flat",
+        "v_angle_deg": null,
+        "flute_length_mm": 25.4
+      },
+      "stepover_percent": 40.0,
+      "effective_passes": [
+        {
+          "operation": "bore",
+          "feature_ids": [
+            "beam_core_drillhole_1",
+            "beam_core_drillhole_2",
+            "beam_core_drillhole_4",
+            "beam_core_drillhole_5",
+            "left_pin",
+            "right_pin"
+          ],
+          "tool": {
+            "name": "1/4 upcut spiral",
+            "diameter": 6.35,
+            "kind": "flat",
+            "rotation": "upcut",
+            "depth_per_pass": 3.0,
+            "stepover_percent": 40.0,
+            "flute_length_mm": 25.4,
+            "flutes": 2,
+            "shank_diameter_mm": 6.35,
+            "rpm": 18000.0,
+            "feed_xy": 3600.0,
+            "feed_z": 1188.0
+          }
+        }
+      ],
+      "tool_diameter_mm": 6.35,
+      "rpm": 18000.0,
+      "feed_xy_mm_min": 3600.0,
+      "feed_z_mm_min": 1188.0,
+      "stepdown_mm": 3.0,
+      "max_depth_mm": 19.0,
+      "feature_count": 6,
+      "strategy": "helical_bore",
+      "estimated_runtime_min": 0.7
+    },
+    {
+      "filename": "engrave-1.00mm.nc",
+      "operation": "engrave",
+      "tool_name": "1mm engraving bit",
+      "tool_geometry": {
+        "kind": "ball",
+        "v_angle_deg": null,
+        "flute_length_mm": 5.0
+      },
+      "stepover_percent": 40.0,
+      "effective_passes": [
+        {
+          "operation": "engrave",
+          "feature_ids": [
+            "generated_spirograph_10_000",
+            "generated_spirograph_10_001",
+            "generated_spirograph_10_002",
+            "generated_spirograph_11_000",
+            "generated_spirograph_11_001",
+            "generated_spirograph_11_002",
+            "generated_spirograph_7_000",
+            "generated_spirograph_7_001",
+            "generated_spirograph_7_002",
+            "generated_spirograph_8_000",
+            "generated_spirograph_8_001",
+            "generated_spirograph_8_002",
+            "generated_spirograph_9_000",
+            "generated_spirograph_9_001",
+            "generated_spirograph_9_002"
+          ],
+          "tool": {
+            "name": "1mm engraving bit",
+            "diameter": 1.0,
+            "kind": "ball",
+            "rotation": null,
+            "depth_per_pass": 0.5,
+            "stepover_percent": 40.0,
+            "flute_length_mm": 5.0,
+            "flutes": 1,
+            "shank_diameter_mm": 3.175,
+            "rpm": 18000.0,
+            "feed_xy": 1200.0,
+            "feed_z": 300.0
+          }
+        }
+      ],
+      "tool_diameter_mm": 1.0,
+      "rpm": 18000.0,
+      "feed_xy_mm_min": 1200.0,
+      "feed_z_mm_min": 300.0,
+      "stepdown_mm": 0.5,
+      "max_depth_mm": 0.5,
+      "feature_count": 15,
+      "strategy": "engrave",
+      "estimated_runtime_min": 6.8
+    },
+    {
+      "filename": "profile-9.53mm.nc",
+      "operation": "profile",
+      "tool_name": "Example 3/8 carbide mortise compression",
+      "tool_geometry": {
+        "kind": "flat",
+        "v_angle_deg": null,
+        "flute_length_mm": 25.4
+      },
+      "stepover_percent": 40.0,
+      "effective_passes": [
+        {
+          "operation": "profile",
+          "feature_ids": [
+            "beam_core_L0_0",
+            "beam_core_L1_3",
+            "generated_profile_6"
+          ],
+          "tool": {
+            "name": "Example 3/8 carbide mortise compression",
+            "diameter": 9.525,
+            "kind": "flat",
+            "rotation": "compression",
+            "depth_per_pass": 6.0,
+            "stepover_percent": 40.0,
+            "flute_length_mm": 25.4,
+            "flutes": 2,
+            "shank_diameter_mm": 9.525,
+            "rpm": 18000.0,
+            "feed_xy": 4500.0,
+            "feed_z": 1125.0
+          }
+        }
+      ],
+      "tool_diameter_mm": 9.525,
+      "rpm": 18000.0,
+      "feed_xy_mm_min": 4500.0,
+      "feed_z_mm_min": 1125.0,
+      "stepdown_mm": 6.0,
+      "max_depth_mm": 19.2,
+      "feature_count": 3,
+      "strategy": "tabbed_profile",
+      "holding": "tabs 4x3mm",
+      "cut_through_mm": 0.2,
+      "estimated_runtime_min": 3.5
+    }
+  ],
+  "total_runtime_min": 11.0,
+  "feature_counts": {
+    "engrave": 15,
+    "hole": 6,
+    "profile": 3
+  },
+  "safe_z_mm": 3.0,
+  "kerf_mm": null
+}

@@ -1,0 +1,71 @@
+{
+  "constraint_audit": {},
+  "complexity": {
+    "total_moves": 427094,
+    "rapid_moves": 4908,
+    "cut_moves": 422180,
+    "rapid_ratio": 0.011
+  },
+  "fidelity": {
+    "tool_changes": 3,
+    "passes": [
+      {
+        "name": "heightfield-rough",
+        "tool_diameter_mm": 9.525,
+        "move_count": 3603
+      },
+      {
+        "name": "heightfield-rough",
+        "tool_diameter_mm": 3.175,
+        "move_count": 184220
+      },
+      {
+        "name": "heightfield-finish",
+        "tool_diameter_mm": 3.19,
+        "move_count": 239271
+      }
+    ]
+  },
+  "output_size": {
+    "total_bytes": 15355027,
+    "total_lines": 427127,
+    "files": {
+      "heightfield-rough-9.53mm": {
+        "bytes": 125787,
+        "lines": 3614
+      },
+      "heightfield-rough-3.17mm": {
+        "bytes": 6607058,
+        "lines": 184231
+      },
+      "heightfield-finish-3.19mm": {
+        "bytes": 8622182,
+        "lines": 239282
+      }
+    }
+  },
+  "errors": [],
+  "warnings": [],
+  "build": {
+    "kerf_mm": null,
+    "theme": "dark",
+    "y_origin": "back",
+    "source": "rosette_door.pml.yml",
+    "machining": {
+      "rosette_door.pml.yml": {
+        "machine": "Sienci AltMill MK2 4x4",
+        "preset": "altmill_production",
+        "material": "mdf",
+        "requested_kerf_mm": null,
+        "selected_profile_diameter_mm": 9.525,
+        "selected_profile_tool": "Example 3/8 carbide mortise compression",
+        "job_overrides": {
+          "tools": {},
+          "feeds": {}
+        }
+      }
+    },
+    "requested_kerf_mm": null,
+    "selected_profile_diameter_mm": 9.525
+  }
+}

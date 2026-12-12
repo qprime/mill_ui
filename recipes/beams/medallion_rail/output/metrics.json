@@ -1,0 +1,99 @@
+{
+  "constraint_audit": {
+    "tabs": {
+      "status": "honored",
+      "count": 1,
+      "safety_critical": false
+    }
+  },
+  "complexity": {
+    "total_moves": 11216,
+    "rapid_moves": 27,
+    "cut_moves": 11025,
+    "rapid_ratio": 0.002
+  },
+  "fidelity": {
+    "tool_changes": 3,
+    "passes": [
+      {
+        "name": "bore",
+        "tool_diameter_mm": 6.35,
+        "move_count": 5196
+      },
+      {
+        "name": "engrave",
+        "tool_diameter_mm": 1.0,
+        "move_count": 5865
+      },
+      {
+        "name": "profile",
+        "tool_diameter_mm": 9.525,
+        "move_count": 155
+      }
+    ]
+  },
+  "output_size": {
+    "total_bytes": 338433,
+    "total_lines": 11202,
+    "files": {
+      "bore-6.35mm": {
+        "bytes": 166364,
+        "lines": 5198
+      },
+      "engrave-1.00mm": {
+        "bytes": 167995,
+        "lines": 5849
+      },
+      "profile-9.53mm": {
+        "bytes": 4074,
+        "lines": 155
+      }
+    }
+  },
+  "packing": {
+    "gaps": [
+      {
+        "policy": "auto",
+        "gap_mm": 19.051999999999996
+      }
+    ],
+    "preflight": [
+      {
+        "attempt": 1,
+        "gap_margin_mm": 0.0,
+        "reasons": [
+          "Outside profiles 'beam_core_L0_0' and 'beam_core_L1_3' have 9.525000mm clearance after profile allowances; need 19.050000mm for the selected cutter to preserve protected holding stock"
+        ]
+      },
+      {
+        "attempt": 2,
+        "gap_margin_mm": 9.526999999999996,
+        "reasons": []
+      }
+    ]
+  },
+  "errors": [],
+  "warnings": [],
+  "build": {
+    "kerf_mm": null,
+    "theme": "dark",
+    "y_origin": "back",
+    "source": "medallion_rail.pml.yml",
+    "machining": {
+      "medallion_rail.pml.yml": {
+        "machine": "Sienci AltMill MK2 4x4",
+        "preset": "altmill_production",
+        "material": "mdf",
+        "requested_kerf_mm": null,
+        "selected_profile_diameter_mm": 9.525,
+        "selected_profile_tool": "Example 3/8 carbide mortise compression",
+        "job_overrides": {
+          "tools": {},
+          "feeds": {}
+        }
+      }
+    },
+    "requested_kerf_mm": null,
+    "selected_profile_diameter_mm": 9.525
+  }
+}

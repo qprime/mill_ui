@@ -1,0 +1,112 @@
+project: medallion_rail
+Sheet:
+  physical_width: 500mm
+  physical_height: 400mm
+  thickness: 19mm
+  margin: 10mm
+  material: mdf
+children:
+  - AtPosition:
+      x: 240mm
+      y: 120mm
+      width: 460mm
+      height: 225mm
+      child:
+        Beam:
+          name: core
+          role: RAIL
+          length: 420mm
+          width: 90mm
+          thickness: 19mm
+          layers: 2
+          layout_gap: auto
+          show_labels: true
+          face_features:
+            - DrillHole: {x: 18mm, y: 45mm, diameter: 8mm}
+            - DrillHole: {x: 402mm, y: 45mm, diameter: 8mm}
+  - Rect:
+      id: facing
+      label: Engraved facing
+      at: {x: 240mm, y: 305mm, width: 420mm, height: 90mm}
+      children:
+        - Profile: {side: outside, depth: through, tab_count: 4, tab_height: 3mm}
+  - Circle:
+      id: left_pin
+      diameter: 8mm
+      at: {x: 48mm, y: 305mm}
+      feature: {type: hole, depth: through}
+  - Circle:
+      id: right_pin
+      diameter: 8mm
+      at: {x: 432mm, y: 305mm}
+      feature: {type: hole, depth: through}
+  - Circle:
+      id: motif_100
+      diameter: 68mm
+      at: {x: 100mm, y: 305mm}
+      children:
+        - Curve:
+            type: spirograph
+            size: 64mm
+            depth: 0.5mm
+            layers:
+              - points: 9
+                step: 4
+                pen: {from: 1.0, to: 0.55, count: 3}
+                rotation_step: 8
+  - Circle:
+      id: motif_170
+      diameter: 68mm
+      at: {x: 170mm, y: 305mm}
+      children:
+        - Curve:
+            type: spirograph
+            size: 64mm
+            depth: 0.5mm
+            layers:
+              - points: 9
+                step: 4
+                pen: {from: 1.0, to: 0.55, count: 3}
+                rotation_step: 8
+  - Circle:
+      id: motif_240
+      diameter: 68mm
+      at: {x: 240mm, y: 305mm}
+      children:
+        - Curve:
+            type: spirograph
+            size: 64mm
+            depth: 0.5mm
+            layers:
+              - points: 9
+                step: 4
+                pen: {from: 1.0, to: 0.55, count: 3}
+                rotation_step: 8
+  - Circle:
+      id: motif_310
+      diameter: 68mm
+      at: {x: 310mm, y: 305mm}
+      children:
+        - Curve:
+            type: spirograph
+            size: 64mm
+            depth: 0.5mm
+            layers:
+              - points: 9
+                step: 4
+                pen: {from: 1.0, to: 0.55, count: 3}
+                rotation_step: 8
+  - Circle:
+      id: motif_380
+      diameter: 68mm
+      at: {x: 380mm, y: 305mm}
+      children:
+        - Curve:
+            type: spirograph
+            size: 64mm
+            depth: 0.5mm
+            layers:
+              - points: 9
+                step: 4
+                pen: {from: 1.0, to: 0.55, count: 3}
+                rotation_step: 8

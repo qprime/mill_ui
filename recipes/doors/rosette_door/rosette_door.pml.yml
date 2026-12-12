@@ -1,0 +1,22 @@
+project: rosette_door
+Sheet:
+  physical_width: 300mm
+  physical_height: 420mm
+  thickness: 19mm
+  margin: 10mm
+  material: mdf
+children:
+  - Rect:
+      id: door
+      label: Rosette door
+      at: {x: 140mm, y: 200mm, width: 280mm, height: 400mm}
+      children:
+        - Heightfield:
+            image: rosette.png
+            size: {width: 200mm, height: 300mm}
+            depth: 6mm
+            white_is_high: true
+            tools:
+              - {tool: "Example 3/8 PCD straight plunge", role: rough, stepover: 40%, stepdown: 6mm}
+              - {tool: "1/8 upcut spiral", role: rough, stepover: 40%, stepdown: 1mm}
+              - {tool: "1/8 ball nose 2F", role: finish, stepover: 10%, angle: 0}

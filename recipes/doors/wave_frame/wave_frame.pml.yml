@@ -1,0 +1,38 @@
+project: wave_frame
+Sheet:
+  physical_width: 350mm
+  physical_height: 470mm
+  thickness: 19mm
+  margin: 10mm
+  material: mdf
+children:
+  - Rect:
+      id: door
+      label: Wave frame
+      at: {x: 165mm, y: 225mm, width: 300mm, height: 420mm}
+      children:
+        - Profile: {side: outside, depth: through, tab_count: 4, tab_height: 3mm}
+        - Frame:
+            width: 50mm
+            children:
+              - Pocket: {depth: 6mm}
+  - Rect:
+      id: top_band
+      at: {x: 165mm, y: 410mm, width: 274mm, height: 24mm}
+      children:
+        - Wave: {wavelength: 46mm, amplitude: 4mm, spacing: 4mm, direction: 0, depth: 0.6mm}
+  - Rect:
+      id: bottom_band
+      at: {x: 165mm, y: 40mm, width: 274mm, height: 24mm}
+      children:
+        - Wave: {wavelength: 46mm, amplitude: 4mm, spacing: 4mm, direction: 0, depth: 0.6mm}
+  - Rect:
+      id: left_band
+      at: {x: 40mm, y: 225mm, width: 24mm, height: 330mm}
+      children:
+        - Wave: {wavelength: 46mm, amplitude: 4mm, spacing: 4mm, direction: 90, depth: 0.6mm}
+  - Rect:
+      id: right_band
+      at: {x: 290mm, y: 225mm, width: 24mm, height: 330mm}
+      children:
+        - Wave: {wavelength: 46mm, amplitude: 4mm, spacing: 4mm, direction: 90, depth: 0.6mm}

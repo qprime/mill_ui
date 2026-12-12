@@ -1,0 +1,233 @@
+{
+  "machining": {
+    "machine": "Sienci AltMill MK2 4x4",
+    "preset": "altmill_production",
+    "material": "mdf",
+    "requested_kerf_mm": null,
+    "selected_profile_diameter_mm": 9.525,
+    "selected_profile_tool": "Example 3/8 carbide mortise compression",
+    "job_overrides": {
+      "tools": {},
+      "feeds": {}
+    }
+  },
+  "stock": {
+    "width_mm": 350.0,
+    "height_mm": 470.0,
+    "thickness_mm": 19.0,
+    "material": "mdf"
+  },
+  "files": [
+    {
+      "filename": "pocket-9.53mm.nc",
+      "operation": "pocket",
+      "tool_name": "Example 3/8 PCD straight plunge",
+      "tool_geometry": {
+        "kind": "flat",
+        "v_angle_deg": null,
+        "flute_length_mm": 25.4
+      },
+      "stepover_percent": 40.0,
+      "effective_passes": [
+        {
+          "operation": "pocket",
+          "feature_ids": [
+            "generated_pocket_1"
+          ],
+          "tool": {
+            "name": "Example 3/8 PCD straight plunge",
+            "diameter": 9.525,
+            "kind": "flat",
+            "rotation": null,
+            "depth_per_pass": 6.0,
+            "stepover_percent": 40.0,
+            "flute_length_mm": 25.4,
+            "flutes": 1,
+            "shank_diameter_mm": 9.525,
+            "rpm": 18000.0,
+            "feed_xy": 2520.0,
+            "feed_z": 630.0
+          }
+        }
+      ],
+      "tool_diameter_mm": 9.525,
+      "rpm": 18000.0,
+      "feed_xy_mm_min": 2520.0,
+      "feed_z_mm_min": 630.0,
+      "stepdown_mm": 6.0,
+      "max_depth_mm": 6.0,
+      "feature_count": 1,
+      "strategy": "raster_pocket",
+      "estimated_runtime_min": 6.6
+    },
+    {
+      "filename": "engrave-1.00mm.nc",
+      "operation": "engrave",
+      "tool_name": "1mm engraving bit",
+      "tool_geometry": {
+        "kind": "ball",
+        "v_angle_deg": null,
+        "flute_length_mm": 5.0
+      },
+      "stepover_percent": 40.0,
+      "effective_passes": [
+        {
+          "operation": "engrave",
+          "feature_ids": [
+            "generated_wave_2_000",
+            "generated_wave_2_001",
+            "generated_wave_2_002",
+            "generated_wave_2_003",
+            "generated_wave_2_004",
+            "generated_wave_2_005",
+            "generated_wave_2_006",
+            "generated_wave_2_007",
+            "generated_wave_2_008",
+            "generated_wave_2_009",
+            "generated_wave_2_010",
+            "generated_wave_2_011",
+            "generated_wave_2_012",
+            "generated_wave_2_013",
+            "generated_wave_2_014",
+            "generated_wave_2_015",
+            "generated_wave_2_016",
+            "generated_wave_3_000",
+            "generated_wave_3_001",
+            "generated_wave_3_002",
+            "generated_wave_3_003",
+            "generated_wave_3_004",
+            "generated_wave_3_005",
+            "generated_wave_3_006",
+            "generated_wave_3_007",
+            "generated_wave_3_008",
+            "generated_wave_3_009",
+            "generated_wave_3_010",
+            "generated_wave_3_011",
+            "generated_wave_3_012",
+            "generated_wave_3_013",
+            "generated_wave_3_014",
+            "generated_wave_3_015",
+            "generated_wave_3_016",
+            "generated_wave_4_000",
+            "generated_wave_4_001",
+            "generated_wave_4_002",
+            "generated_wave_4_003",
+            "generated_wave_4_004",
+            "generated_wave_4_005",
+            "generated_wave_4_006",
+            "generated_wave_4_007",
+            "generated_wave_4_008",
+            "generated_wave_4_009",
+            "generated_wave_4_010",
+            "generated_wave_4_011",
+            "generated_wave_4_012",
+            "generated_wave_4_013",
+            "generated_wave_4_014",
+            "generated_wave_4_015",
+            "generated_wave_4_016",
+            "generated_wave_4_017",
+            "generated_wave_4_018",
+            "generated_wave_4_019",
+            "generated_wave_4_020",
+            "generated_wave_5_000",
+            "generated_wave_5_001",
+            "generated_wave_5_002",
+            "generated_wave_5_003",
+            "generated_wave_5_004",
+            "generated_wave_5_005",
+            "generated_wave_5_006",
+            "generated_wave_5_007",
+            "generated_wave_5_008",
+            "generated_wave_5_009",
+            "generated_wave_5_010",
+            "generated_wave_5_011",
+            "generated_wave_5_012",
+            "generated_wave_5_013",
+            "generated_wave_5_014",
+            "generated_wave_5_015",
+            "generated_wave_5_016",
+            "generated_wave_5_017",
+            "generated_wave_5_018",
+            "generated_wave_5_019",
+            "generated_wave_5_020"
+          ],
+          "tool": {
+            "name": "1mm engraving bit",
+            "diameter": 1.0,
+            "kind": "ball",
+            "rotation": null,
+            "depth_per_pass": 0.5,
+            "stepover_percent": 40.0,
+            "flute_length_mm": 5.0,
+            "flutes": 1,
+            "shank_diameter_mm": 3.175,
+            "rpm": 18000.0,
+            "feed_xy": 1200.0,
+            "feed_z": 300.0
+          }
+        }
+      ],
+      "tool_diameter_mm": 1.0,
+      "rpm": 18000.0,
+      "feed_xy_mm_min": 1200.0,
+      "feed_z_mm_min": 300.0,
+      "stepdown_mm": 0.5,
+      "max_depth_mm": 0.6,
+      "feature_count": 76,
+      "strategy": "engrave",
+      "estimated_runtime_min": 9.5
+    },
+    {
+      "filename": "profile-9.53mm.nc",
+      "operation": "profile",
+      "tool_name": "Example 3/8 carbide mortise compression",
+      "tool_geometry": {
+        "kind": "flat",
+        "v_angle_deg": null,
+        "flute_length_mm": 25.4
+      },
+      "stepover_percent": 40.0,
+      "effective_passes": [
+        {
+          "operation": "profile",
+          "feature_ids": [
+            "generated_profile_0"
+          ],
+          "tool": {
+            "name": "Example 3/8 carbide mortise compression",
+            "diameter": 9.525,
+            "kind": "flat",
+            "rotation": "compression",
+            "depth_per_pass": 6.0,
+            "stepover_percent": 40.0,
+            "flute_length_mm": 25.4,
+            "flutes": 2,
+            "shank_diameter_mm": 9.525,
+            "rpm": 18000.0,
+            "feed_xy": 4500.0,
+            "feed_z": 1125.0
+          }
+        }
+      ],
+      "tool_diameter_mm": 9.525,
+      "rpm": 18000.0,
+      "feed_xy_mm_min": 4500.0,
+      "feed_z_mm_min": 1125.0,
+      "stepdown_mm": 6.0,
+      "max_depth_mm": 19.2,
+      "feature_count": 1,
+      "strategy": "tabbed_profile",
+      "holding": "tabs 4x3mm",
+      "cut_through_mm": 0.2,
+      "estimated_runtime_min": 1.6
+    }
+  ],
+  "total_runtime_min": 17.7,
+  "feature_counts": {
+    "engrave": 76,
+    "pocket": 1,
+    "profile": 1
+  },
+  "safe_z_mm": 3.0,
+  "kerf_mm": null
+}

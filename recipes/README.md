@@ -32,11 +32,23 @@ A reusable door component with parameter defaults and per-use overrides, plus th
 
 Three tool-matched raised-panel profiles in rectangular and arched doors.
 
+### [Rosette door](doors/rosette_door/)
+
+<img src="doors/rosette_door/output/rosette_door.svg" width="240">
+
+A two-ring floral relief on a pre-sized 300 × 420 mm door blank.
+
 ### [Shaker door](doors/shaker_door/)
 
 <img src="doors/shaker_door/output/shaker_door.svg" width="240">
 
 A one-piece cabinet door: a through outline with tabs, a 50mm frame left at full thickness, and a center panel recessed 6mm.
+
+### [Wave frame](doors/wave_frame/)
+
+<img src="doors/wave_frame/output/wave_frame.svg" width="240">
+
+Four bands of engraved waves around a recessed Shaker panel.
 
 ## [Panels](panels/README.md)
 
@@ -121,6 +133,12 @@ Structural members laminated from sheet layers.
 <img src="beams/long_spliced_rail/output/long_spliced_rail.svg" width="240">
 
 Beam splicing: layers longer than the sheet, spliced with staggered joints.
+
+### [Medallion rail](beams/medallion_rail/)
+
+<img src="beams/medallion_rail/output/medallion_rail.svg" width="240">
+
+A laminated rail with a separate engraved face and matching registration holes.
 
 ### [Side table frame](beams/side_table_frame/)
 

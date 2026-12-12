@@ -1,0 +1,77 @@
+{
+  "constraint_audit": {
+    "tabs": {
+      "status": "honored",
+      "count": 1,
+      "safety_critical": false
+    }
+  },
+  "complexity": {
+    "total_moves": 3343,
+    "rapid_moves": 81,
+    "cut_moves": 2869,
+    "rapid_ratio": 0.024
+  },
+  "fidelity": {
+    "tool_changes": 3,
+    "passes": [
+      {
+        "name": "pocket",
+        "tool_diameter_mm": 9.525,
+        "move_count": 133
+      },
+      {
+        "name": "engrave",
+        "tool_diameter_mm": 1.0,
+        "move_count": 3139
+      },
+      {
+        "name": "profile",
+        "tool_diameter_mm": 9.525,
+        "move_count": 71
+      }
+    ]
+  },
+  "output_size": {
+    "total_bytes": 85640,
+    "total_lines": 3226,
+    "files": {
+      "pocket-9.53mm": {
+        "bytes": 3838,
+        "lines": 143
+      },
+      "engrave-1.00mm": {
+        "bytes": 79989,
+        "lines": 3001
+      },
+      "profile-9.53mm": {
+        "bytes": 1813,
+        "lines": 82
+      }
+    }
+  },
+  "errors": [],
+  "warnings": [],
+  "build": {
+    "kerf_mm": null,
+    "theme": "dark",
+    "y_origin": "back",
+    "source": "wave_frame.pml.yml",
+    "machining": {
+      "wave_frame.pml.yml": {
+        "machine": "Sienci AltMill MK2 4x4",
+        "preset": "altmill_production",
+        "material": "mdf",
+        "requested_kerf_mm": null,
+        "selected_profile_diameter_mm": 9.525,
+        "selected_profile_tool": "Example 3/8 carbide mortise compression",
+        "job_overrides": {
+          "tools": {},
+          "feeds": {}
+        }
+      }
+    },
+    "requested_kerf_mm": null,
+    "selected_profile_diameter_mm": 9.525
+  }
+}

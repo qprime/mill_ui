@@ -1,0 +1,53 @@
+project: post_and_rail
+Sheet:
+  physical_width: 420mm
+  physical_height: 800mm
+  thickness: 19.05mm
+  material: plywood
+  margin: 10mm
+children:
+  - AtPosition:
+      x: 200mm
+      y: 195mm
+      width: 390mm
+      height: 370mm
+      child:
+        Beam:
+          name: post
+          role: POST
+          length: 304.8mm
+          width: 95.25mm
+          thickness: 19.05mm
+          layout_gap: auto
+          show_labels: true
+          layers:
+            - {length: 304.8mm}
+            - length: 304.8mm
+              cutouts:
+                - start: 104.625mm
+                  length: 95.55mm
+                  width: 38.4mm
+                  offset: 0mm
+            - {length: 304.8mm}
+  - AtPosition:
+      x: 200mm
+      y: 585mm
+      width: 390mm
+      height: 370mm
+      child:
+        Beam:
+          name: rail
+          role: RAIL
+          length: 228.6mm
+          width: 95.25mm
+          thickness: 19.05mm
+          layout_gap: auto
+          show_labels: true
+          layers: 3
+          end_features:
+            - Tenon:
+                end: left
+                extension: 38.1mm
+                width: 95.25mm
+                height: 19.05mm
+                layers: center

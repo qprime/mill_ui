@@ -1,0 +1,52 @@
+project: cross_lap
+Sheet:
+  physical_width: 420mm
+  physical_height: 800mm
+  thickness: 19.05mm
+  material: plywood
+  margin: 10mm
+children:
+  - AtPosition:
+      x: 200mm
+      y: 195mm
+      width: 390mm
+      height: 370mm
+      child:
+        Beam:
+          name: lower
+          role: RAIL
+          length: 304.8mm
+          width: 95.25mm
+          thickness: 19.05mm
+          layout_gap: auto
+          show_labels: true
+          layers: 3
+          edge_features:
+            - EdgeNotch:
+                edge: top
+                position: 123.675mm
+                width: 57.45mm
+                depth: 47.625mm
+                layers: all
+  - AtPosition:
+      x: 200mm
+      y: 585mm
+      width: 390mm
+      height: 370mm
+      child:
+        Beam:
+          name: upper
+          role: RAIL
+          length: 304.8mm
+          width: 95.25mm
+          thickness: 19.05mm
+          layout_gap: auto
+          show_labels: true
+          layers: 3
+          edge_features:
+            - EdgeNotch:
+                edge: bottom
+                position: 123.675mm
+                width: 57.45mm
+                depth: 47.625mm
+                layers: all

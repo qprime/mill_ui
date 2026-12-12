@@ -128,6 +128,12 @@ A box assembly with finger-jointed sides, a captured bottom, labels and edge col
 
 Structural members laminated from sheet layers.
 
+### [Cross lap](beams/cross_lap/)
+
+<img src="beams/cross_lap/output/cross_lap.svg" width="240">
+
+Two three-layer beams interlock using opposing half-depth notches repeated through every layer.
+
 ### [Long spliced rail](beams/long_spliced_rail/)
 
 <img src="beams/long_spliced_rail/output/long_spliced_rail.svg" width="240">
@@ -139,6 +145,12 @@ Beam splicing: layers longer than the sheet, spliced with staggered joints.
 <img src="beams/medallion_rail/output/medallion_rail.svg" width="240">
 
 A laminated rail with a separate engraved face and matching registration holes.
+
+### [Post and rail](beams/post_and_rail/)
+
+<img src="beams/post_and_rail/output/post_and_rail.svg" width="240">
+
+A mortise cut into the center lamination receives the extended center layer of a rail.
 
 ### [Side table frame](beams/side_table_frame/)
 

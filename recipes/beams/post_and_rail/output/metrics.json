@@ -1,0 +1,81 @@
+{
+  "constraint_audit": {},
+  "complexity": {
+    "total_moves": 275,
+    "rapid_moves": 10,
+    "cut_moves": 202,
+    "rapid_ratio": 0.036
+  },
+  "fidelity": {
+    "tool_changes": 2,
+    "passes": [
+      {
+        "name": "pocket",
+        "tool_diameter_mm": 9.525,
+        "move_count": 101
+      },
+      {
+        "name": "profile",
+        "tool_diameter_mm": 9.525,
+        "move_count": 174
+      }
+    ]
+  },
+  "output_size": {
+    "total_bytes": 6769,
+    "total_lines": 279,
+    "files": {
+      "pocket-9.53mm": {
+        "bytes": 2806,
+        "lines": 111
+      },
+      "profile-9.53mm": {
+        "bytes": 3963,
+        "lines": 168
+      }
+    }
+  },
+  "packing": {
+    "gaps": [
+      {
+        "policy": "auto",
+        "gap_mm": 9.525
+      },
+      {
+        "policy": "auto",
+        "gap_mm": 9.525
+      }
+    ],
+    "preflight": [
+      {
+        "attempt": 1,
+        "gap_margin_mm": 0.0,
+        "reasons": []
+      }
+    ]
+  },
+  "errors": [],
+  "warnings": [],
+  "build": {
+    "kerf_mm": null,
+    "theme": "dark",
+    "y_origin": "back",
+    "source": "post_and_rail.pml.yml",
+    "machining": {
+      "post_and_rail.pml.yml": {
+        "machine": "Sienci AltMill MK2 4x4",
+        "preset": "altmill_production",
+        "material": "plywood",
+        "requested_kerf_mm": null,
+        "selected_profile_diameter_mm": 9.525,
+        "selected_profile_tool": "Example 3/8 carbide mortise compression",
+        "job_overrides": {
+          "tools": {},
+          "feeds": {}
+        }
+      }
+    },
+    "requested_kerf_mm": null,
+    "selected_profile_diameter_mm": 9.525
+  }
+}

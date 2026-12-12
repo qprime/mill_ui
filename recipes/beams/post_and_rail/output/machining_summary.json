@@ -1,0 +1,119 @@
+{
+  "machining": {
+    "machine": "Sienci AltMill MK2 4x4",
+    "preset": "altmill_production",
+    "material": "plywood",
+    "requested_kerf_mm": null,
+    "selected_profile_diameter_mm": 9.525,
+    "selected_profile_tool": "Example 3/8 carbide mortise compression",
+    "job_overrides": {
+      "tools": {},
+      "feeds": {}
+    }
+  },
+  "stock": {
+    "width_mm": 420.0,
+    "height_mm": 800.0,
+    "thickness_mm": 19.05,
+    "material": "plywood"
+  },
+  "files": [
+    {
+      "filename": "pocket-9.53mm.nc",
+      "operation": "pocket",
+      "tool_name": "Example 3/8 PCD straight plunge",
+      "tool_geometry": {
+        "kind": "flat",
+        "v_angle_deg": null,
+        "flute_length_mm": 25.4
+      },
+      "stepover_percent": 40.0,
+      "effective_passes": [
+        {
+          "operation": "pocket",
+          "feature_ids": [
+            "beam_post_cutout_2"
+          ],
+          "tool": {
+            "name": "Example 3/8 PCD straight plunge",
+            "diameter": 9.525,
+            "kind": "flat",
+            "rotation": null,
+            "depth_per_pass": 6.0,
+            "stepover_percent": 40.0,
+            "flute_length_mm": 25.4,
+            "flutes": 1,
+            "shank_diameter_mm": 9.525,
+            "rpm": 18000.0,
+            "feed_xy": 2520.0,
+            "feed_z": 630.0
+          }
+        }
+      ],
+      "tool_diameter_mm": 9.525,
+      "rpm": 18000.0,
+      "feed_xy_mm_min": 2520.0,
+      "feed_z_mm_min": 630.0,
+      "stepdown_mm": 6.0,
+      "max_depth_mm": 19.05,
+      "feature_count": 1,
+      "strategy": "raster_pocket",
+      "estimated_runtime_min": 1.6
+    },
+    {
+      "filename": "profile-9.53mm.nc",
+      "operation": "profile",
+      "tool_name": "Example 3/8 carbide mortise compression",
+      "tool_geometry": {
+        "kind": "flat",
+        "v_angle_deg": null,
+        "flute_length_mm": 25.4
+      },
+      "stepover_percent": 40.0,
+      "effective_passes": [
+        {
+          "operation": "profile",
+          "feature_ids": [
+            "beam_post_L0_0",
+            "beam_post_L1_1",
+            "beam_post_L2_3",
+            "beam_rail_L0_4",
+            "beam_rail_L1_5",
+            "beam_rail_L2_6"
+          ],
+          "tool": {
+            "name": "Example 3/8 carbide mortise compression",
+            "diameter": 9.525,
+            "kind": "flat",
+            "rotation": "compression",
+            "depth_per_pass": 6.0,
+            "stepover_percent": 40.0,
+            "flute_length_mm": 25.4,
+            "flutes": 2,
+            "shank_diameter_mm": 9.525,
+            "rpm": 18000.0,
+            "feed_xy": 4500.0,
+            "feed_z": 1125.0
+          }
+        }
+      ],
+      "tool_diameter_mm": 9.525,
+      "rpm": 18000.0,
+      "feed_xy_mm_min": 4500.0,
+      "feed_z_mm_min": 1125.0,
+      "stepdown_mm": 6.0,
+      "max_depth_mm": 19.25,
+      "feature_count": 6,
+      "strategy": "contour",
+      "cut_through_mm": 0.2,
+      "estimated_runtime_min": 3.9
+    }
+  ],
+  "total_runtime_min": 5.5,
+  "feature_counts": {
+    "pocket": 1,
+    "profile": 6
+  },
+  "safe_z_mm": 3.0,
+  "kerf_mm": null
+}

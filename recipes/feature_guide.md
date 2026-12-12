@@ -250,7 +250,7 @@ Repeat children in a grid, or place them at given positions.
 
 Spec: [docs/contracts/pml_syntax.md#grid](../docs/contracts/pml_syntax.md#grid)
 
-Recipes: [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [cabinet_side](panels/cabinet_side/), [frames_and_trays](panels/frames_and_trays/), [joinery_test_coupons](shop/joinery_test_coupons/), [medallion_rail](beams/medallion_rail/), [multi_panel_doors](doors/multi_panel_doors/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [shop_ruler](engraving/shop_ruler/), [side_table_frame](beams/side_table_frame/), [sign](engraving/sign/)
+Recipes: [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [cabinet_side](panels/cabinet_side/), [cross_lap](beams/cross_lap/), [frames_and_trays](panels/frames_and_trays/), [joinery_test_coupons](shop/joinery_test_coupons/), [medallion_rail](beams/medallion_rail/), [multi_panel_doors](doors/multi_panel_doors/), [post_and_rail](beams/post_and_rail/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [shop_ruler](engraving/shop_ruler/), [side_table_frame](beams/side_table_frame/), [sign](engraving/sign/)
 
 ### Subtract, Shell
 
@@ -468,7 +468,7 @@ A beam laminated from sheet layers.
 
 Spec: [docs/contracts/pml_syntax.md#beam](../docs/contracts/pml_syntax.md#beam)
 
-Recipes: [long_spliced_rail](beams/long_spliced_rail/), [medallion_rail](beams/medallion_rail/), [side_table_frame](beams/side_table_frame/)
+Recipes: [cross_lap](beams/cross_lap/), [long_spliced_rail](beams/long_spliced_rail/), [medallion_rail](beams/medallion_rail/), [post_and_rail](beams/post_and_rail/), [side_table_frame](beams/side_table_frame/)
 
 ### Mortise, tenon, edge dado, rabbet, drill hole
 
@@ -476,7 +476,7 @@ Face, end and edge features cut into beam layers.
 
 Spec: [docs/contracts/pml_syntax.md#beam-features](../docs/contracts/pml_syntax.md#beam-features)
 
-Recipes: [long_spliced_rail](beams/long_spliced_rail/), [medallion_rail](beams/medallion_rail/), [side_table_frame](beams/side_table_frame/)
+Recipes: [cross_lap](beams/cross_lap/), [long_spliced_rail](beams/long_spliced_rail/), [medallion_rail](beams/medallion_rail/), [post_and_rail](beams/post_and_rail/), [side_table_frame](beams/side_table_frame/)
 
 ### Explicit layer specs
 
@@ -512,7 +512,7 @@ A clamp margin, or a sheet given by its cuttable area.
 
 Spec: [docs/contracts/pml_syntax.md#working-area-dimensions](../docs/contracts/pml_syntax.md#working-area-dimensions)
 
-Recipes: [base_cabinet](assemblies/base_cabinet/), [bookcase](assemblies/bookcase/), [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [cabinet_side](panels/cabinet_side/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [cubby_organizer](assemblies/cubby_organizer/), [curve_coasters](patterns/curve_coasters/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [edge_treatments](panels/edge_treatments/), [finger_jointed_box](assemblies/finger_jointed_box/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [joinery_test_coupons](shop/joinery_test_coupons/), [layout_board](engraving/layout_board/), [long_spliced_rail](beams/long_spliced_rail/), [medallion_rail](beams/medallion_rail/), [multi_panel_doors](doors/multi_panel_doors/), [nested_cabinet_job](production/nested_cabinet_job/), [pattern_coasters](patterns/pattern_coasters/), [pocket_corner_test](shop/pocket_corner_test/), [pocket_with_island](panels/pocket_with_island/), [production_sheet](production/production_sheet/), [radial_patterns](patterns/radial_patterns/), [raised_panel_doors](doors/raised_panel_doors/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [relief_carving](patterns/relief_carving/), [repeat_patterns](patterns/repeat_patterns/), [rosette_door](doors/rosette_door/), [shaker_door](doors/shaker_door/), [shop_ruler](engraving/shop_ruler/), [side_table_frame](beams/side_table_frame/), [sign](engraving/sign/), [spoilboard_surfacing](shop/spoilboard_surfacing/), [svg_artwork](engraving/svg_artwork/), [wave_frame](doors/wave_frame/)
+Recipes: [base_cabinet](assemblies/base_cabinet/), [bookcase](assemblies/bookcase/), [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [cabinet_side](panels/cabinet_side/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [cross_lap](beams/cross_lap/), [cubby_organizer](assemblies/cubby_organizer/), [curve_coasters](patterns/curve_coasters/), [decorated_shaker_door](doors/decorated_shaker_door/), [decorative_panel_faces](panels/decorative_panel_faces/), [edge_treatments](panels/edge_treatments/), [finger_jointed_box](assemblies/finger_jointed_box/), [frames_and_trays](panels/frames_and_trays/), [hinge_cup_door](doors/hinge_cup_door/), [joinery_test_coupons](shop/joinery_test_coupons/), [layout_board](engraving/layout_board/), [long_spliced_rail](beams/long_spliced_rail/), [medallion_rail](beams/medallion_rail/), [multi_panel_doors](doors/multi_panel_doors/), [nested_cabinet_job](production/nested_cabinet_job/), [pattern_coasters](patterns/pattern_coasters/), [pocket_corner_test](shop/pocket_corner_test/), [pocket_with_island](panels/pocket_with_island/), [post_and_rail](beams/post_and_rail/), [production_sheet](production/production_sheet/), [radial_patterns](patterns/radial_patterns/), [raised_panel_doors](doors/raised_panel_doors/), [recessed_mounting_plate](panels/recessed_mounting_plate/), [relief_carving](patterns/relief_carving/), [repeat_patterns](patterns/repeat_patterns/), [rosette_door](doors/rosette_door/), [shaker_door](doors/shaker_door/), [shop_ruler](engraving/shop_ruler/), [side_table_frame](beams/side_table_frame/), [sign](engraving/sign/), [spoilboard_surfacing](shop/spoilboard_surfacing/), [svg_artwork](engraving/svg_artwork/), [wave_frame](doors/wave_frame/)
 
 ### Material
 
@@ -520,7 +520,7 @@ The stock material that selects feeds and speeds.
 
 Spec: [docs/contracts/pml_syntax.md#document-structure](../docs/contracts/pml_syntax.md#document-structure)
 
-Recipes: [base_cabinet](assemblies/base_cabinet/), [bookcase](assemblies/bookcase/), [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [cubby_organizer](assemblies/cubby_organizer/), [decorated_shaker_door](doors/decorated_shaker_door/), [finger_jointed_box](assemblies/finger_jointed_box/), [hinge_cup_door](doors/hinge_cup_door/), [joinery_test_coupons](shop/joinery_test_coupons/), [long_spliced_rail](beams/long_spliced_rail/), [medallion_rail](beams/medallion_rail/), [multi_panel_doors](doors/multi_panel_doors/), [pocket_corner_test](shop/pocket_corner_test/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [repeat_patterns](patterns/repeat_patterns/), [rosette_door](doors/rosette_door/), [shaker_door](doors/shaker_door/), [sheet_music](engraving/sheet_music/), [side_table_frame](beams/side_table_frame/), [spoilboard_surfacing](shop/spoilboard_surfacing/), [wave_frame](doors/wave_frame/)
+Recipes: [base_cabinet](assemblies/base_cabinet/), [bookcase](assemblies/bookcase/), [box_bottoms_and_lids](assemblies/box_bottoms_and_lids/), [calibration_coupon](shop/calibration_coupon/), [clamp_keepouts](shop/clamp_keepouts/), [cross_lap](beams/cross_lap/), [cubby_organizer](assemblies/cubby_organizer/), [decorated_shaker_door](doors/decorated_shaker_door/), [finger_jointed_box](assemblies/finger_jointed_box/), [hinge_cup_door](doors/hinge_cup_door/), [joinery_test_coupons](shop/joinery_test_coupons/), [long_spliced_rail](beams/long_spliced_rail/), [medallion_rail](beams/medallion_rail/), [multi_panel_doors](doors/multi_panel_doors/), [pocket_corner_test](shop/pocket_corner_test/), [post_and_rail](beams/post_and_rail/), [production_sheet](production/production_sheet/), [raised_panel_doors](doors/raised_panel_doors/), [repeat_patterns](patterns/repeat_patterns/), [rosette_door](doors/rosette_door/), [shaker_door](doors/shaker_door/), [sheet_music](engraving/sheet_music/), [side_table_frame](beams/side_table_frame/), [spoilboard_surfacing](shop/spoilboard_surfacing/), [wave_frame](doors/wave_frame/)
 
 ### Kerf override
 

@@ -66,7 +66,7 @@
           "max_depth_mm": 6.0,
           "feature_count": 3,
           "strategy": "raster_pocket",
-          "estimated_runtime_min": 30.4
+          "estimated_runtime_min": 29.1
         },
         {
           "filename": "sheet_1.profile-9.53mm.nc",
@@ -115,7 +115,7 @@
           "strategy": "onion_skin_then_finish",
           "holding": "tabs 4x3mm, onion_skin 0.3mm",
           "cut_through_mm": 0.2,
-          "estimated_runtime_min": 10.5
+          "estimated_runtime_min": 10.6
         },
         {
           "filename": "sheet_1.release-9.53mm.nc",
@@ -163,7 +163,7 @@
           "estimated_runtime_min": 1.2
         }
       ],
-      "total_runtime_min": 42.1,
+      "total_runtime_min": 40.9,
       "feature_counts": {
         "pocket": 3,
         "profile": 6
@@ -337,6 +337,6 @@
       "safe_z_mm": 3.0
     }
   ],
-  "total_runtime_min": 49.3,
+  "total_runtime_min": 48.1,
   "kerf_mm": null
 }

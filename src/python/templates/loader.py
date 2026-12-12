@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from layout_ast.compositional import (
@@ -61,6 +62,16 @@ def expand_template(
     resolved_params = {**template_def.params, **params}
     resolved_params["outer_w"] = region_width
     resolved_params["outer_h"] = region_height
+
+    # Bind a dependent default to the caller's effective dimension. An explicit
+    # override, even one equal to the original default, always wins.
+    defaults = resolved_params.copy()
+    for key, value in defaults.items():
+        if isinstance(value, str) and (reference := re.fullmatch(r"\$\{(\w+)\}", value)):
+            target = defaults.get(reference[1])
+            if not isinstance(target, (float, int)):
+                raise PMLParseError(f"Template: {key} must reference a dimension, got {value}", template_name)
+            resolved_params[key] = target
 
     substituted_text = substitute_params(raw_text, resolved_params)
     substituted_def = parse_template_yaml(substituted_text, parse_body=True)

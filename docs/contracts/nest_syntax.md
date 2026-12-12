@@ -278,7 +278,7 @@ parts:
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `stile_w` | 57mm | Stile (vertical frame) width |
-| `rail_h` | 57mm | Rail (horizontal frame) height |
+| `rail_h` | effective `stile_w` | Rail (horizontal frame) height |
 | `panel_recess` | 6mm | Panel pocket depth |
 | `panel_style` | pocket | Panel generator type |
 

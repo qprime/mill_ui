@@ -1814,3 +1814,9 @@ def test_repeat_rejects_invalid_keys_and_values(values, message):
     defaults = {"count": 2, "rotate": 15, "child": {"Curve": {"type": "rose", "lobes": 5, "depth": 0.3}}}
     with pytest.raises(PMLParseError, match=message):
         parse_node({"Repeat": {**defaults, **values}})
+
+
+def test_independent_frame_rails_round_trip():
+    node = parse_node({"Frame": {"width": "57mm", "rail_height": "70mm"}})
+    assert node.rail_height_mm == 70
+    assert parse_node(format_node(node)) == node

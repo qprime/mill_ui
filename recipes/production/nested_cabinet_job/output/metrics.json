@@ -39,15 +39,15 @@
         ]
       },
       "output_size": {
-        "total_bytes": 18580,
+        "total_bytes": 18598,
         "total_lines": 673,
         "files": {
           "pocket-9.53mm": {
-            "bytes": 12190,
+            "bytes": 12199,
             "lines": 429
           },
           "profile-9.53mm": {
-            "bytes": 5688,
+            "bytes": 5697,
             "lines": 208
           },
           "release-9.53mm": {

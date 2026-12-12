@@ -88,6 +88,23 @@ def _rotate_corners(shape_params: dict[str, Any] | None) -> dict[str, Any] | Non
     return {**shape_params, "corners": rotated}
 
 
+def _quarter_turn(item: Item) -> Geometry:
+    """Rotate center-relative geometry counterclockwise, including interior loops."""
+    if item.geometry is None:
+        raise ValueError(f"Template: rotation requires geometry, got {item.shape_id} without geometry")
+    data = item.geometry.data
+    if item.type == "Rect":
+        return Geometry({**data, "w_mm": data["h_mm"], "h_mm": data["w_mm"]})
+    if item.type == "Circle":
+        return item.geometry
+    if item.type in ("Polygon", "Polyline"):
+        turned = {**data, "points": [[-y, x] for x, y in data["points"]]}
+        if "holes" in data:
+            turned["holes"] = [[[-y, x] for x, y in hole] for hole in data["holes"]]
+        return Geometry(turned)
+    raise ValueError(f"Template: unsupported quarter-turn of {item.type} for {item.shape_id}")
+
+
 def expand_part_to_items(
     part_spec: PartSpec,
     center_xy: tuple[float, float],
@@ -100,8 +117,7 @@ def expand_part_to_items(
     if part_spec.template:
         params = part_spec.template_params or {}
 
-        region_w = part_spec.height_mm if rotated else part_spec.width_mm
-        region_h = part_spec.width_mm if rotated else part_spec.height_mm
+        region_w, region_h = get_part_bounds(part_spec)
 
         items = expand_template(
             template_name=part_spec.template,
@@ -122,6 +138,10 @@ def expand_part_to_items(
 
             offset_x = item_cx - template_center_x
             offset_y = item_cy - template_center_y
+
+            if rotated:
+                offset_x, offset_y = -offset_y, offset_x
+                item = replace(item, geometry=_quarter_turn(item))
 
             final_x = cx + offset_x
             final_y = cy + offset_y

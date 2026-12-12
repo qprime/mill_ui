@@ -336,3 +336,25 @@ def test_template_rejects_standalone_feature_after_substitution(body, error_path
     with pytest.raises(ParseError, match=r"Standalone Feature.*PM-18") as exc:
         parse_template_yaml(substitute_params(source, definition.params), parse_body=True)
     assert exc.value.path == error_path
+
+
+@pytest.mark.parametrize(
+    ("params", "expected"),
+    [
+        pytest.param({}, (286, 486), id="defaults"),
+        pytest.param({"stile_w": 50}, (300, 500), id="single-width"),
+        pytest.param({"stile_w": 50, "rail_h": 57}, (300, 486), id="explicit-original-rail"),
+        pytest.param({"rail_h": 70}, (286, 460), id="rail-only"),
+    ],
+)
+def test_shaker_frame_defaults(params, expected):
+    items = expand_template("shaker", params, 400, 600, 18)
+    (pocket,) = (i for i in items if i.feature and i.feature.type == "pocket")
+    assert pocket.geometry
+    assert pocket.geometry.data == {"w_mm": expected[0], "h_mm": expected[1]}
+
+
+@pytest.mark.parametrize(("width", "height"), [(114, 597), (113, 597), (397, 140), (397, 139)])
+def test_shaker_field_must_fit(width, height):
+    with pytest.raises(ValueError, match=r"positive field.*stile_w.*57.*rail_h.*70"):
+        expand_template("shaker", {"rail_h": 70}, width, height, 18)

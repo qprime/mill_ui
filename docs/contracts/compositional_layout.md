@@ -71,7 +71,8 @@ Layout manager that insets the current region, producing an inner field for chil
 
 | Field | Type | Description |
 |-------|------|-------------|
-| width_mm | float | Frame width (edge to inner field) |
+| width_mm | float | Left and right inset, default for all four sides |
+| rail_height_mm | float (optional) | Top and bottom inset in rectangular layouts |
 | children | tuple | Nodes within inner field |
 
 Properties:

@@ -2,7 +2,7 @@ Template:
   name: shaker
   params:
     stile_w: 57mm
-    rail_h: 57mm
+    rail_h: ${stile_w}
     panel_recess: 6mm
 
   body:
@@ -14,6 +14,7 @@ Template:
             depth: through
         - Frame:
             width: ${stile_w}
+            rail_height: ${rail_h}
             children:
               - Pocket:
                   depth: ${panel_recess}

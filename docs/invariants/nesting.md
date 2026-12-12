@@ -113,7 +113,10 @@ that margin once, as required by CS-13/CS-14.
 
 ## Rotation
 
-When a part is rotated 90°, its width and height swap:
+Expand templates in finished part coordinates. For a quarter-turn rotate the
+resolved center offsets, profiles, holes and features counterclockwise about
+the part center before translating to the packed center. Unsupported geometry
+must fail explicitly. Only the packing dimensions swap:
 
 ```python
 if rotated:

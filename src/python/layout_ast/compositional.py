@@ -23,6 +23,7 @@ class Inset:
 class Frame:
     width_mm: float
     children: tuple[Any, ...] = ()
+    rail_height_mm: float | None = None
 
 
 @dataclass(frozen=True)

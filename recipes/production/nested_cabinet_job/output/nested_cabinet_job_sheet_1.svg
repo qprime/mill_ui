@@ -51,23 +51,23 @@
   </g>
   <g id="PROFILE_CUTS" class="profile-cuts">
     <path d="M 19.525 1200.475 L 416.525 1200.475 L 416.525 603.475 L 19.525 603.475 Z" stroke="#e8e8e8" fill="none" stroke-width="2" id="upper_door_0_generated_profile_0" />
-    <path d="M 435.575 1200.475 L 1032.575 1200.475 L 1032.575 803.475 L 435.575 803.475 Z" stroke="#e8e8e8" fill="none" stroke-width="2" id="upper_door_1_generated_profile_0" />
+    <path d="M 1032.575 1200.475 L 1032.575 803.475 L 435.575 803.475 L 435.575 1200.475 Z" stroke="#e8e8e8" fill="none" stroke-width="2" id="upper_door_1_generated_profile_0" />
     <rect x="435.575" y="484.425" width="700.000" height="300.000" stroke="#e8e8e8" fill="none" stroke-width="2" id="side_panel_0_rect" />
     <rect x="19.525" y="24.425" width="280.000" height="560.000" stroke="#e8e8e8" fill="none" stroke-width="2" id="shelf_0_rect" />
     <rect x="318.575" y="185.375" width="560.000" height="280.000" stroke="#e8e8e8" fill="none" stroke-width="2" id="shelf_1_rect" />
-    <path d="M 897.625 465.375 L 1077.625 465.375 L 1077.625 68.375 L 897.625 68.375 Z" stroke="#e8e8e8" fill="none" stroke-width="2" id="drawer_front_0_generated_profile_0" />
+    <path d="M 1077.625 465.375 L 1077.625 68.375 L 897.625 68.375 L 897.625 465.375 Z" stroke="#e8e8e8" fill="none" stroke-width="2" id="drawer_front_0_generated_profile_0" />
   </g>
   <g id="PROFILE_TOOLPATHS" class="profile-toolpaths">
     <path d="M 14.763 1205.237 L 421.287 1205.237 L 421.287 598.712 L 14.763 598.712 Z" stroke="#5ab9ea" fill="none" stroke-width="1" stroke-dasharray="4,2" id="upper_door_0_generated_profile_0_toolpath" />
-    <path d="M 430.812 1205.237 L 1037.337 1205.237 L 1037.337 798.713 L 430.812 798.713 Z" stroke="#5ab9ea" fill="none" stroke-width="1" stroke-dasharray="4,2" id="upper_door_1_generated_profile_0_toolpath" />
+    <path d="M 1037.337 1205.237 L 1037.337 798.713 L 430.812 798.713 L 430.812 1205.237 Z" stroke="#5ab9ea" fill="none" stroke-width="1" stroke-dasharray="4,2" id="upper_door_1_generated_profile_0_toolpath" />
     <rect x="430.812" y="479.663" width="709.525" height="309.525" stroke="#5ab9ea" fill="none" stroke-width="1" stroke-dasharray="4,2" id="side_panel_0_rect_toolpath" />
     <rect x="14.763" y="19.663" width="289.525" height="569.525" stroke="#5ab9ea" fill="none" stroke-width="1" stroke-dasharray="4,2" id="shelf_0_rect_toolpath" />
     <rect x="313.812" y="180.613" width="569.525" height="289.525" stroke="#5ab9ea" fill="none" stroke-width="1" stroke-dasharray="4,2" id="shelf_1_rect_toolpath" />
-    <path d="M 892.862 470.138 L 1082.388 470.138 L 1082.388 63.612 L 892.862 63.612 Z" stroke="#5ab9ea" fill="none" stroke-width="1" stroke-dasharray="4,2" id="drawer_front_0_generated_profile_0_toolpath" />
+    <path d="M 1082.388 470.138 L 1082.388 63.612 L 892.862 63.612 L 892.862 470.138 Z" stroke="#5ab9ea" fill="none" stroke-width="1" stroke-dasharray="4,2" id="drawer_front_0_generated_profile_0_toolpath" />
   </g>
   <g id="POCKET_REGIONS" class="pocket-regions">
-    <rect x="76.525" y="660.475" width="283.000" height="483.000" stroke="#6496c8" fill="#6496c8" fill-opacity="0.2" stroke-width="1.5" id="upper_door_0_generated_pocket_1" />
-    <rect x="492.575" y="860.475" width="483.000" height="283.000" stroke="#6496c8" fill="#6496c8" fill-opacity="0.2" stroke-width="1.5" id="upper_door_1_generated_pocket_1" />
+    <rect x="76.525" y="673.475" width="283.000" height="457.000" stroke="#6496c8" fill="#6496c8" fill-opacity="0.2" stroke-width="1.5" id="upper_door_0_generated_pocket_1" />
+    <rect x="505.575" y="860.475" width="457.000" height="283.000" stroke="#6496c8" fill="#6496c8" fill-opacity="0.2" stroke-width="1.5" id="upper_door_1_generated_pocket_1" />
     <rect x="954.625" y="125.375" width="66.000" height="283.000" stroke="#6496c8" fill="#6496c8" fill-opacity="0.2" stroke-width="1.5" id="drawer_front_0_generated_pocket_1" />
   </g>
   <g id="LABELS" class="labels">
@@ -88,30 +88,30 @@
     <polygon points="1040.625,125.37500000000011 1037.625,128.3750000000001 1043.625,128.3750000000001" fill="#5ab9ea" />
     <polygon points="1040.625,408.3750000000001 1037.625,405.3750000000001 1043.625,405.3750000000001" fill="#5ab9ea" />
     <text x="1045.625" y="266.8750000000001" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 1045.625 266.8750000000001)" fill="#5ab9ea" font-family="monospace" font-size="10px">283.0mm</text>
-    <line x1="76.525" y1="660.475" x2="76.525" y2="640.475" stroke="#5ab9ea" stroke-width="1" />
-    <line x1="359.525" y1="660.475" x2="359.525" y2="640.475" stroke="#5ab9ea" stroke-width="1" />
-    <line x1="76.525" y1="640.475" x2="359.525" y2="640.475" stroke="#5ab9ea" stroke-width="1" />
-    <polygon points="76.525,640.475 79.525,637.475 79.525,643.475" fill="#5ab9ea" />
-    <polygon points="359.525,640.475 356.525,637.475 356.525,643.475" fill="#5ab9ea" />
-    <text x="218.02499999999998" y="635.475" text-anchor="middle" dominant-baseline="middle" fill="#5ab9ea" font-family="monospace" font-size="10px">283.0mm</text>
-    <line x1="359.525" y1="660.475" x2="379.525" y2="660.475" stroke="#5ab9ea" stroke-width="1" />
-    <line x1="359.525" y1="1143.475" x2="379.525" y2="1143.475" stroke="#5ab9ea" stroke-width="1" />
-    <line x1="379.525" y1="660.475" x2="379.525" y2="1143.475" stroke="#5ab9ea" stroke-width="1" />
-    <polygon points="379.525,660.475 376.525,663.475 382.525,663.475" fill="#5ab9ea" />
-    <polygon points="379.525,1143.475 376.525,1140.475 382.525,1140.475" fill="#5ab9ea" />
-    <text x="384.525" y="901.9749999999999" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 384.525 901.9749999999999)" fill="#5ab9ea" font-family="monospace" font-size="10px">483.0mm</text>
-    <line x1="492.57499999999993" y1="860.475" x2="492.57499999999993" y2="820.475" stroke="#5ab9ea" stroke-width="1" />
-    <line x1="975.5749999999999" y1="860.475" x2="975.5749999999999" y2="820.475" stroke="#5ab9ea" stroke-width="1" />
-    <line x1="492.57499999999993" y1="820.475" x2="975.5749999999999" y2="820.475" stroke="#5ab9ea" stroke-width="1" />
-    <polygon points="492.57499999999993,820.475 495.57499999999993,817.475 495.57499999999993,823.475" fill="#5ab9ea" />
-    <polygon points="975.5749999999999,820.475 972.5749999999999,817.475 972.5749999999999,823.475" fill="#5ab9ea" />
-    <text x="734.0749999999999" y="815.475" text-anchor="middle" dominant-baseline="middle" fill="#5ab9ea" font-family="monospace" font-size="10px">483.0mm</text>
-    <line x1="975.5749999999999" y1="860.475" x2="1015.5749999999999" y2="860.475" stroke="#5ab9ea" stroke-width="1" />
-    <line x1="975.5749999999999" y1="1143.475" x2="1015.5749999999999" y2="1143.475" stroke="#5ab9ea" stroke-width="1" />
-    <line x1="1015.5749999999999" y1="860.475" x2="1015.5749999999999" y2="1143.475" stroke="#5ab9ea" stroke-width="1" />
-    <polygon points="1015.5749999999999,860.475 1012.5749999999999,863.475 1018.5749999999999,863.475" fill="#5ab9ea" />
-    <polygon points="1015.5749999999999,1143.475 1012.5749999999999,1140.475 1018.5749999999999,1140.475" fill="#5ab9ea" />
-    <text x="1020.5749999999999" y="1001.9749999999999" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 1020.5749999999999 1001.9749999999999)" fill="#5ab9ea" font-family="monospace" font-size="10px">283.0mm</text>
+    <line x1="76.525" y1="673.475" x2="76.525" y2="653.475" stroke="#5ab9ea" stroke-width="1" />
+    <line x1="359.525" y1="673.475" x2="359.525" y2="653.475" stroke="#5ab9ea" stroke-width="1" />
+    <line x1="76.525" y1="653.475" x2="359.525" y2="653.475" stroke="#5ab9ea" stroke-width="1" />
+    <polygon points="76.525,653.475 79.525,650.475 79.525,656.475" fill="#5ab9ea" />
+    <polygon points="359.525,653.475 356.525,650.475 356.525,656.475" fill="#5ab9ea" />
+    <text x="218.02499999999998" y="648.475" text-anchor="middle" dominant-baseline="middle" fill="#5ab9ea" font-family="monospace" font-size="10px">283.0mm</text>
+    <line x1="359.525" y1="673.475" x2="379.525" y2="673.475" stroke="#5ab9ea" stroke-width="1" />
+    <line x1="359.525" y1="1130.475" x2="379.525" y2="1130.475" stroke="#5ab9ea" stroke-width="1" />
+    <line x1="379.525" y1="673.475" x2="379.525" y2="1130.475" stroke="#5ab9ea" stroke-width="1" />
+    <polygon points="379.525,673.475 376.525,676.475 382.525,676.475" fill="#5ab9ea" />
+    <polygon points="379.525,1130.475 376.525,1127.475 382.525,1127.475" fill="#5ab9ea" />
+    <text x="384.525" y="901.9749999999999" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 384.525 901.9749999999999)" fill="#5ab9ea" font-family="monospace" font-size="10px">457.0mm</text>
+    <line x1="505.57499999999993" y1="860.475" x2="505.57499999999993" y2="820.475" stroke="#5ab9ea" stroke-width="1" />
+    <line x1="962.5749999999999" y1="860.475" x2="962.5749999999999" y2="820.475" stroke="#5ab9ea" stroke-width="1" />
+    <line x1="505.57499999999993" y1="820.475" x2="962.5749999999999" y2="820.475" stroke="#5ab9ea" stroke-width="1" />
+    <polygon points="505.57499999999993,820.475 508.57499999999993,817.475 508.57499999999993,823.475" fill="#5ab9ea" />
+    <polygon points="962.5749999999999,820.475 959.5749999999999,817.475 959.5749999999999,823.475" fill="#5ab9ea" />
+    <text x="734.0749999999999" y="815.475" text-anchor="middle" dominant-baseline="middle" fill="#5ab9ea" font-family="monospace" font-size="10px">457.0mm</text>
+    <line x1="962.5749999999999" y1="860.475" x2="1002.5749999999999" y2="860.475" stroke="#5ab9ea" stroke-width="1" />
+    <line x1="962.5749999999999" y1="1143.475" x2="1002.5749999999999" y2="1143.475" stroke="#5ab9ea" stroke-width="1" />
+    <line x1="1002.5749999999999" y1="860.475" x2="1002.5749999999999" y2="1143.475" stroke="#5ab9ea" stroke-width="1" />
+    <polygon points="1002.5749999999999,860.475 999.5749999999999,863.475 1005.5749999999999,863.475" fill="#5ab9ea" />
+    <polygon points="1002.5749999999999,1143.475 999.5749999999999,1140.475 1005.5749999999999,1140.475" fill="#5ab9ea" />
+    <text x="1007.5749999999999" y="1001.9749999999999" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 1007.5749999999999 1001.9749999999999)" fill="#5ab9ea" font-family="monospace" font-size="10px">283.0mm</text>
     <line x1="897.6249999999999" y1="68.375" x2="897.6249999999999" y2="8.375" stroke="#5ab9ea" stroke-width="1" />
     <line x1="1077.625" y1="68.375" x2="1077.625" y2="8.375" stroke="#5ab9ea" stroke-width="1" />
     <line x1="897.6249999999999" y1="8.375" x2="1077.625" y2="8.375" stroke="#5ab9ea" stroke-width="1" />

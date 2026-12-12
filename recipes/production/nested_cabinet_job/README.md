@@ -11,7 +11,7 @@
 Ten parts on two 1220 × 1220 × 18mm MDF sheets: two 397 × 597mm Shaker doors,
 two 397 × 180mm Shaker drawer fronts, one 300 × 700mm side panel, two
 560 × 280mm shelves, two 300 × 200mm rounded corner shelves and one Ø250mm
-turntable. The doors have 57mm stiles, 70mm rails and a 6mm center recess;
+turntable. The doors have 57mm stiles, 70mm rails and a 283 × 457mm center recess 6mm deep;
 the drawer fronts use the Shaker template defaults.
 
 The job is `nested_cabinet_job.nest.yml`. Its 9.525mm kerf plus an explicit

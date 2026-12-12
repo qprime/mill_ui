@@ -686,7 +686,16 @@ class LayoutResolver:
         items: list[Item],
         params: dict[str, Any],
     ) -> None:
-        inner_region = region.inset(node.width_mm)
+        side = node.width_mm
+        rail = side if node.rail_height_mm is None else node.rail_height_mm
+        if not (0 <= side < region.width / 2 and 0 <= rail < region.height / 2):
+            raise ValueError(
+                f"Frame: nonnegative insets must leave a positive field, got {region.width} x {region.height}mm "
+                f"with width (stile_w) {side}mm and rail_height (rail_h) {rail}mm"
+            )
+        inner_region = ResolvedRegion(
+            region.x_min + side, region.y_min + rail, region.x_max - side, region.y_max - rail
+        )
         child_params = {k: v for k, v in params.items() if k not in ("domain", "domain_center")}
         for child in node.children:
             self._resolve_node(child, inner_region, items, child_params)
@@ -2628,6 +2637,10 @@ class LayoutResolver:
         child_params = {**params, "domain": arch_domain, "domain_center": arch_region.center}
         for child in node.children:
             if isinstance(child, Frame):
+                if child.rail_height_mm is not None and child.rail_height_mm != child.width_mm:
+                    raise ResolutionAssertionError(
+                        f"Arch Frame: rail_height must match width {child.width_mm}mm, got {child.rail_height_mm}mm"
+                    )
                 inset = arch_domain.inset(child.width_mm)
                 if len(inset.domains) != 1:
                     raise ResolutionAssertionError(

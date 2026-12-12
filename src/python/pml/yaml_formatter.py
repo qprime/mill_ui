@@ -513,6 +513,8 @@ def format_node(node: Any) -> dict[str, Any]:  # noqa: C901 — AST node-type di
 
     elif isinstance(node, Frame):
         result: dict[str, Any] = {"width": dim(node.width_mm)}
+        if node.rail_height_mm is not None:
+            result["rail_height"] = dim(node.rail_height_mm)
         if node.children:
             result["children"] = [format_node(c) for c in node.children]
         return {"Frame": result}

@@ -422,3 +422,29 @@ def test_holding_none_produces_bare_through():
     assert feature.is_through is True
     assert feature.onion_skin_mm is None
     assert feature.tab_count is None
+
+
+@pytest.mark.parametrize("rotated", [False, True])
+@pytest.mark.parametrize(("rail", "field_height"), [(57, 483), (70, 457)])
+def test_cabinet_upper_door_in_part_coordinates(rotated, rail, field_height):
+    part = PartSpec(
+        name="upper_door",
+        width_mm=397,
+        height_mm=597,
+        template="shaker",
+        template_params={"stile_w": 57, "rail_h": rail, "panel_recess": 6},
+    )
+    items = expand_part_to_items(part, (500, 400), rotated, 18)
+    (profile,) = (i for i in items if i.feature and i.feature.type == "profile")
+    (pocket,) = (i for i in items if i.feature and i.feature.type == "pocket")
+    assert profile.placement and pocket.placement
+    assert profile.geometry and pocket.geometry and pocket.feature
+    assert profile.placement.center_xy_mm == pocket.placement.center_xy_mm == (500, 400)
+    points = profile.geometry.data["points"]
+    if rotated:
+        points = [(y, -x) for x, y in points]
+    assert {(abs(x), abs(y)) for x, y in points} == {(397 / 2, 597 / 2)}
+    field = pocket.geometry.data
+    size = field["w_mm"], field["h_mm"]
+    assert (size[::-1] if rotated else size) == (283, field_height)
+    assert pocket.feature.depth_mm == 6

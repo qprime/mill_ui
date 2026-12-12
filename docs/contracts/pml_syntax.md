@@ -99,7 +99,9 @@ and `y`; set circle size with `diameter` or `radius`, and polygon size with
 
 Template documents contain only `Template:`, whose keys are `name`, `params`
 and `body`. Nest callers may override only declared parameters and cannot
-supply the reserved `outer_w` or `outer_h` values.
+supply the reserved `outer_w` or `outer_h` values. A default like
+`rail_h: ${stile_w}` takes the effective numeric value of another dimension
+after caller overrides. Explicit values win. References cannot be chained.
 
 ## Document Structure
 
@@ -428,7 +430,10 @@ Create a frame border around content:
       - Pocket: {depth: 6mm}
 ```
 
-An immediate Frame inside Arch insets the actual arch boundary. Every milling
+The required `width` sets the left and right insets. The optional
+`rail_height` sets the top and bottom insets and defaults to `width`.
+Insets must be nonnegative and leave a positive inner width and height.
+An immediate Frame inside Arch applies one uniform inset to the actual arch boundary. Every milling
 child, including a reusable component, receives that same inset outline.
 The inset must leave one connected region. Frames in other placements retain
 their rectangular layout behavior.

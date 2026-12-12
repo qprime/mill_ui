@@ -147,7 +147,7 @@ _NODE_KEYS: dict[str, tuple[str, ...]] = {
     "Keepout": ("children", "id"),
     "Edge": ("distance", "finish_allowance", "id", "radius", "rough_allowance", "treatment"),
     "Inset": ("children", "distance"),
-    "Frame": ("children", "width"),
+    "Frame": ("children", "width", "rail_height"),
     "Grid": ("children", "cols", "gap", "rows"),
     "Cell": ("children", "inset"),
     "Split": ("children", "cols", "mullion", "rail", "rows"),
@@ -1696,6 +1696,7 @@ def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-ty
     elif node_type == "Frame":
         return Frame(
             width_mm=parse_dimension(_require(node_data, "width", f"{path}.Frame")),
+            rail_height_mm=parse_dimension(node_data["rail_height"]) if "rail_height" in node_data else None,
             children=children,
         )
 

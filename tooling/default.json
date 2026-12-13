@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "project": "Mill UI",
+  "runtime": "Skytech · Linux x86_64",
+  "checks": [
+    {
+      "id": "native-tests",
+      "profile": "cpp-cmake",
+      "kind": "tests",
+      "bundle": "native",
+      "area": "Native C++ tests"
+    },
+    {
+      "id": "native-sanitize",
+      "profile": "cpp-cmake",
+      "kind": "check",
+      "bundle": "native",
+      "area": "ASan and UBSan"
+    },
+    {
+      "id": "native-format",
+      "profile": "cpp-cmake",
+      "kind": "check",
+      "bundle": "native",
+      "area": "Clang format"
+    },
+    {
+      "id": "native-tidy",
+      "profile": "cpp-cmake",
+      "kind": "check",
+      "bundle": "native",
+      "area": "Clang tidy"
+    },
+    {
+      "id": "native-policy",
+      "profile": "cpp-cmake",
+      "kind": "check",
+      "bundle": "native",
+      "area": "Policy freshness"
+    },
+    {
+      "id": "quality-lint",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "quality",
+      "area": "Ruff lint"
+    },
+    {
+      "id": "quality-format",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "quality",
+      "area": "Ruff format"
+    },
+    {
+      "id": "quality-types",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "quality",
+      "area": "Mypy"
+    },
+    {
+      "id": "quality-recipes",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "quality",
+      "area": "Recipe outputs"
+    },
+    {
+      "id": "default-tests",
+      "profile": "python-uv",
+      "kind": "tests",
+      "bundle": "default",
+      "area": "Default Python suite"
+    },
+    {
+      "id": "shipped-tests",
+      "profile": "python-uv",
+      "kind": "tests",
+      "bundle": "shipped",
+      "area": "Shipped configuration"
+    },
+    {
+      "id": "startup-imports",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "startup",
+      "area": "Module import"
+    },
+    {
+      "id": "shaker-time",
+      "profile": "python-uv",
+      "kind": "measurement",
+      "bundle": "shaker",
+      "area": "Shaker door"
+    },
+    {
+      "id": "shaker-imports",
+      "profile": "python-uv",
+      "kind": "measurement",
+      "bundle": "shaker",
+      "area": "Import only"
+    },
+    {
+      "id": "shaker-functions",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "shaker",
+      "area": "Python functions · cProfile"
+    },
+    {
+      "id": "shaker-extension",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "shaker",
+      "area": "Extension calls"
+    },
+    {
+      "id": "shaker-focus",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "shaker",
+      "area": "Selected function"
+    },
+    {
+      "id": "shaker-allocations",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "shaker",
+      "area": "Python allocations · tracemalloc"
+    },
+    {
+      "id": "shaker-stacks",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "shaker",
+      "area": "Stack samples · py-spy"
+    },
+    {
+      "id": "shaker-output",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "shaker",
+      "area": "Final output"
+    },
+    {
+      "id": "panels-time",
+      "profile": "python-uv",
+      "kind": "measurement",
+      "bundle": "panels",
+      "area": "Multi-panel doors"
+    },
+    {
+      "id": "panels-imports",
+      "profile": "python-uv",
+      "kind": "measurement",
+      "bundle": "panels",
+      "area": "Import only"
+    },
+    {
+      "id": "panels-functions",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "panels",
+      "area": "Python functions · cProfile"
+    },
+    {
+      "id": "panels-extension",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "panels",
+      "area": "Extension calls"
+    },
+    {
+      "id": "panels-focus",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "panels",
+      "area": "Selected function"
+    },
+    {
+      "id": "panels-allocations",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "panels",
+      "area": "Python allocations · tracemalloc"
+    },
+    {
+      "id": "panels-stacks",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "panels",
+      "area": "Stack samples · py-spy"
+    },
+    {
+      "id": "panels-output",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "panels",
+      "area": "Final output"
+    },
+    {
+      "id": "batches-parallel",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "batches",
+      "area": "Concurrent batches"
+    },
+    {
+      "id": "batches-output",
+      "profile": "python-uv",
+      "kind": "check",
+      "bundle": "batches",
+      "area": "Output verification"
+    }
+  ]
+}

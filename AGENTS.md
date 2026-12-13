@@ -26,3 +26,12 @@
 - [Build and verify](docs/workflows/implement.md#verify-a-change)
 - [Diagnose and measure](docs/workflows/diagnose-and-measure.md)
 - [Review and close out a change](docs/workflows/review.md)
+
+## Required verification
+
+Follow [project verification](tooling/README.md) on every development iteration,
+including a full verification request. Run all configured applicable checks before
+reporting completion. Preserve existing checks. Report missing evidence, errors and
+the exact iteration path. Verify fixes with a fresh run. A measurement alone does
+not justify optimization. Require a demonstrated need and repeatable improvement
+on representative inputs with correctness checks intact.

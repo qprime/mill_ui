@@ -1,0 +1,33 @@
+# Project verification
+
+The [pin](pin.json) locks the Tooling Profiles revision and contents. The project
+owns the [plan](default.json) and local evidence. Run from the project root.
+Read the command exit status and `build/tooling/default.latest`, which names the
+directory inside `build/tooling/` containing `iteration.json`, `collection.log`,
+and each bundle's report and evidence. Exit 1 indicates a failed check, 2 a gap
+or invalid run. An interrupted or invalid run can leave an older pointer. Check the
+printed directory and revision. Keep curated runs separately and prune unused
+directories. No viewer or network service is needed for local verification.
+
+To restore a missing profile cache, use Python 3.11+ and run
+`python3 -B tooling/verify.py --install-from /path/to/Tooling-Profiles`
+with [qprime/tooling-profiles](https://github.com/qprime/tooling-profiles)
+checked out at the pinned SHA. Verification requires jsonschema 4.
+
+## Skytech · Ubuntu Linux x86-64
+
+Run `python3 -B tooling/verify.py` after focused checks and the local commit
+from a clean checkout before sharing. This runs the [collector](collect.sh)
+using python-uv reporting for src/python with the existing CPython 3.12 .venv
+and cpp-cmake for src/cpp with GCC, C++20, pybind11, CTest and doctest.
+Keep the [existing wrappers](../docs/workflows/implement.md#verify-a-change),
+Clang 18, policy environment and native dependencies. The native wrapper builds
+the extension and CMake installs it under ignored src/python/cam/native.
+Use the optional sheet music recipe pins in build/tools/optional and the
+py-spy executable at build/tools/py-spy. For example, install the missing
+svgelements and tinycss2 pins there using pip --target. Keep the existing
+coverage settings and run the default and shipped selections separately.
+
+Inspect the native suite, sanitizers, policy, static checks, recipe outputs,
+both pytest suites, CLI startup, two door recipes and parallel batches. Profiling
+runs in an isolated source archive. No controller access or motion is involved.

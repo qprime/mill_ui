@@ -24,7 +24,10 @@ Keep the [existing wrappers](../docs/workflows/implement.md#verify-a-change),
 Clang 18, policy environment and native dependencies. The native wrapper builds
 the extension and CMake installs it under ignored src/python/cam/native.
 Use the optional sheet music recipe pins in build/tools/optional and the
-py-spy executable at build/tools/py-spy. For example, install the missing
+py-spy 0.4.4 executable at build/tools/py-spy. Version 0.4.1 intermittently
+failed to detach during shutdown on this host. Keep sampler exit checks
+enabled. To stage it, run `uv pip install --target build/tools/sampler py-spy==0.4.4`
+then `install -m 0755 build/tools/sampler/bin/py-spy build/tools/py-spy`. Install the missing
 svgelements and tinycss2 pins there using pip --target. Keep the existing
 coverage settings and run the default and shipped selections separately.
 

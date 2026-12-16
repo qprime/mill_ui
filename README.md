@@ -4,7 +4,9 @@
 
 Most CAM systems begin with a drawing and a series of toolpath decisions made in a GUI. `mill_ui` begins with a description of what you want to build.
 
-It is a compiler-style CAM system that turns declarative panel layouts into validated G-code and blueprints. You describe the profiles, pockets, joinery, and assemblies you want; the pipeline handles layout resolution, toolpath generation, and validation.
+The compiler turns declarative panel layouts into validated G-code and blueprints. [Python](src/python/cam/native/core.py) passes geometry and tool settings through [pybind11](src/cpp/bindings/py/cam_native_pybind.cpp) to the [C++20 toolpath planner](src/cpp/algo/plan_2d.cpp).
+
+For a small example, compare the [box recipe](recipes/assemblies/finger_jointed_box/finger_jointed_box.pml.yml) with its [five-panel blueprint](recipes/assemblies/finger_jointed_box/output/finger_jointed_box.svg). The `.nc` files in the [output directory](recipes/assemblies/finger_jointed_box/output/) are generated G-code.
 
 ## Why
 

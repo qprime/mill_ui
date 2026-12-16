@@ -1,5 +1,7 @@
 # mill_ui
 
+[Explore 11 recipes and their blueprints](https://qprime.github.io/mill_ui/) · [Engineering decisions and techniques](https://qprime.github.io/mill_ui/#engineering)
+
 Most CAM systems begin with a drawing and a series of toolpath decisions made in a GUI. `mill_ui` begins with a description of what you want to build.
 
 It is a compiler-style CAM system that turns declarative panel layouts into validated G-code and blueprints. You describe the profiles, pockets, joinery, and assemblies you want; the pipeline handles layout resolution, toolpath generation, and validation.

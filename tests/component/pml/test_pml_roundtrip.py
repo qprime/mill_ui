@@ -26,6 +26,7 @@ children:
 
     ast = parse_pml(pml)
 
+    assert ast.project is None
     assert ast.sheet.width_mm == 450.0
     assert ast.sheet.height_mm == 650.0
     assert ast.sheet.thickness_mm == 19.0
@@ -38,6 +39,14 @@ children:
     assert item.feature.type == "profile"
     assert item.feature.is_through
     assert item.feature.side == "outside"
+
+    comp_ast = parse_pml_yaml(pml)
+    formatted = format_pml_yaml(comp_ast)
+
+    assert "Sheet:" in formatted
+    assert "width:" in formatted
+    assert "450" in formatted
+    assert parse_pml_yaml(formatted) == comp_ast
 
 
 def test_pml_parse_with_metadata():
@@ -64,6 +73,13 @@ children:
     assert ast.project == "test_panel"
     assert ast.kerf_width_mm == 0.15
     assert ast.sheet.width_mm == 300.0
+
+    comp_ast = parse_pml_yaml(pml)
+    formatted = format_pml_yaml(comp_ast)
+
+    assert "project:" in formatted
+    assert "test_panel" in formatted
+    assert parse_pml_yaml(formatted) == comp_ast
 
 
 def test_pml_parse_multiple_shapes():
@@ -225,37 +241,9 @@ children:
     assert ast.sheet.width_mm == 300.0
 
 
-def test_pml_parse_error_missing_sheet():
-    pml = """
-children:
-  - Rect:
-      id: panel
-      feature:
-        type: profile
-        side: inside
-        depth: through
-"""
-
-    try:
-        parse_pml(pml)
-        print("  FAIL: Expected PMLParseError")
-    except PMLParseError as e:
-        assert "Sheet" in str(e)
-
-
 def test_pml_parse_error_invalid_sheet_syntax():
-    pml = """
-Sheet:
-  width: invalid_dimension
-  height: 400mm
-  thickness: 19mm
-"""
-
-    try:
-        parse_pml(pml)
-        print("  FAIL: Expected PMLParseError or ValueError")
-    except (PMLParseError, ValueError):
-        pass
+    with pytest.raises(ValueError, match="Invalid dimension: invalid_dimension"):
+        parse_pml("Sheet: {width: invalid_dimension, height: 400mm, thickness: 19mm}")
 
 
 def test_pml_parse_error_invalid_feature():
@@ -297,57 +285,6 @@ children:
 
     ast = parse_pml(pml)
     assert ast.items[0].feature.side == "bad_side"
-
-
-def test_pml_format_minimal_layout():
-    pml = """
-Sheet:
-  width: 450mm
-  height: 650mm
-  thickness: 19mm
-  margin: 0mm
-
-children:
-  - Rect:
-      id: outer
-      feature:
-        type: profile
-        side: outside
-        depth: through
-"""
-
-    comp_ast = parse_pml_yaml(pml)
-    formatted = format_pml_yaml(comp_ast)
-
-    assert "Sheet:" in formatted
-    assert "width:" in formatted
-    assert "450" in formatted
-
-
-def test_pml_format_with_metadata():
-    pml = """
-Sheet:
-  width: 300mm
-  height: 400mm
-  thickness: 19mm
-  margin: 0mm
-
-project: test_panel
-kerf: 0.15mm
-
-children:
-  - Rect:
-      id: panel
-      feature:
-        type: pocket
-        depth: 5mm
-"""
-
-    comp_ast = parse_pml_yaml(pml)
-    formatted = format_pml_yaml(comp_ast)
-
-    assert "project:" in formatted
-    assert "test_panel" in formatted
 
 
 def test_pml_roundtrip_semantic_equivalence():
@@ -765,3 +702,24 @@ def test_profile_direction_and_finishing_requests_are_not_silently_ignored():
         for source in sources:
             with pytest.raises(PMLParseError, match=key):
                 parse_pml_yaml(source)
+
+
+def test_working_dimensions_and_defaults_reach_the_resolved_sheet():
+    from pml import format_pml, parse_compositional_pml
+
+    source = """
+Sheet: {working_width: 80, working_height: 120mm, margin: 2.5mm, thickness: 18}
+children:
+  - Rect:
+      id: board
+      feature: {type: profile, side: inside}
+"""
+    authored = parse_compositional_pml(source)
+    canonical = format_pml(authored)
+    assert parse_compositional_pml(canonical) == authored
+    layout = parse_pml(canonical)
+    assert (layout.sheet.width_mm, layout.sheet.height_mm) == (85, 125)
+    assert (layout.sheet.working_width_mm, layout.sheet.working_height_mm) == (80, 120)
+    (item,) = layout.items
+    assert item.shape_id == "board"
+    assert item.feature.is_through and item.feature.side == "inside"

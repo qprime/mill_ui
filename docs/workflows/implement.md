@@ -15,7 +15,7 @@ Use the [coverage review workflow](testing.md) to plan observations and reconcil
 Run the relevant checks from the repository root with the environment from the [quick start](../../README.md#quick-start). Use the repository wrappers for tests, lint, formatting, and type checks.
 
 ```sh
-.venv/bin/python tools/run_tests.py tests/test_compositional_pml.py -x -q
+.venv/bin/python tools/run_tests.py tests/integration/pml/test_compositional_pml.py -x -q
 .venv/bin/python tools/run_tests.py
 .venv/bin/python tools/run_ruff.py
 .venv/bin/python tools/run_ruff.py --format --check

@@ -268,7 +268,7 @@ Use the repository wrappers for tests, lint, and type checks. The recipe gate ru
 
 ```bash
 .venv/bin/python tools/run_tests.py                          # full suite
-.venv/bin/python tools/run_tests.py tests/test_compositional_pml.py  # compositional PML
+.venv/bin/python tools/run_tests.py tests/integration/pml/test_compositional_pml.py  # compositional PML
 .venv/bin/python tools/run_tests.py -k finger_joint          # keyword filter
 .venv/bin/python tools/run_ruff.py                           # lint
 .venv/bin/python tools/run_mypy.py                           # type check

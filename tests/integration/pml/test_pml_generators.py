@@ -63,11 +63,7 @@ PARSE_CASES = [
 @pytest.mark.parametrize("gen_yaml, expected_type, expected_fields", PARSE_CASES)
 def test_parse_generator(gen_yaml, expected_type, expected_fields):
     pml = f"""
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
+Sheet: {{width: 400mm, height: 600mm, thickness: 19mm}}
 children:
   - Rect:
       id: panel
@@ -83,11 +79,7 @@ children:
 
 def test_parse_split_horizontal():
     pml = """
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
+Sheet: {width: 400mm, height: 600mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
@@ -110,11 +102,7 @@ children:
 
 def test_parse_split_vertical():
     pml = """
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
+Sheet: {width: 400mm, height: 600mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
@@ -136,11 +124,7 @@ children:
 
 def test_parse_split_grid():
     pml = """
-Sheet:
-  width: 500mm
-  height: 700mm
-  thickness: 19mm
-
+Sheet: {width: 500mm, height: 700mm, thickness: 19mm}
 children:
   - Rect:
       id: door
@@ -165,42 +149,9 @@ children:
     assert isinstance(split_g.children[0], RaisedPanelGen)
 
 
-def test_resolve_profile_gen():
-    pml = """
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
-children:
-  - Rect:
-      id: door
-      children:
-        - Profile:
-            side: outside
-            depth: through
-"""
-    comp_ast = parse_pml_yaml(pml)
-    ast = resolve_layout(comp_ast)
-
-    assert len(ast.items) == 2
-
-    profile_items = [i for i in ast.items if i.feature and i.feature.type == "profile"]
-    assert len(profile_items) == 1
-
-    profile_item = profile_items[0]
-    assert profile_item.feature is not None
-    assert profile_item.feature.side == "outside"
-    assert profile_item.feature.is_through
-
-
 def test_resolve_pocket_gen():
     pml = """
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
+Sheet: {width: 400mm, height: 600mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
@@ -222,11 +173,7 @@ children:
 
 def test_resolve_raised_panel_gen():
     pml = """
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
+Sheet: {width: 400mm, height: 600mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
@@ -251,11 +198,7 @@ children:
 
 def test_resolve_split_grid_with_raised_panel():
     pml = """
-Sheet:
-  width: 500mm
-  height: 700mm
-  thickness: 19mm
-
+Sheet: {width: 500mm, height: 700mm, thickness: 19mm}
 children:
   - Rect:
       id: door
@@ -279,11 +222,7 @@ children:
 
 def test_resolve_wave_gen():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
@@ -308,18 +247,12 @@ children:
 
 def test_example_shaker_door():
     pml = """
-Sheet:
-  width: 450mm
-  height: 650mm
-  thickness: 19mm
-
+Sheet: {width: 450mm, height: 650mm, thickness: 19mm}
 children:
   - Rect:
       id: door
       children:
-        - Profile:
-            side: outside
-            depth: through
+        - Profile: {side: outside, depth: through}
         - Frame:
             width: 50mm
             children:
@@ -338,18 +271,12 @@ children:
 
 def test_example_four_panel_door():
     pml = """
-Sheet:
-  width: 500mm
-  height: 700mm
-  thickness: 19mm
-
+Sheet: {width: 500mm, height: 700mm, thickness: 19mm}
 children:
   - Rect:
       id: door
       children:
-        - Profile:
-            side: outside
-            depth: through
+        - Profile: {side: outside, depth: through}
         - Frame:
             width: 65mm
             children:
@@ -375,18 +302,12 @@ children:
 
 def test_example_wave_texture_panel():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
       children:
-        - Profile:
-            side: outside
-            depth: through
+        - Profile: {side: outside, depth: through}
         - Wave:
             count: 5
             amplitude: 10mm
@@ -403,40 +324,42 @@ children:
     assert len(wave_items) >= 1, "Should have wave engrave items"
 
 
-def test_curve_rose_resolves_to_polyline_engraves():
-    pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+@pytest.mark.parametrize(
+    ("kind", "parameters"),
+    [
+        ("rose", "lobes: 5"),
+        ("lissajous", "frequency_x: 3, frequency_y: 2"),
+        ("superformula", "m: 5, n1: 2, n2: 7, n3: 7"),
+        (
+            "harmonograph",
+            "cycles: 40, pendulums: ["
+            "{axis: x, amplitude: 60mm, frequency: 2, phase: 90, damping: 0.02}, "
+            "{axis: y, amplitude: 60mm, frequency: 3, damping: 0.02}]",
+        ),
+    ],
+    ids=["rose", "lissajous", "superformula", "harmonograph"],
+)
+def test_curve_resolves_to_polyline_engrave(kind, parameters):
+    pml = f"""
+Sheet: {{width: 300mm, height: 300mm, thickness: 19mm}}
 children:
   - Rect:
       id: panel
       children:
-        - Curve:
-            type: rose
-            lobes: 5
-            depth: 0.3mm
+        - Curve: {{type: {kind}, {parameters}, depth: 0.3mm}}
 """
     ast = resolve_layout(parse_pml_yaml(pml))
-
-    curves = [item for item in ast.items if item.type == "Polyline"]
-    assert len(curves) == 1
-    assert curves[0].feature is not None
-    assert curves[0].feature.type == "engrave"
-    assert curves[0].feature.depth_mm == pytest.approx(0.3)
-    assert curves[0].shape_id is not None
-    assert curves[0].shape_id.startswith("generated_rose")
+    (curve,) = [item for item in ast.items if item.type == "Polyline"]
+    assert curve.feature is not None
+    assert curve.feature.type == "engrave"
+    assert curve.feature.depth_mm == pytest.approx(0.3)
+    assert curve.shape_id is not None
+    assert curve.shape_id.startswith(f"generated_{kind}")
 
 
 def test_phyllotaxis_resolves_holes():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Circle:
       id: disc
@@ -497,11 +420,7 @@ children:
 
 
 _PHYLLOTAXIS_SVG_FILE_PML = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
@@ -535,11 +454,7 @@ def test_phyllotaxis_svg_file_without_source_dir_raises():
 
 def _spirograph_pml(pen: str) -> str:
     return f"""
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {{width: 300mm, height: 300mm, thickness: 19mm}}
 children:
   - Rect:
       id: panel
@@ -584,98 +499,9 @@ def test_curve_spirograph_sweep_rejects_count_below_two():
         resolve_layout(parse_pml_yaml(_spirograph_pml("{from: 1.0, to: 0.4, count: 1}")))
 
 
-def test_curve_lissajous_resolves_to_polyline_engrave():
-    pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
-children:
-  - Rect:
-      id: panel
-      children:
-        - Curve:
-            type: lissajous
-            frequency_x: 3
-            frequency_y: 2
-            depth: 0.3mm
-"""
-    ast = resolve_layout(parse_pml_yaml(pml))
-
-    curves = [item for item in ast.items if item.type == "Polyline"]
-    assert len(curves) == 1
-    assert curves[0].feature is not None
-    assert curves[0].feature.type == "engrave"
-    assert curves[0].shape_id is not None
-    assert curves[0].shape_id.startswith("generated_lissajous")
-
-
-def test_curve_superformula_resolves_to_polyline_engrave():
-    pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
-children:
-  - Rect:
-      id: panel
-      children:
-        - Curve:
-            type: superformula
-            m: 5
-            n1: 2
-            n2: 7
-            n3: 7
-            depth: 0.3mm
-"""
-    ast = resolve_layout(parse_pml_yaml(pml))
-
-    curves = [item for item in ast.items if item.type == "Polyline"]
-    assert len(curves) == 1
-    assert curves[0].feature is not None
-    assert curves[0].feature.type == "engrave"
-    assert curves[0].shape_id is not None
-    assert curves[0].shape_id.startswith("generated_superformula")
-
-
-def test_curve_harmonograph_resolves_to_polyline_engrave():
-    pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
-children:
-  - Rect:
-      id: panel
-      children:
-        - Curve:
-            type: harmonograph
-            cycles: 40
-            pendulums:
-              - {axis: x, amplitude: 60mm, frequency: 2, phase: 90, damping: 0.02}
-              - {axis: y, amplitude: 60mm, frequency: 3, damping: 0.02}
-            depth: 0.3mm
-"""
-    ast = resolve_layout(parse_pml_yaml(pml))
-
-    curves = [item for item in ast.items if item.type == "Polyline"]
-    assert len(curves) == 1
-    assert curves[0].feature is not None
-    assert curves[0].feature.type == "engrave"
-    assert curves[0].shape_id is not None
-    assert curves[0].shape_id.startswith("generated_harmonograph")
-
-
 def _voronoi_pml(voronoi: str) -> str:
     return f"""
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {{width: 300mm, height: 300mm, thickness: 19mm}}
 children:
   - Circle:
       id: disc
@@ -723,11 +549,7 @@ def test_voronoi_unsatisfiable_spacing_propagates():
 
 def test_string_art_resolves_to_polyline_engraves():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Circle:
       id: disc

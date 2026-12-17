@@ -22,11 +22,7 @@ def approx_eq(a, b, rel=1e-6):
 
 def test_simple_rect():
     pml = """
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
+Sheet: {width: 400mm, height: 600mm, thickness: 19mm}
 children:
   - Rect:
       id: outer
@@ -45,15 +41,17 @@ children:
     rect = ast.root.children[0]
     assert isinstance(rect, Rect)
     assert rect.id == "outer"
+    assert ast.project is None
+    resolved = resolve_layout(ast)
+    assert len(resolved.items) == 2
+    (profile,) = [item.feature for item in resolved.items if item.feature and item.feature.type == "profile"]
+    assert profile.side == "outside"
+    assert profile.is_through
 
 
 def test_rect_with_inset():
     pml = """
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
+Sheet: {width: 400mm, height: 600mm, thickness: 19mm}
 children:
   - Inset:
       distance: 25mm
@@ -77,18 +75,11 @@ children:
 
 def test_frame_with_pocket():
     pml = """
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
+Sheet: {width: 400mm, height: 600mm, thickness: 19mm}
 children:
   - Rect:
       id: outer
-      feature:
-        type: profile
-        side: outside
-        depth: through
+      feature: {type: profile, side: outside, depth: through}
       children:
         - Frame:
             width: 50mm
@@ -123,11 +114,7 @@ children:
 
 def test_grid_with_pockets():
     pml = """
-Sheet:
-  width: 400mm
-  height: 400mm
-  thickness: 19mm
-
+Sheet: {width: 400mm, height: 400mm, thickness: 19mm}
 children:
   - Grid:
       rows: 2
@@ -677,11 +664,7 @@ children:
 
 def test_error_handling_unknown_keyword():
     pml = """
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
+Sheet: {width: 400mm, height: 600mm, thickness: 19mm}
 children:
   - UnknownNode:
       value: 123
@@ -760,11 +743,7 @@ children:
 
 def test_grid_without_explicit_cell():
     pml = """
-Sheet:
-  width: 400mm
-  height: 400mm
-  thickness: 19mm
-
+Sheet: {width: 400mm, height: 400mm, thickness: 19mm}
 children:
   - Grid:
       rows: 2
@@ -784,35 +763,9 @@ children:
     assert len(flat.items) == 4
 
 
-def test_project_optional():
-    pml = """
-Sheet:
-  width: 400mm
-  height: 600mm
-  thickness: 19mm
-
-children:
-  - Rect:
-      id: outer
-      feature:
-        type: profile
-        side: outside
-        depth: through
-"""
-    ast = parse_pml_yaml(pml)
-    assert ast.project is None
-
-    flat = resolve_layout(ast)
-    assert len(flat.items) == 1
-
-
 def _beam_pml(features_block: str) -> str:
     return f"""
-Sheet:
-  width: 800mm
-  height: 600mm
-  thickness: 19mm
-
+Sheet: {{width: 800mm, height: 600mm, thickness: 19mm}}
 children:
   - Beam:
       name: post
@@ -928,11 +881,7 @@ def test_beam_supported_features_parse_and_resolve():
 
 def test_curve_rose_round_trip():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
@@ -956,11 +905,7 @@ children:
 
 def test_curve_unknown_type_rejected():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
@@ -975,11 +920,7 @@ children:
 
 def test_curve_rejects_children():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Curve:
       type: rose
@@ -1121,11 +1062,7 @@ def test_curve_rejects_unknown_key(curve_type: str, body: str):
 
 def test_curve_lissajous_round_trip():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
@@ -1164,11 +1101,7 @@ children:
 
 def _curve_pml(curve: str) -> str:
     return f"""
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {{width: 300mm, height: 300mm, thickness: 19mm}}
 children:
   - Rect:
       id: panel
@@ -1323,11 +1256,7 @@ def test_curve_harmonograph_rejects_malformed_pendulums(pendulums, match):
 
 def test_phyllotaxis_round_trip():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Rect:
       id: panel
@@ -1354,11 +1283,7 @@ children:
 
 def _phyllotaxis_pml(shared: str, element: str) -> str:
     return f"""
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {{width: 300mm, height: 300mm, thickness: 19mm}}
 children:
   - Rect:
       id: panel
@@ -1414,11 +1339,7 @@ def test_phyllotaxis_rejects_unknown_element_type():
 
 def _concentric_pml(body: str) -> str:
     return f"""
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {{width: 300mm, height: 300mm, thickness: 19mm}}
 children:
   - Rect:
       id: panel
@@ -1632,7 +1553,7 @@ def test_string_art_rejects_invalid_forms(string_art, message):
         parse_pml_yaml(_string_art_pml(string_art))
 
 
-ROUND_TRIP_PML_FILES = sorted((Path(__file__).parent / "fixtures" / "pml_round_trip").glob("*.pml.yml"))
+ROUND_TRIP_PML_FILES = sorted((Path(__file__).parents[2] / "fixtures" / "pml_round_trip").glob("*.pml.yml"))
 
 
 def test_round_trip_corpus_is_present():
@@ -1664,11 +1585,7 @@ children:
 
 def test_radial_label_round_trips():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 children:
   - Rect:
       id: dial

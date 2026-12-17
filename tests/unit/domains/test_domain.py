@@ -1686,6 +1686,9 @@ def test_intersection_keeps_area_and_discards_isolated_contact():
 class TestDomainFactories:
     def test_from_circle_basic(self):
         d = Domain.from_circle(100, center=(50, 50))
+        custom = Domain.from_circle(100, segments=16, center=(200, 300))
+        assert len(custom.outer_boundary) == 16
+        assert custom.centroid == pytest.approx((200, 300))
         assert len(d.outer_boundary) == 80
         assert abs(d.area_mm2 - math.pi * 50**2) < 50
 
@@ -1702,8 +1705,36 @@ class TestDomainFactories:
     def test_from_rounded_rect_selective_corners(self):
         d = Domain.from_rounded_rect(100, 60, 10, corners=("tl", "tr"))
         assert len(d.outer_boundary) > 4
+        assert d.area_mm2 == pytest.approx(6000 - 2 * (100 - 25 * math.pi), abs=2)
 
     def test_from_rounded_rect_zero_radius(self):
         d = Domain.from_rounded_rect(100, 60, 0)
         assert len(d.outer_boundary) == 4
         assert abs(d.area_mm2 - 6000) < 1
+
+
+def test_high_vertex_inset_preserves_the_inscribed_radius():
+    angles = (i * math.tau / 1000 for i in range(1000))
+    domain = Domain.from_polygon([(450 * math.cos(a), 450 * math.sin(a)) for a in angles])
+    (inner,) = domain.inset(10)
+    radius = 450 - 10 / math.cos(math.pi / 1000)
+    assert len(inner.outer_boundary) == 1000
+    assert all(abs(math.hypot(x, y) - radius) < 1e-6 for x, y in inner.outer_boundary)
+
+
+def test_inset_keeps_each_of_25_holes():
+    centers = {(50 + 90 * i, 50 + 90 * j) for i in range(5) for j in range(5)}
+    holes = [[(x - 20, y - 20), (x + 20, y - 20), (x + 20, y + 20), (x - 20, y + 20)] for x, y in sorted(centers)]
+    domain = Domain.from_polygon([(0, 0), (500, 0), (500, 500), (0, 500)], holes=holes)
+    (inner,) = domain.inset(5)
+    assert len(inner.inner_boundaries) == 25
+    assert {(min(x for x, _ in h) + 25, min(y for _, y in h) + 25) for h in inner.inner_boundaries} == centers
+
+
+def test_chained_insets_reduce_all_four_edges():
+    domain = Domain.from_rectangle(1000, 1000, center=(500, 500))
+    for step in range(1, 11):
+        (domain,) = domain.inset(20)
+        inset = 20 * step
+        assert domain.bounds == Bounds2D(inset, 1000 - inset, inset, 1000 - inset)
+        assert domain.area_mm2 == (1000 - 2 * inset) ** 2

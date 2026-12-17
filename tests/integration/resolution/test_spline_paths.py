@@ -40,8 +40,8 @@ children:
     assert abs(spline1.feature.depth_mm - spline2.feature.depth_mm) < 0.01
 
 
-def test_spline_lowering_deterministic():
-    pml = """
+def _lower_curve(tolerance_mm):
+    pml = f"""
 Sheet:
   width: 400mm
   height: 400mm
@@ -52,7 +52,7 @@ children:
   - Spline:
       id: curve
       points: [[0.0, 0.0], [0.5, 0.5], [1.0, 1.0]]
-      tolerance: 0.1mm
+      tolerance: {tolerance_mm}mm
       children:
         - Engrave:
             depth: 1mm
@@ -72,10 +72,14 @@ children:
     points = spline_item.geometry.data["points"]
     assert spline_item.placement is not None
     cx, cy = spline_item.placement.center_xy_mm
-    assert len(points) > 3
+    assert spline_item.geometry.data["spline_source"] is True
+    assert abs(spline_item.geometry.data["spline_tolerance_mm"] - tolerance_mm) < 0.0001
+    return points, cx, cy
 
-    assert spline_item.geometry.data.get("spline_source") is True
-    assert abs(spline_item.geometry.data.get("spline_tolerance_mm", 0) - 0.1) < 0.01
+
+def test_spline_endpoints():
+    points, cx, cy = _lower_curve(0.1)
+    assert len(points) > 3
 
     first_abs = (points[0][0] + cx, points[0][1] + cy)
     last_abs = (points[-1][0] + cx, points[-1][1] + cy)
@@ -124,7 +128,7 @@ children:
     assert removal.hint_type == "engrave"
 
 
-def test_tool_diameter_does_not_invalidate():
+def test_repeated_spline_lowering_preserves_all_points():
     pml = """
 Sheet:
   width: 400mm
@@ -161,50 +165,6 @@ children:
 
 
 def test_tolerance_affects_resolution():
-    pml_coarse = """
-Sheet:
-  width: 400mm
-  height: 400mm
-  thickness: 19mm
-  margin: 0mm
-
-children:
-  - Spline:
-      id: curve
-      points: [[0.0, 0.0], [0.5, 0.5], [1.0, 1.0]]
-      tolerance: 1mm
-      children:
-        - Engrave:
-            depth: 1mm
-"""
-
-    pml_fine = """
-Sheet:
-  width: 400mm
-  height: 400mm
-  thickness: 19mm
-  margin: 0mm
-
-children:
-  - Spline:
-      id: curve
-      points: [[0.0, 0.0], [0.5, 0.5], [1.0, 1.0]]
-      tolerance: 0.01mm
-      children:
-        - Engrave:
-            depth: 1mm
-"""
-
-    ast_coarse = parse_pml_yaml(pml_coarse)
-    flat_coarse = resolve_layout(ast_coarse)
-    coarse_item = next(item for item in flat_coarse.items if item.shape_id == "curve")
-    assert coarse_item.geometry is not None
-    points_coarse = coarse_item.geometry.data["points"]
-
-    ast_fine = parse_pml_yaml(pml_fine)
-    flat_fine = resolve_layout(ast_fine)
-    fine_item = next(item for item in flat_fine.items if item.shape_id == "curve")
-    assert fine_item.geometry is not None
-    points_fine = fine_item.geometry.data["points"]
-
+    points_coarse, _, _ = _lower_curve(1)
+    points_fine, _, _ = _lower_curve(0.01)
     assert len(points_fine) > len(points_coarse)

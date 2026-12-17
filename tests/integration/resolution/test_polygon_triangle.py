@@ -5,10 +5,6 @@ from pml.yaml_parser import parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
 
 
-def approx_equal(a: float, b: float, tolerance: float = 0.01) -> bool:
-    return abs(a - b) < tolerance
-
-
 def test_polygon_parse_3_points():
     pml = """
 Sheet:
@@ -212,13 +208,13 @@ children:
         (0, half_height),
     ]
     for actual, expected in zip(points, expected_relative_points, strict=False):
-        assert approx_equal(actual[0], expected[0])
-        assert approx_equal(actual[1], expected[1])
+        assert abs(actual[0] - expected[0]) < 0.01
+        assert abs(actual[1] - expected[1]) < 0.01
 
     assert item.placement is not None
     cx, cy = item.placement.center_xy_mm
-    assert approx_equal(cx, 100.0)
-    assert approx_equal(cy, 100.0)
+    assert abs(cx - 100.0) < 0.01
+    assert abs(cy - 100.0) < 0.01
 
 
 def test_triangle_with_profile_child():
@@ -284,13 +280,13 @@ children:
         (0, half_height),
     ]
     for actual, expected in zip(points, expected_relative_points, strict=False):
-        assert approx_equal(actual[0], expected[0])
-        assert approx_equal(actual[1], expected[1])
+        assert abs(actual[0] - expected[0]) < 0.01
+        assert abs(actual[1] - expected[1]) < 0.01
 
     assert item.placement is not None
     cx, cy = item.placement.center_xy_mm
-    assert approx_equal(cx, 200.0)
-    assert approx_equal(cy, 200.0)
+    assert abs(cx - 200.0) < 0.01
+    assert abs(cy - 200.0) < 0.01
 
 
 def test_polygon_bounds_calculation():
@@ -318,5 +314,5 @@ children:
     item = flat.items[0]
     assert item.placement is not None
     cx, cy = item.placement.center_xy_mm
-    assert approx_equal(cx, 50.0)
-    assert approx_equal(cy, 45.0)
+    assert abs(cx - 50.0) < 0.01
+    assert abs(cy - 45.0) < 0.01

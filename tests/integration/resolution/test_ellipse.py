@@ -11,21 +11,7 @@ from pml.yaml_parser import parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
 
 
-def approx_equal(a: float, b: float, tolerance: float = 0.01) -> bool:
-    return abs(a - b) < tolerance
-
-
 class TestEllipseAST:
-    def test_ellipse_with_explicit_axes(self):
-        e = Ellipse(rx_mm=50.0, ry_mm=30.0)
-        assert e.rx_mm == 50.0
-        assert e.ry_mm == 30.0
-
-    def test_ellipse_defaults_none(self):
-        e = Ellipse()
-        assert e.rx_mm is None
-        assert e.ry_mm is None
-
     def test_ellipse_partial_axes_raises(self):
         with pytest.raises(ValueError, match="both rx and ry"):
             Ellipse(rx_mm=50.0)
@@ -53,14 +39,14 @@ class TestEllipsePoints:
         pts = ellipse_points(0.0, 0.0, rx, ry)
         for x, y in pts:
             val = (x / rx) ** 2 + (y / ry) ** 2
-            assert approx_equal(val, 1.0, tolerance=0.001)
+            assert abs(val - 1.0) < 0.001
 
     def test_degenerates_to_circle(self):
         r = 40.0
         pts = ellipse_points(0.0, 0.0, r, r)
         for x, y in pts:
             dist = math.sqrt(x**2 + y**2)
-            assert approx_equal(dist, r, tolerance=0.001)
+            assert abs(dist - r) < 0.001
 
     def test_center_offset(self):
         cx, cy = 100.0, 200.0
@@ -68,7 +54,7 @@ class TestEllipsePoints:
         pts = ellipse_points(cx, cy, rx, ry)
         for x, y in pts:
             val = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-            assert approx_equal(val, 1.0, tolerance=0.001)
+            assert abs(val - 1.0) < 0.001
 
 
 class TestEllipseParsing:
@@ -277,8 +263,8 @@ children:
         assert len(points) == 64
         xs = [p[0] for p in points]
         ys = [p[1] for p in points]
-        assert approx_equal(max(xs), 100.0, tolerance=0.1)
-        assert approx_equal(max(ys), 50.0, tolerance=0.1)
+        assert abs(max(xs) - 100.0) < 0.1
+        assert abs(max(ys) - 50.0) < 0.1
 
     def test_domain_propagation(self):
         pml = """
@@ -328,8 +314,8 @@ children:
         assert item.type == "Polygon"
         assert item.placement is not None
         cx, cy = item.placement.center_xy_mm
-        assert approx_equal(cx, 200.0)
-        assert approx_equal(cy, 150.0)
+        assert abs(cx - 200.0) < 0.01
+        assert abs(cy - 150.0) < 0.01
 
 
 class TestEllipseNesting:
@@ -338,7 +324,7 @@ class TestEllipseNesting:
 
         spec = PartSpec(name="oval", width_mm=100.0, height_mm=60.0, shape="Ellipse")
         expected = math.pi * 50.0 * 30.0
-        assert approx_equal(spec.area_mm2, expected, tolerance=0.1)
+        assert abs(spec.area_mm2 - expected) < 0.1
 
     def test_nesting_expander_discretizes(self):
         from nesting.template_expander import expand_part_to_items

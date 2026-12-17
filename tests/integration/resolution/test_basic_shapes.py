@@ -11,10 +11,6 @@ from pml.yaml_parser import parse_pml_yaml
 from resolution.layout_resolver import LayoutResolver, resolve_layout
 
 
-def approx_equal(a: float, b: float, tolerance: float = 0.01) -> bool:
-    return abs(a - b) < tolerance
-
-
 def test_circle_with_explicit_diameter():
     pml = """
 Sheet:
@@ -196,12 +192,12 @@ children:
     assert item.geometry is not None
     start = item.geometry.data["start"]
     end = item.geometry.data["end"]
-    assert approx_equal(cx, 200.0)
-    assert approx_equal(cy, 300.0)
-    assert approx_equal(start[0] + cx, 0.0)
-    assert approx_equal(start[1] + cy, 300.0)
-    assert approx_equal(end[0] + cx, 400.0)
-    assert approx_equal(end[1] + cy, 300.0)
+    assert abs(cx - 200.0) < 0.01
+    assert abs(cy - 300.0) < 0.01
+    assert abs(start[0] + cx - 0.0) < 0.01
+    assert abs(start[1] + cy - 300.0) < 0.01
+    assert abs(end[0] + cx - 400.0) < 0.01
+    assert abs(end[1] + cy - 300.0) < 0.01
     assert item.feature is not None
     assert item.feature.type == "engrave"
     assert item.feature.depth_mm == 1.5
@@ -234,10 +230,10 @@ children:
     assert item.geometry is not None
     start = item.geometry.data["start"]
     end = item.geometry.data["end"]
-    assert approx_equal(start[0] + cx, 200.0)
-    assert approx_equal(start[1] + cy, 0.0)
-    assert approx_equal(end[0] + cx, 200.0)
-    assert approx_equal(end[1] + cy, 600.0)
+    assert abs(start[0] + cx - 200.0) < 0.01
+    assert abs(start[1] + cy - 0.0) < 0.01
+    assert abs(end[0] + cx - 200.0) < 0.01
+    assert abs(end[1] + cy - 600.0) < 0.01
     assert item.feature is not None
     assert item.feature.depth_mm == 1.5
 
@@ -272,10 +268,10 @@ children:
     assert item.geometry is not None
     start = item.geometry.data["start"]
     end = item.geometry.data["end"]
-    assert approx_equal(start[0] + cx, 50.0)
-    assert approx_equal(start[1] + cy, 300.0)
-    assert approx_equal(end[0] + cx, 350.0)
-    assert approx_equal(end[1] + cy, 300.0)
+    assert abs(start[0] + cx - 50.0) < 0.01
+    assert abs(start[1] + cy - 300.0) < 0.01
+    assert abs(end[0] + cx - 350.0) < 0.01
+    assert abs(end[1] + cy - 300.0) < 0.01
     assert item.feature is not None
     assert item.feature.depth_mm == 1.5
 

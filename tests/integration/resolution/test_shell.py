@@ -1,8 +1,5 @@
-import math
-
 import pytest
 
-from domains.domain import Domain
 from pml.yaml_parser import PMLParseError, parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
 
@@ -15,36 +12,6 @@ def _resolve(pml: str):
 
 def _items_by_prefix(items, prefix):
     return [i for i in items if i.shape_id and i.shape_id.startswith(prefix)]
-
-
-class TestShellDomainFactories:
-    def test_from_circle_basic(self):
-        d = Domain.from_circle(100.0)
-        expected_area = math.pi * 50**2
-        assert abs(d.area_mm2 - expected_area) / expected_area < 0.01
-
-    def test_from_circle_custom_segments(self):
-        d = Domain.from_circle(100.0, segments=16)
-        assert len(d.outer_boundary) == 16
-
-    def test_from_circle_with_center(self):
-        d = Domain.from_circle(100.0, center=(200.0, 300.0))
-        cx, cy = d.centroid
-        assert abs(cx - 200.0) < 1.0
-        assert abs(cy - 300.0) < 1.0
-
-    def test_from_rounded_rect_basic(self):
-        d = Domain.from_rounded_rect(200.0, 100.0, 10.0)
-        assert d.area_mm2 < 200.0 * 100.0
-        assert d.area_mm2 > 190.0 * 90.0
-
-    def test_from_rounded_rect_selective_corners(self):
-        d = Domain.from_rounded_rect(200.0, 100.0, 10.0, corners=("tl", "tr"))
-        assert d.area_mm2 > 0
-
-    def test_from_rounded_rect_zero_radius(self):
-        d = Domain.from_rounded_rect(200.0, 100.0, 0.0)
-        assert abs(d.area_mm2 - 200.0 * 100.0) < 1.0
 
 
 class TestShellPMLParsing:

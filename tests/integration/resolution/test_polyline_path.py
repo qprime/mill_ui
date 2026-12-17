@@ -1,5 +1,6 @@
+import pytest
+
 from pml.yaml_formatter import format_pml_yaml
-from pml.yaml_parser import PMLParseError as ParseError
 from pml.yaml_parser import parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
 
@@ -150,130 +151,29 @@ children:
     assert abs(cy - 180.0) < 0.01
 
 
-def test_polyline_error_out_of_range_x_negative():
-    pml = """
-Sheet:
-  width: 400mm
-  height: 400mm
-  thickness: 19mm
-  margin: 0mm
-
+@pytest.mark.parametrize(
+    ("points", "message"),
+    [
+        pytest.param("[[-0.1, 0.5], [1, 0.5]]", "Point 0 x-coordinate -0.1 out of range", id="x-low"),
+        pytest.param("[[0.5, 0.5], [1.1, 0.5]]", "Point 1 x-coordinate 1.1 out of range", id="x-high"),
+        pytest.param("[[0.5, -0.1], [0.5, 1]]", "Point 0 y-coordinate -0.1 out of range", id="y-low"),
+        pytest.param("[[0.5, 0.5], [0.5, 1.1]]", "Point 1 y-coordinate 1.1 out of range", id="y-high"),
+        pytest.param("[[0.5, 0.5]]", "at least 2 points, got 1", id="single"),
+    ],
+)
+def test_polyline_parse_error(points, message):
+    pml = f"""
+Sheet: {{width: 400mm, height: 400mm, thickness: 19mm, margin: 0mm}}
 children:
   - Polyline:
       id: bad
-      points: [[-0.1, 0.5], [1.0, 0.5]]
+      points: {points}
       children:
-        - Engrave:
-            depth: 1mm
+        - Engrave: {{depth: 1mm}}
 """
-
-    try:
-        ast = parse_pml_yaml(pml)
-
-        resolve_layout(ast)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "out of range" in str(e).lower()
-
-
-def test_polyline_error_out_of_range_x_over_one():
-    pml = """
-Sheet:
-  width: 400mm
-  height: 400mm
-  thickness: 19mm
-  margin: 0mm
-
-children:
-  - Polyline:
-      id: bad
-      points: [[0.5, 0.5], [1.1, 0.5]]
-      children:
-        - Engrave:
-            depth: 1mm
-"""
-
-    try:
-        ast = parse_pml_yaml(pml)
-        resolve_layout(ast)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "out of range" in str(e).lower()
-
-
-def test_polyline_error_out_of_range_y_negative():
-    pml = """
-Sheet:
-  width: 400mm
-  height: 400mm
-  thickness: 19mm
-  margin: 0mm
-
-children:
-  - Polyline:
-      id: bad
-      points: [[0.5, -0.1], [0.5, 1.0]]
-      children:
-        - Engrave:
-            depth: 1mm
-"""
-
-    try:
-        ast = parse_pml_yaml(pml)
-        resolve_layout(ast)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "out of range" in str(e).lower()
-
-
-def test_polyline_error_out_of_range_y_over_one():
-    pml = """
-Sheet:
-  width: 400mm
-  height: 400mm
-  thickness: 19mm
-  margin: 0mm
-
-children:
-  - Polyline:
-      id: bad
-      points: [[0.5, 0.5], [0.5, 1.1]]
-      children:
-        - Engrave:
-            depth: 1mm
-"""
-
-    try:
-        ast = parse_pml_yaml(pml)
-        resolve_layout(ast)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "out of range" in str(e).lower()
-
-
-def test_polyline_error_single_point():
-    pml = """
-Sheet:
-  width: 400mm
-  height: 400mm
-  thickness: 19mm
-  margin: 0mm
-
-children:
-  - Polyline:
-      id: bad
-      points: [[0.5, 0.5]]
-      children:
-        - Engrave:
-            depth: 1mm
-"""
-
-    try:
-        ast = parse_pml_yaml(pml)
-        resolve_layout(ast)
-        raise AssertionError("Should have raised ValueError or ParseError")
-    except (ValueError, ParseError) as e:
-        assert "2 points" in str(e).lower() or "at least 2" in str(e).lower()
+    with pytest.raises(ValueError) as error:
+        parse_pml_yaml(pml)
+    assert message in str(error.value)
 
 
 def test_polyline_roundtrip_preserves_coordinates():

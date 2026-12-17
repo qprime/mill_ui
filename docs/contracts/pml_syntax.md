@@ -135,6 +135,10 @@ children:                           # Required - list of child nodes
   - Circle: {...}
 ```
 
+### Sheet safety dimensions
+
+Use finite numbers or millimeter dimensions for `safe_z` and `min_web`. The parser rejects booleans, explicit nulls and non-finite values. Omit a field to use its default. Minimum web thickness can be zero. Retract height must be strictly positive.
+
 ### Retract Height (`safe_z`)
 
 `safe_z` is the height above the stock top (Z0) that the tool lifts to between cuts. Rapids run at this height, and each cut entry feeds down from it. Set it when something taller than the stock sits in the cut area, such as a clamp or fixture inside the margin. It must be > 0.
@@ -523,6 +527,8 @@ Window-pane style division:
 ### Generators
 
 #### Profile
+
+A `Profile` generator requires `side`. An attached `feature` with `type: profile` may omit it and defaults to outside compensation at machining intent. Both forms accept only `outside`, `inside` or `on` when the key is present. Parsing fails at the side field for any other value, including null. Use `on` explicitly for an uncompensated path.
 
 Cut around shape boundary:
 
@@ -1275,6 +1281,8 @@ Grid of holes:
 ```
 
 #### MeasurementEdge
+
+For both `MeasurementEdge` and `MeasurementGrid`, an explicit spacing overrides the corresponding preset. Metric uses 1 and 10 mm, imperial uses 1.5875 and 25.4 mm, and custom requires both intervals. Each interval must be finite and positive. Major ticks appear independently of the minor spacing. Where both coincide, only the major mark is engraved. Setting `minor_ticks: false` leaves all major marks. Label values use millimeters, including fractional values. With imperial spacing, a label interval of two and a start of zero, successive labeled distances are 0, 50.8, 101.6 mm and so on.
 
 Ruler marks on edges:
 

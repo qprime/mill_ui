@@ -653,6 +653,14 @@ def _parse_feeds_override(data: dict | None, path: str = "") -> FeedsOverride | 
         raise PMLParseError(f"Invalid feeds_override: {e}", path) from e
 
 
+def _parse_profile_side(value: Any, path: str) -> str:
+    if not isinstance(value, str) or value not in ("outside", "inside", "on"):
+        raise PMLParseError(
+            f"Profile side must be outside, inside or on, got {value!r} (PM-10 violation)", f"{path}.side"
+        )
+    return value
+
+
 def _parse_face(raw: Any, path: str) -> str:
     if raw is None:
         return "front"
@@ -734,10 +742,14 @@ def parse_feature(data: dict, path: str = "", sheet_thickness_mm: float = 0.0) -
             f"dogbone must be true, false or a mapping, got {dogbone_raw!r} (PM-18 violation)", f"{path}.dogbone"
         )
 
+    side = data.get("side")
+    if feature_type == "profile" and "side" in data:
+        side = _parse_profile_side(side, path)
+
     return Feature(
         type=feature_type,
         depth_mm=depth_mm,
-        side=data.get("side"),
+        side=side,
         face=face,
         is_through=is_through,
         corner_cleanup_tool_diameter_mm=parse_dimension(data["corner_cleanup"]) if "corner_cleanup" in data else None,
@@ -1788,7 +1800,7 @@ def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-ty
     elif node_type == "Profile":
         depth = parse_dimension_or_through(node_data.get("depth", "through"))
         return ProfileGen(
-            side=_require(node_data, "side", f"{path}.Profile"),
+            side=_parse_profile_side(_require(node_data, "side", f"{path}.Profile"), f"{path}.Profile"),
             depth=depth,
             tab_count=node_data.get("tab_count"),
             tab_height_mm=parse_dimension(node_data["tab_height"]) if "tab_height" in node_data else None,
@@ -2022,7 +2034,7 @@ def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-ty
         )
 
     elif node_type == "MeasurementGrid":
-        fields = parse_measurement_fields(node_data, parse_dimension)
+        fields = parse_measurement_fields(node_data, parse_dimension, _ruler_spacing, f"{path}.{node_type}")
         return MeasurementGridGen(
             depth_mm=parse_dimension(node_data.get("depth", "0.5mm")),
             **fields,
@@ -2030,7 +2042,7 @@ def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-ty
 
     elif node_type == "MeasurementEdge":
         edges = tuple(_require(node_data, "edges", f"{path}.MeasurementEdge"))
-        fields = parse_measurement_fields(node_data, parse_dimension)
+        fields = parse_measurement_fields(node_data, parse_dimension, _ruler_spacing, f"{path}.{node_type}")
         return MeasurementEdgeGen(
             edges=edges,
             depth_mm=parse_dimension(node_data.get("depth", "0.3mm")),
@@ -2273,6 +2285,26 @@ def bind_template_components(body: Any, definitions: dict[str, Any]) -> Any:
     return _bind_component_uses(body, _parse_components(definitions))
 
 
+def _finite_dimension(value: Any, field: str, path: str = "Sheet") -> float:
+    message = f"{path} {field} must be a finite dimension, got {value!r}"
+    if isinstance(value, bool):
+        raise PMLParseError(message, path)
+    try:
+        dimension = parse_dimension(value)
+    except (ValueError, OverflowError) as exc:
+        raise PMLParseError(message, path) from exc
+    if not math.isfinite(dimension):
+        raise PMLParseError(message, path)
+    return dimension
+
+
+def _ruler_spacing(value: Any, field: str, path: str) -> float:
+    spacing = _finite_dimension(value, field, path)
+    if spacing <= 0:
+        raise PMLParseError(f"{field} must be positive, got {value!r} (GN-11 violation)", path)
+    return spacing
+
+
 def _parse_sheet_dimension(sheet: dict, axis: str, margin_mm: float) -> float:
     candidates = []
     for key in (f"working_{axis}", f"physical_{axis}", axis):
@@ -2317,11 +2349,13 @@ def parse_pml_yaml(source: str) -> CompositionalLayoutAST:
     width_mm = _parse_sheet_dimension(sheet_block, "width", margin_mm)
     height_mm = _parse_sheet_dimension(sheet_block, "height", margin_mm)
 
-    min_web_mm = parse_dimension(sheet_block["min_web"]) if "min_web" in sheet_block else DEFAULT_MIN_WEB_MM
+    min_web_mm = (
+        _finite_dimension(sheet_block["min_web"], "min_web") if "min_web" in sheet_block else DEFAULT_MIN_WEB_MM
+    )
     if min_web_mm < 0.0:
         raise PMLParseError(f"Sheet min_web must be >= 0, got {min_web_mm}", "Sheet")
 
-    safe_z_mm = parse_dimension(sheet_block["safe_z"]) if "safe_z" in sheet_block else None
+    safe_z_mm = _finite_dimension(sheet_block["safe_z"], "safe_z") if "safe_z" in sheet_block else None
     if safe_z_mm is not None and safe_z_mm <= 0.0:
         raise PMLParseError(f"Sheet safe_z must be > 0, got {safe_z_mm}", "Sheet")
 

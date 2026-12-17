@@ -82,21 +82,15 @@ def require_single_inset_domain(
 
 
 def resolve_minor_spacing(unit: str, minor_spacing_mm: float | None) -> float:
-    if unit == "metric":
-        return 1.0
-    elif unit == "imperial":
-        return 25.4 / 16
-    else:
-        return minor_spacing_mm or 1.0
+    if minor_spacing_mm is not None:
+        return minor_spacing_mm
+    return 25.4 / 16 if unit == "imperial" else 1.0
 
 
 def resolve_major_spacing(unit: str, major_spacing_mm: float | None) -> float:
-    if unit == "metric":
-        return 10.0
-    elif unit == "imperial":
-        return 25.4
-    else:
-        return major_spacing_mm or 10.0
+    if major_spacing_mm is not None:
+        return major_spacing_mm
+    return 25.4 if unit == "imperial" else 10.0
 
 
 __all__ = [

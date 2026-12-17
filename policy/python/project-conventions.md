@@ -127,7 +127,7 @@ The rule: diagram path bakes transforms into shape coordinates during IR generat
 
 ## PML Round-Trip Convention
 
-Every field must survive `parse → format → parse` with an equal AST. The [compositional parser tests](../../tests/test_compositional_pml.py) check this against a [test-owned corpus](../../tests/fixtures/pml_round_trip/) and targeted field cases. See the [semantic equivalence invariant](../../docs/invariants/pipeline.md#semantic-equivalence).
+Every field must survive `parse → format → parse` with an equal AST. The [compositional parser tests](../../tests/integration/pml/test_compositional_pml.py) check this against a [test-owned corpus](../../tests/fixtures/pml_round_trip/) and targeted field cases. See the [semantic equivalence invariant](../../docs/invariants/pipeline.md#semantic-equivalence).
 
 - Formatter emits only non-default fields (e.g., dogbone omitted when all defaults)
 - Parser accepts both detailed and simplified forms; formatter emits simplest valid form

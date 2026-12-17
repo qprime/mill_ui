@@ -1,0 +1,2 @@
+# Compiler output is G-code. Keep it visible in code reviews.
+recipes/**/output/*.nc linguist-language=G-code -linguist-detectable

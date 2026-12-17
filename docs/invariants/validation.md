@@ -185,3 +185,7 @@ For inside features:
 SVG path dimension assertions use the shared SVG path parser, including arc
 commands, with 0.001mm curve flattening tolerance. Arc radii, flags and angles
 are parameters, never XY coordinates in a path bounding box.
+
+## Regression metrics
+
+For each compared metric, a non-finite numeric value in the current result or reference fails the comparison before applying tolerance or set rules. Report the source and metric path, including the index for a numeric list.

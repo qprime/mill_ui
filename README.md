@@ -1,8 +1,12 @@
 # mill_ui
 
+[Explore 11 recipes and their blueprints](https://qprime.github.io/mill_ui/) · [Engineering decisions and techniques](https://qprime.github.io/mill_ui/#engineering)
+
 Most CAM systems begin with a drawing and a series of toolpath decisions made in a GUI. `mill_ui` begins with a description of what you want to build.
 
-It is a compiler-style CAM system that turns declarative panel layouts into validated G-code and blueprints. You describe the profiles, pockets, joinery, and assemblies you want; the pipeline handles layout resolution, toolpath generation, and validation.
+The compiler turns declarative panel layouts into validated G-code and blueprints. [Python](src/python/cam/native/core.py) passes geometry and tool settings through [pybind11](src/cpp/bindings/py/cam_native_pybind.cpp) to the [C++20 toolpath planner](src/cpp/algo/plan_2d.cpp).
+
+For a small example, compare the [box recipe](recipes/assemblies/finger_jointed_box/finger_jointed_box.pml.yml) with its [five-panel blueprint](recipes/assemblies/finger_jointed_box/output/finger_jointed_box.svg). The `.nc` files in the [output directory](recipes/assemblies/finger_jointed_box/output/) are generated G-code.
 
 ## Why
 
@@ -31,7 +35,7 @@ These are the design decisions that distinguish mill_ui from conventional CAM so
 
 ## Quick Start
 
-Requires Python 3.12+, CMake, and a C++20 compiler.
+Requires Python 3.12+, CMake 3.21 or newer and a C++20 compiler. For development, start with the [verification setup](docs/workflows/testing.md#verify-a-checkout).
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -254,22 +258,13 @@ The [recipe output contract](docs/contracts/recipe_outputs.md) covers regenerati
 
 ## Tests
 
-From the repository root, install the development extra in your virtual environment. It includes the native build dependency from Quick Start.
+Follow the [Linux verification setup](docs/workflows/testing.md#verify-a-checkout) for development. It installs the constrained development dependencies and builds the native extension. From the root of the activated checkout run the same command as GitHub Actions.
 
 ```bash
-.venv/bin/python -m pip install -e '.[dev]'
+python tools/verify.py
 ```
 
-Use the repository wrappers for tests, lint, and type checks. The recipe gate runs through the CLI.
-
-```bash
-.venv/bin/python tools/run_tests.py                          # full suite
-.venv/bin/python tools/run_tests.py tests/test_compositional_pml.py  # compositional PML
-.venv/bin/python tools/run_tests.py -k finger_joint          # keyword filter
-.venv/bin/python tools/run_ruff.py                           # lint
-.venv/bin/python tools/run_mypy.py                           # type check
-python -m cli.recipes                                        # recipe gate
-```
+Inspect the new decision under `build/verification/`. The command checks the default and shipped selections separately, native tests, recipes and the required static and sanitizer checks. Use [focused commands](docs/workflows/implement.md#verify-a-change) during diagnosis. Keep the [area plans and reviewed case selections](docs/workflows/testing.md) current when changing behavior.
 
 ## Building the Native Backend
 

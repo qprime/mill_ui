@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from enum import Enum
 from typing import Any
 
@@ -154,17 +155,7 @@ def pack_sheets(
 
     for spec, count in remaining_by_spec.values():
         if count > 0:
-            unplaced.append(
-                PartSpec(
-                    name=spec.name,
-                    width_mm=spec.width_mm,
-                    height_mm=spec.height_mm,
-                    quantity=count,
-                    template=spec.template,
-                    template_params=spec.template_params,
-                    allow_rotation=spec.allow_rotation,
-                )
-            )
+            unplaced.append(replace(spec, quantity=count))
 
     return NestingResult(
         sheets=tuple(sheets),

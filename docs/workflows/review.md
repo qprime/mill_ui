@@ -8,4 +8,4 @@
 
 ## Closeout
 
-Summarize the outcome, checks run, and any outstanding integration or hardware evidence. Keep the commit scoped to the task and include affected specifications and generated outputs. When closing a tracked issue, link the implementation and verification evidence once its acceptance criteria are met.
+Summarize the outcome, checks run, and any outstanding integration or hardware evidence. Keep the commit scoped to the task and include affected specifications and generated outputs. Before closing a tracked issue, [reconcile the plan and results](testing.md#accept-a-revision). Include the commit SHA, verification results, any retired protections and outstanding limitations.

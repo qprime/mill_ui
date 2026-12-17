@@ -7,9 +7,9 @@ and a small set of explicit flags to pytest.
 
 Examples:
     python tools/run_tests.py
-    python tools/run_tests.py tests/test_basic_shapes.py
+    python tools/run_tests.py tests/integration/resolution/test_basic_shapes.py
     python tools/run_tests.py -k finger_joint
-    python tools/run_tests.py tests/test_assembly_beam_integration.py -x -q
+    python tools/run_tests.py tests/integration/assembly -x -q
 """
 
 from __future__ import annotations

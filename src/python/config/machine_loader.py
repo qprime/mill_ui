@@ -145,6 +145,9 @@ class MachineDefaults:
     ramp_angle_deg: float = 3.0
 
     def __post_init__(self):
+        height = self.safe_z_mm
+        if isinstance(height, bool) or not isinstance(height, (int, float)) or not math.isfinite(height) or height <= 0:
+            raise ValueError(f"MachineDefaults: safe_z_mm must be finite and > 0, got {height!r}")
         if self.park_z_mm is not None and (not math.isfinite(self.park_z_mm) or self.park_z_mm < self.safe_z_mm):
             raise ValueError(
                 f"MachineDefaults: park_z_mm must be finite and >= safe_z_mm ({self.safe_z_mm}), got {self.park_z_mm}"
@@ -356,6 +359,15 @@ def build_tool_db(
     return result
 
 
+def _machine_retract_height(value: Any) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"MachineDefaults: safe_z_mm must be numeric, got {value!r}")
+    try:
+        return float(value)
+    except (ValueError, OverflowError) as error:
+        raise ValueError(f"MachineDefaults: safe_z_mm must be numeric, got {value!r}") from error
+
+
 def load_cnc_machine(path: Path | str) -> MachineConfig:
     path = Path(path)
     yaml = YAML(typ="safe")
@@ -416,7 +428,7 @@ def load_cnc_machine(path: Path | str) -> MachineConfig:
         )
 
     defaults = MachineDefaults(
-        safe_z_mm=float(defaults_data.get("safe_z_mm", 5.0)),
+        safe_z_mm=_machine_retract_height(defaults_data.get("safe_z_mm", 5.0)),
         park_z_mm=float(defaults_data["park_z_mm"]) if defaults_data.get("park_z_mm") is not None else None,
         ramp_angle_deg=float(defaults_data.get("ramp_angle_deg", 3.0)),
     )

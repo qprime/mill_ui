@@ -16,13 +16,15 @@
 - Keep machining features expressible in [PML](docs/contracts/pml_syntax.md). Author layouts and nesting jobs through their [normal project workflows](docs/tasks.md#author-and-review-a-job).
 - Preserve the `LayoutAST → RemovalIntent → Planner` boundary. Keep machining intent in the semantic layer and computed toolpath geometry in the planner.
 - Make the smallest complete change through the normal entry points. Update the owning specification or invariant when behavior changes. Review and commit regenerated recipe artifacts with any change that affects them. [Recipe output rules](docs/contracts/recipe_outputs.md#the-rule)
-- Update the architecture map in the same change when code ownership or a handoff changes. Use the [verification workflow](docs/workflows/implement.md#verify-a-change) for affected checks.
+- Update the architecture map in the same change when code ownership or a handoff changes. Follow the [test plan](docs/workflows/testing.md) before changing tests. Update affected observations, ownership and reviewed case IDs with the change. Retire duplicate checks and unused fixtures in the same commit.
+- After every completed change run `python tools/verify.py` from the root using the [Linux setup](docs/workflows/testing.md#verify-a-checkout). Inspect the fresh decision and compare CI for the pushed commit. Record missing evidence and failures in the issue.
 - Use local compilation, artifact checks, and simulation for verification. Physical machine motion requires explicit operator authorization.
 
 ## Development workflows
 
 - [Specify a change](docs/workflows/specify.md)
 - [Implement a change](docs/workflows/implement.md)
+- [Maintain the test plan](docs/workflows/testing.md)
 - [Build and verify](docs/workflows/implement.md#verify-a-change)
 - [Diagnose and measure](docs/workflows/diagnose-and-measure.md)
 - [Review and close out a change](docs/workflows/review.md)

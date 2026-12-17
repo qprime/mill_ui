@@ -119,6 +119,8 @@ Sheet:
   thickness: 19mm    # Material thickness
 ```
 
+When the sheet limit is reached, the nesting API returns the outstanding quantity of each unplaced part with its original shape, geometry, template, rotation policy and holding instructions. A retry can use the returned part specifications directly.
+
 **Common stock sheet sizes:**
 - Full sheet (4' x 8'): `1220mm x 2440mm`
 - Half sheet (4' x 4'): `1220mm x 1220mm`

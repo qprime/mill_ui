@@ -106,7 +106,7 @@ Plot input and output-directory errors exit with code `1`. Plot design rejection
 
 ## Modal Commands
 
-G0, G1, G2, G3 are modal—they persist until changed:
+G0, G1, G2 and G3 persist until changed. Include coordinate-only blocks in motion counts, distances, cutting depths and bounds. Feed-only blocks and text in comments do not move the cutter.
 
 ```gcode
 G0 X0 Y0      ; rapid

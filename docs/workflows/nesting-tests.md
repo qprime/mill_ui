@@ -1,0 +1,13 @@
+# Nesting test plan
+
+Use [NS-1–14](../invariants/nesting.md), [job syntax](../contracts/nest_syntax.md) and the [coverage workflow](testing.md). The groups below include private helpers observed through their callers.
+
+| Requirement | Observation and owner |
+| --- | --- |
+| nesting.job | [Types](../../tests/component/nesting/test_nesting_types.py) cover the 55 definitions in types, including effective dimensions, identities, serialization, area and usable stock. [Parser](../../tests/component/nesting/test_nest_parser.py) owns authored input. [API](../../tests/integration/nesting/test_nesting_api.py) exercises api (5) including invalid format, invalid strategy, disabled validation and the refusal to generate a layout after failed validation. |
+| nesting.place | [Guillotine](../../tests/component/nesting/test_guillotine.py) (5) and [MaxRects](../../tests/component/nesting/test_maxrects.py) (8) check splits, heuristics and placement. [Packing](../../tests/integration/nesting/test_sheet_packer.py) exercises sheet_packer (4) with exact fit, quarter-turn-only fit and forbidden turns, zero, oversized and mixed quantities. [Stock exhaustion](../../tests/integration/nesting/test_stock_limit.py) checks shape and holding through retry. |
+| nesting.clearance | For both strategies reconstruct the 37 nominal door rectangles from the order and reported centers and orientations. Check the sorted multiset of line and instance IDs, a 10 mm stock margin and at least 6 mm pair separation. No specific equivalent arrangement is required. Separately fit four 100 by 60 parts in 205 by 125 usable stock with 3 mm kerf and 2 mm extra gap. [Validation](../../tests/component/nesting/test_nesting_validation.py) (10) and [waste](../../tests/component/nesting/test_waste_decomposition.py) (14) cover invalid placements, boundaries and residual regions. |
+| nesting.expand | [Expansion](../../tests/integration/nesting/test_template_expander.py) (7) and [layout](../../tests/integration/nesting/test_layout_generator.py) (2) cover local coordinates, shape rotation, templates, holding and unique features. The API checks actual cutter clearance at the working-area boundary. |
+| nesting.job_output | [Nested machining](../../tests/system/nesting/test_nesting_e2e.py) checks part IDs and profiles across all sheets, the shaker pocket, and actual simulated plunge and XY feed on each pass. [Product orders](../../tests/system/nesting/test_product_orders.py) owns CLI line identity, dependencies, replay and failure without partial output. |
+
+For negative controls, duplicate an instance ID or superimpose two placements after packing. Both faults must fail even though nominal areas, sheet counts and overall utilization are unchanged.

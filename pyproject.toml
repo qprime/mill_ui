@@ -21,6 +21,8 @@ dev = [
     "mill_ui[native]",
     "pytest>=7.0",
     "pytest-cov",
+    "svgelements==1.9.6",
+    "pylint",
     "cairosvg>=2.7.0",
     "ruff",
     "mypy",
@@ -38,7 +40,7 @@ templates = ["*.pml.yml", "catalog.yml", "demo/*.yml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "tools"]
 addopts = "--cov=. --cov-branch --cov-report=term-missing:skip-covered --no-cov-on-fail -m 'not shipped_configuration'"
 markers = ["shipped_configuration: explicit integration checks of the repository machine/tool/preset files"]
 

@@ -33,9 +33,9 @@ MIN_NEST_UTILIZATION = 0.3
 REGEN_HINT = "run `python -m cli.recipes --regen`"
 
 
-def _changed_line_count(committed: str, generated: str) -> tuple[int, int, int]:
-    committed_lines = committed.split("\n")
-    generated_lines = generated.split("\n")
+def _changed_line_count(committed: bytes, generated: bytes) -> tuple[int, int, int]:
+    committed_lines = committed.split(b"\n")
+    generated_lines = generated.split(b"\n")
     changed = sum(1 for c, g in zip(committed_lines, generated_lines, strict=False) if c != g)
     changed += abs(len(committed_lines) - len(generated_lines))
     return changed, len(generated_lines), len(committed_lines)
@@ -52,10 +52,10 @@ def compare_output_dirs(committed: Path, generated: Path) -> list[str]:
     diffs += [f"File no longer generated: {name}" for name in sorted(committed_names - generated_names)]
 
     for name in sorted(committed_names & generated_names):
-        committed_text = (committed / name).read_text(encoding="utf-8")
-        generated_text = (generated / name).read_text(encoding="utf-8")
-        if committed_text != generated_text:
-            changed, generated_count, committed_count = _changed_line_count(committed_text, generated_text)
+        committed_bytes = (committed / name).read_bytes()
+        generated_bytes = (generated / name).read_bytes()
+        if committed_bytes != generated_bytes:
+            changed, generated_count, committed_count = _changed_line_count(committed_bytes, generated_bytes)
             diffs.append(
                 f"{name} differs: {changed} lines changed ({generated_count} generated vs {committed_count} committed)"
             )

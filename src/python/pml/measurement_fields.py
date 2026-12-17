@@ -37,11 +37,15 @@ MEASUREMENT_FORMAT_DEFAULTS = {
 }
 
 
-def parse_measurement_fields(node_data: dict, parse_dimension) -> dict[str, Any]:
+def parse_measurement_fields(node_data: dict, parse_dimension, parse_spacing, path: str) -> dict[str, Any]:
     return {
         "unit": node_data.get("unit", "metric"),
-        "minor_spacing_mm": parse_dimension(node_data["minor_spacing"]) if "minor_spacing" in node_data else None,
-        "major_spacing_mm": parse_dimension(node_data["major_spacing"]) if "major_spacing" in node_data else None,
+        "minor_spacing_mm": parse_spacing(node_data["minor_spacing"], "minor_spacing", path)
+        if "minor_spacing" in node_data
+        else None,
+        "major_spacing_mm": parse_spacing(node_data["major_spacing"], "major_spacing", path)
+        if "major_spacing" in node_data
+        else None,
         "minor_length_mm": parse_dimension(node_data.get("minor_length", MEASUREMENT_DEFAULTS["minor_length"])),
         "major_length_mm": parse_dimension(node_data.get("major_length", MEASUREMENT_DEFAULTS["major_length"])),
         "minor_ticks": node_data.get("minor_ticks", MEASUREMENT_DEFAULTS["minor_ticks"]),

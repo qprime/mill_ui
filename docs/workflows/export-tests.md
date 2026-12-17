@@ -1,0 +1,10 @@
+# Diagram and export test plan
+
+Use [SVG-1–13](../invariants/svg.md), the [planning plan](planning-tests.md) and [coverage workflow](testing.md).
+
+| Requirement | Observation and owner |
+| --- | --- |
+| diagram.structure | [Layout adapter](../../tests/integration/export/test_layoutast_to_ir.py) exercises layoutast_to_ir (37) and the [renderer](../../tests/component/diagram/test_diagram_render.py) checks diagram (6), shapes (8), dimensions (15), geometry (1) and render_svg (25). Check shape and feature dispatch, layers, conversion of work coordinates, dimensions, rails, fills, notes, escaping, empty inputs and theme changes. Machine outline conversion is also covered by configuration cases. |
+| export.geometry | [Blueprint](../../tests/integration/export/test_blueprint_export.py) owns the SVG and PDF entry points, margins, labels, holes, edge depths, mirrored setups and determinism. A single tracked shaker reference constrains the interaction of the frame, recess, annotations and theme. Compare canonical XML and fail on absence. The simple profile is checked numerically below. Check the PDF signature, trailer and cross-reference offset, including compressed objects. |
+| export.registration | [Coordinates](../../tests/integration/export/test_preview_coordinates.py) exercise both origins and the same part as an authored rectangle and a quarter-turned placement. A 10 mm margin shifts center (60,45) to (70,55). Compare the 80 by 30 outline, label, dimensions, 1.5875 mm cutter offset, milling feed extrema, pen entry, ordered pen polyline and SVG transform. A 1 mm horizontal shift in otherwise valid XML must fail. [Plot CLI](../../src/python/cli/mill.py) checks selection and error reporting through plot (5), blueprint_plot (4) and pen_svg (1). |
+| export.validation | [Metric extraction](../../tests/component/diagram/test_svg_metrics.py) (25) and [invariants](../../tests/component/diagram/test_svg_invariants.py) (12) exercise generated and synthetic artifacts, file/content equivalence, XML and viewBox errors, open and closed contours, dimension text, curve bounds and missing layers. |

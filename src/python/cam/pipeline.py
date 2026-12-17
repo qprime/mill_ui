@@ -43,6 +43,7 @@ from config.machine_loader import (
 from core.constants import BACK_SVG_SUFFIX, FeatureType
 from ir.removal_intent import RemovalIntent
 from layout_ast.layout import LayoutAST
+from validation.core import ValidationResult
 from validation.removal_checks import (
     check_back_face_support,
     check_cross_face_web,
@@ -193,6 +194,7 @@ def _plan_and_emit_face(
     errors: list[str],
     warnings: list[str],
     face: str,
+    semantic_errors: bool,
 ) -> FaceOutput:
     hints_start = time.perf_counter()
     planner_input = prepare_face_input(ast, intents, kerf_mm=kerf_mm, warnings=warnings)
@@ -217,7 +219,7 @@ def _plan_and_emit_face(
     warnings.extend(issue.message for issue in physical_bounds.warnings)
     collisions = verify_layout_cutting_clearance(passes, planner_input, ast, intents)
     errors.extend(collision.message for collision in collisions)
-    blocked = bool(planner_errors) or bool(physical_bounds.errors) or bool(collisions)
+    blocked = semantic_errors or bool(planner_errors) or bool(physical_bounds.errors) or bool(collisions)
     if planner_input.keepouts:
         keepout_dicts = [k.to_dict() for k in planner_input.keepouts]
         for _, group in groups:
@@ -285,6 +287,45 @@ def _plan_and_emit_face(
     )
 
 
+def _check_setup(
+    intents: list[RemovalIntent],
+    *,
+    thickness_mm: float,
+    kerf_mm: float,
+    tools: Sequence[ToolSelection],
+) -> ValidationResult:
+    result = ValidationResult()
+
+    def collect(check: ValidationResult) -> None:
+        result.errors.extend(check.errors)
+        result.warnings.extend(check.warnings)
+
+    non_surface_intents = [i for i in intents if "surface_pass_" not in i.region_id]
+    engrave_diameter = max(
+        (
+            pick_tool_for_engrave(tools_for_role(tools, "engrave", intent.tool_name, intent.depth_mm())).diameter
+            for intent in non_surface_intents
+            if intent.hint_type == FeatureType.ENGRAVE
+        ),
+        default=None,
+    )
+    collect(check_overlap(non_surface_intents, engrave_tool_diameter_mm=engrave_diameter))
+    v_tools = tools.parameters.get("vcarve", {}).values() if isinstance(tools, ToolCatalog) else tools
+    v_angles: list[float] | None = [
+        float(t.v_angle_deg) for t in v_tools if t.kind == "v" and t.v_angle_deg is not None
+    ] or None
+
+    for intent in intents:
+        collect(check_depth_feasibility(intent, thickness_mm))
+        if intent.depth_profile.mode == "heightfield":
+            collect(check_heightfield(intent, thickness_mm))
+        collect(check_edge_feature(intent, thickness_mm, available_v_angles=v_angles))
+        collect(check_back_face_support(intent))
+
+    collect(check_toolpath_clearance(intents, kerf_mm))
+    return result
+
+
 def run_pipeline(  # noqa: C901 — sequential pipeline orchestrator
     ast: LayoutAST,
     *,
@@ -346,67 +387,23 @@ def run_pipeline(  # noqa: C901 — sequential pipeline orchestrator
     for warning in constraint_audit.warnings:
         warnings.append(f"Constraint audit: {warning}")
 
-    engrave_diameter = max(
-        (
-            pick_tool_for_engrave(tools_for_role(tools, "engrave", intent.tool_name, intent.depth_mm())).diameter
-            for intent in non_surface_intents
-            if intent.hint_type == FeatureType.ENGRAVE
-        ),
-        default=None,
-    )
-    overlap_result = check_overlap(non_surface_intents, engrave_tool_diameter_mm=engrave_diameter)
-    if overlap_result.has_issues():
-        for issue in overlap_result.errors:
-            errors.append(issue.message)
-        for issue in overlap_result.warnings:
-            warnings.append(issue.message)
-
     web_result = check_cross_face_web(non_surface_intents, ast.sheet.thickness_mm, ast.sheet.min_web_mm)
     for issue in web_result.errors:
         errors.append(issue.message)
     for issue in web_result.warnings:
         warnings.append(issue.message)
 
-    v_tools = tools.parameters.get("vcarve", {}).values() if isinstance(tools, ToolCatalog) else tools
-    v_angles: list[float] | None = [
-        float(t.v_angle_deg) for t in v_tools if t.kind == "v" and t.v_angle_deg is not None
-    ] or None
-
-    for intent in intents:
-        depth_result = check_depth_feasibility(intent, ast.sheet.thickness_mm)
-        if depth_result.has_issues():
-            for issue in depth_result.errors:
-                errors.append(issue.message)
-            for issue in depth_result.warnings:
-                warnings.append(issue.message)
-
-        if intent.depth_profile.mode == "heightfield":
-            heightfield_result = check_heightfield(intent, ast.sheet.thickness_mm)
-            if heightfield_result.has_issues():
-                for issue in heightfield_result.errors:
-                    errors.append(issue.message)
-                for issue in heightfield_result.warnings:
-                    warnings.append(issue.message)
-
-        edge_result = check_edge_feature(intent, ast.sheet.thickness_mm, available_v_angles=v_angles)
-        if edge_result.has_issues():
-            for issue in edge_result.errors:
-                errors.append(issue.message)
-            for issue in edge_result.warnings:
-                warnings.append(issue.message)
-
-        face_result = check_back_face_support(intent)
-        for issue in face_result.errors:
-            errors.append(issue.message)
-        for issue in face_result.warnings:
-            warnings.append(issue.message)
-
-    clearance_result = check_toolpath_clearance(intents, kerf_mm)
-    if clearance_result.has_issues():
-        for issue in clearance_result.errors:
-            errors.append(issue.message)
-        for issue in clearance_result.warnings:
-            warnings.append(issue.message)
+    # Check each face in authored coordinates, before mirroring the back setup.
+    blocked_faces = set()
+    for face in ("front", "back"):
+        face_items = [i for i in intents if i.face == face]
+        if not face_items:
+            continue
+        checks = _check_setup(face_items, thickness_mm=ast.sheet.thickness_mm, kerf_mm=kerf_mm, tools=tools)
+        if checks.errors:
+            blocked_faces.add(face)
+        errors.extend(issue.message for issue in checks.errors)
+        warnings.extend(issue.message for issue in checks.warnings)
 
     exceeds_machine = False
     if machine_config is not None and validate_machine_bounds:
@@ -433,7 +430,7 @@ def run_pipeline(  # noqa: C901 — sequential pipeline orchestrator
         if entry.count > 0
     }
 
-    if constraint_audit.has_errors() or exceeds_machine:
+    if constraint_audit.has_errors() or exceeds_machine or web_result.errors:
         return PipelineResult(
             compilation_context=context,
             ast=ast,
@@ -501,6 +498,7 @@ def run_pipeline(  # noqa: C901 — sequential pipeline orchestrator
             errors=errors,
             warnings=warnings,
             face=face,
+            semantic_errors=face in blocked_faces,
         )
         for face_ast, face_intents, prefix, face in face_runs
     ]

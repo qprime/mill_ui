@@ -196,12 +196,13 @@ class Domain:
             raise ValueError(f"Inset distance must be non-negative, got {distance}")
         if not math.isfinite(mitre_limit) or mitre_limit <= 0:
             raise ValueError(f"mitre_limit must be a positive finite number, got {mitre_limit}")
+        style = _shapely_join_style(join_style)
         if distance == 0:
             return MultiDomain(domains=(self,))
 
         result = self.polygon.buffer(
             -distance,
-            join_style=_shapely_join_style(join_style),
+            join_style=style,
             mitre_limit=mitre_limit,
         )
 
@@ -219,12 +220,13 @@ class Domain:
             raise ValueError(f"Offset distance must be non-negative, got {distance}")
         if not math.isfinite(mitre_limit) or mitre_limit <= 0:
             raise ValueError(f"mitre_limit must be a positive finite number, got {mitre_limit}")
+        style = _shapely_join_style(join_style)
         if distance == 0:
             return MultiDomain(domains=(self,))
 
         result = self.polygon.buffer(
             distance,
-            join_style=_shapely_join_style(join_style),
+            join_style=style,
             mitre_limit=mitre_limit,
         )
 

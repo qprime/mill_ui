@@ -33,30 +33,6 @@ def test_exact_sheet_fit_does_not_require_a_trailing_part_gap(algorithm):
     assert not result.unplaced_parts
 
 
-def test_single_part_single_sheet():
-    parts = [PartSpec(name="door", width_mm=400, height_mm=600, quantity=1)]
-    sheet = SheetSpec(width_mm=1000, height_mm=1000, thickness_mm=19)
-
-    result = pack_sheets(parts, sheet)
-
-    assert result.total_sheets == 1
-    assert result.total_parts == 1
-    assert len(result.unplaced_parts) == 0
-    print("  PASSED")
-
-
-def test_multiple_parts_single_sheet():
-    parts = [PartSpec(name="panel", width_mm=200, height_mm=200, quantity=4)]
-    sheet = SheetSpec(width_mm=500, height_mm=500, thickness_mm=19, margin_mm=10)
-
-    result = pack_sheets(parts, sheet)
-
-    assert result.total_sheets == 1
-    assert result.total_parts == 4
-    assert len(result.unplaced_parts) == 0
-    print("  PASSED")
-
-
 def test_parts_require_multiple_sheets():
 
     parts = [PartSpec(name="large", width_mm=400, height_mm=400, quantity=4)]
@@ -67,7 +43,6 @@ def test_parts_require_multiple_sheets():
     assert result.total_sheets == 4
     assert result.total_parts == 4
     assert len(result.unplaced_parts) == 0
-    print("  PASSED")
 
 
 def test_mixed_part_sizes():
@@ -79,9 +54,8 @@ def test_mixed_part_sizes():
 
     result = pack_sheets(parts, sheet)
 
-    assert result.total_parts >= 10
-    print(f"  Placed {result.total_parts} parts on {result.total_sheets} sheet(s)")
-    print("  PASSED")
+    assert result.total_parts == 12
+    assert not result.unplaced_parts
 
 
 def test_part_too_large():
@@ -94,7 +68,6 @@ def test_part_too_large():
     assert result.total_parts == 0
     assert len(result.unplaced_parts) == 1
     assert result.unplaced_parts[0].name == "huge"
-    print("  PASSED")
 
 
 def test_some_parts_too_large():
@@ -109,7 +82,6 @@ def test_some_parts_too_large():
     assert result.total_parts == 2
     assert len(result.unplaced_parts) == 1
     assert result.unplaced_parts[0].name == "huge"
-    print("  PASSED")
 
 
 def test_zero_quantity_ignored():
@@ -122,7 +94,6 @@ def test_zero_quantity_ignored():
     result = pack_sheets(parts, sheet)
 
     assert result.total_parts == 1
-    print("  PASSED")
 
 
 def test_max_sheets_limit():
@@ -132,10 +103,9 @@ def test_max_sheets_limit():
 
     result = pack_sheets(parts, sheet, max_sheets=2)
 
-    assert result.total_sheets <= 2
-    assert len(result.unplaced_parts) > 0
-    print(f"  Placed {result.total_parts} parts, {result.unplaced_parts[0].quantity} unplaced")
-    print("  PASSED")
+    assert result.total_sheets == result.total_parts == 2
+    (remaining,) = result.unplaced_parts
+    assert remaining.quantity == 8
 
 
 def test_placements_have_correct_coords():
@@ -149,7 +119,6 @@ def test_placements_have_correct_coords():
 
     assert p.x_mm == 70, f"Expected x=70, got {p.x_mm}"
     assert p.y_mm == 70, f"Expected y=70, got {p.y_mm}"
-    print("  PASSED")
 
 
 def test_utilization_calculated():
@@ -161,19 +130,22 @@ def test_utilization_calculated():
     assert result.total_sheets == 1
     util = result.sheets[0].utilization
     assert 0.23 < util < 0.25, f"Expected ~24% utilization, got {util * 100:.1f}%"
-    print("  PASSED")
 
 
-def test_rotation_improves_packing():
-
-    parts = [PartSpec(name="long", width_mm=800, height_mm=200, quantity=2, allow_rotation=True)]
-    sheet = SheetSpec(width_mm=1020, height_mm=520, thickness_mm=19, margin_mm=10, kerf_mm=6)
-
-    result = pack_sheets(parts, sheet)
-
-    assert result.total_sheets == 1
-    assert result.total_parts == 2
-    print("  PASSED")
+@pytest.mark.parametrize("algorithm", list(PackingAlgorithm))
+@pytest.mark.parametrize("allow", [False, True])
+def test_only_quarter_turn_fits(algorithm, allow):
+    part = PartSpec(name="long", width_mm=800, height_mm=200, allow_rotation=allow)
+    sheet = SheetSpec(width_mm=220, height_mm=820, thickness_mm=19, margin_mm=10)
+    result = pack_sheets([part], sheet, algorithm=algorithm)
+    if allow:
+        (placement,) = result.sheets[0].placements
+        assert placement.rotated
+        assert placement.bounds == (10, 10, 210, 810)
+        assert not result.unplaced_parts
+    else:
+        assert not result.sheets
+        assert result.unplaced_parts == (part,)
 
 
 def test_recipe16_scenario():
@@ -206,42 +178,36 @@ def test_recipe16_scenario():
 
     assert placed_doors == 4, f"Expected 4 doors, got {placed_doors}"
 
-    assert placed_drawers >= 5, f"Expected at least 5 drawers, got {placed_drawers}"
-
-    print(f"  Placed {placed_doors} doors + {placed_drawers} drawers on {result.total_sheets} sheet(s)")
-    print(f"  Utilization: {result.overall_utilization_percent:.1f}%")
-    print("  PASSED")
+    assert placed_drawers == 7, f"Expected 7 drawers, got {placed_drawers}"
 
 
-def test_user_example_scenario():
-    parts = [
-        PartSpec(name="large_door", width_mm=457, height_mm=597, quantity=20),
-        PartSpec(name="small_door", width_mm=305, height_mm=203, quantity=15),
-        PartSpec(name="tall_door", width_mm=457, height_mm=914, quantity=2),
-    ]
-
-    sheet = SheetSpec(
-        width_mm=1220,
-        height_mm=2440,
-        thickness_mm=19,
-        margin_mm=10,
-        kerf_mm=6,
-    )
-
-    result = pack_sheets(parts, sheet)
-
-    assert result.total_sheets >= 3
-
-    total_requested = 20 + 15 + 2
-    assert result.total_parts >= total_requested - 2
-
-    print(f"  Placed {result.total_parts}/{total_requested} parts on {result.total_sheets} sheets")
-    print(f"  Overall utilization: {result.overall_utilization_percent:.1f}%")
-
-    if result.unplaced_parts:
-        print(f"  Unplaced: {[(p.name, p.quantity) for p in result.unplaced_parts]}")
-
-    print("  PASSED")
+def test_door_order_conservation_and_packing_quality():
+    sizes = {"large_door": (457, 597, 20), "small_door": (305, 203, 15), "tall_door": (457, 914, 2)}
+    parts = [PartSpec(name=name, width_mm=w, height_mm=h, quantity=q) for name, (w, h, q) in sizes.items()]
+    sheet = SheetSpec(width_mm=1220, height_mm=2440, thickness_mm=19, margin_mm=10, kerf_mm=6)
+    expected = sorted((name, i) for name, (_, _, q) in sizes.items() for i in range(q))
+    results = {algorithm: pack_sheets(parts, sheet, algorithm=algorithm) for algorithm in PackingAlgorithm}
+    for result in results.values():
+        assert result.total_sheets >= 3
+        assert result.total_parts == 37
+        assert not result.unplaced_parts
+        identities = []
+        for layout in result.sheets:
+            regions = []
+            for placed in layout.placements:
+                name = placed.part_spec.name
+                identities.append((name, placed.instance_id))
+                w, h, _ = sizes[name]
+                if placed.rotated:
+                    w, h = h, w
+                x, y = placed.x_mm, placed.y_mm
+                regions.append(box(x - w / 2, y - h / 2, x + w / 2, y + h / 2))
+            assert all(box(10, 10, 1210, 2430).covers(region) for region in regions)
+            assert all(a.distance(b) >= 6 - 1e-9 for a, b in combinations(regions, 2))
+        assert sorted(identities) == expected
+    rects, guillotine = results[PackingAlgorithm.MAXRECTS], results[PackingAlgorithm.GUILLOTINE]
+    assert rects.total_sheets <= guillotine.total_sheets
+    assert rects.overall_utilization_percent >= guillotine.overall_utilization_percent - 5
 
 
 def test_sheet_index_increments():
@@ -254,8 +220,6 @@ def test_sheet_index_increments():
 
     for i, sheet_layout in enumerate(result.sheets):
         assert sheet_layout.sheet_index == i, f"Sheet {i} has wrong index {sheet_layout.sheet_index}"
-
-    print("  PASSED")
 
 
 def test_instance_ids_preserved():
@@ -270,7 +234,6 @@ def test_instance_ids_preserved():
             instance_ids.append(p.instance_id)
 
     assert sorted(instance_ids) == [0, 1, 2]
-    print("  PASSED")
 
 
 @pytest.mark.parametrize("algorithm", list(PackingAlgorithm))

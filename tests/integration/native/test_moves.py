@@ -19,24 +19,9 @@ from cam.moves import (
     SetRpmMove,
     XYMove,
 )
-from cam.native import _native  # type: ignore[attr-defined]
+from cam.native import _native, core  # type: ignore[attr-defined]
 from cam.native.core import _dict_to_move, post_gcode
 from cam.post.gcode import _move_to_dict
-
-
-def test_comment_move_construction():
-    m = CommentMove(text="hello")
-    assert m.text == "hello"
-
-
-def test_set_rpm_move_construction():
-    m = SetRpmMove(rpm=12000.0)
-    assert m.rpm == 12000.0
-
-
-def test_set_feed_move_construction():
-    m = SetFeedMove(feed=900.0)
-    assert m.feed == 900.0
 
 
 def test_rapid_move_defaults():
@@ -46,24 +31,12 @@ def test_rapid_move_defaults():
     assert m.z is None
 
 
-def test_rapid_move_with_coords():
-    m = RapidMove(x=10.0, y=20.0, z=5.0)
-    assert m.x == 10.0
-    assert m.y == 20.0
-    assert m.z == 5.0
-
-
 def test_cut_move_defaults():
     m = CutMove()
     assert m.x is None
     assert m.y is None
     assert m.z is None
     assert m.feed is None
-
-
-def test_retract_move_construction():
-    m = RetractMove(z=6.0)
-    assert m.z == 6.0
 
 
 def test_frozen_dataclasses_immutable():
@@ -248,39 +221,21 @@ def test_post_gcode_rejects_unknown_move_kind():
         post_gcode([{"kind": "bogus"}])
 
 
-def test_round_trip_rapid():
-    m = RapidMove(x=1.5, y=2.5, z=3.5)
-    assert _dict_to_move(_move_to_dict(m)) == m
-
-
-def test_round_trip_cut():
-    m = CutMove(x=1.0, y=None, z=-5.0, feed=800.0)
-    assert _dict_to_move(_move_to_dict(m)) == m
-
-
-def test_round_trip_comment():
-    m = CommentMove(text="roundtrip")
-    assert _dict_to_move(_move_to_dict(m)) == m
-
-
-def test_round_trip_set_rpm():
-    m = SetRpmMove(rpm=15000.0)
-    assert _dict_to_move(_move_to_dict(m)) == m
-
-
-def test_round_trip_set_feed():
-    m = SetFeedMove(feed=1200.0)
-    assert _dict_to_move(_move_to_dict(m)) == m
-
-
-def test_round_trip_retract():
-    m = RetractMove(z=7.5)
-    assert _dict_to_move(_move_to_dict(m)) == m
-
-
-def test_round_trip_dwell():
-    m = DwellMove(seconds=1.5)
-    assert _dict_to_move(_move_to_dict(m)) == m
+@pytest.mark.parametrize(
+    "move",
+    [
+        RapidMove(x=1.5, y=2.5, z=3.5),
+        CutMove(x=1, y=None, z=-5, feed=800),
+        CommentMove(text="roundtrip"),
+        SetRpmMove(rpm=15000),
+        SetFeedMove(feed=1200),
+        RetractMove(z=7.5),
+        DwellMove(seconds=1.5),
+    ],
+    ids=["rapid", "cut", "comment", "rpm", "feed", "retract", "dwell"],
+)
+def test_typed_move_round_trip(move):
+    assert _dict_to_move(_move_to_dict(move)) == move
 
 
 def test_post_gcode_round_trips_all_seven_kinds():
@@ -452,6 +407,35 @@ def test_every_move_union_member_has_a_native_kind():
         assert post_gcode([sample])
 
 
-def test_retract_absent_z_resolves_to_safe_z():
-    assert "G0 Z5.000" in post_gcode([{"kind": "retract", "z": None}], safe_z=5.0)
-    assert "G0 Z5.000" in post_gcode([{"kind": "retract"}], safe_z=5.0)
+@pytest.mark.parametrize(
+    "fields, expected",
+    [({}, "G0 Z7.250"), ({"z": None}, "G0 Z7.250"), ({"z": 0.0}, "G0 Z0.000")],
+    ids=["absent", "null", "zero"],
+)
+def test_retract_before_footer_uses_configured_height_only_for_absence(fields, expected):
+    lines = post_gcode(
+        [{"kind": "cut", "z": -1.25}, {"kind": "retract", **fields}, {"kind": "comment", "text": "end of operation"}],
+        safe_z=7.25,
+    ).splitlines()
+    end = lines.index("(end of operation)")
+    assert lines[end - 2 : end] == ["G1 Z-1.250", expected]
+
+
+def test_drill_emits_independent_axes_and_copies_values():
+    hole = {"x": 11.0, "y": 23.0, "diameter": 6.0, "depth": 5.0}
+    emitted = _native.plan_drill([hole], TOOL, 2.0, 7.25)
+    hole["x"] = 88
+    rapid = next(m for m in emitted if m["kind"] == "rapid")
+    assert _dict_to_move(rapid) == RapidMove(11, 23, 7.25)
+    assert _dict_to_move(emitted[-1]) == RetractMove(7.25)
+    rapid["y"] = -1
+    other = _native.plan_drill([hole], TOOL, 2.0, 7.25)
+    assert _dict_to_move(next(m for m in other if m["kind"] == "rapid")) == RapidMove(88, 23, 7.25)
+
+
+def test_missing_extension_stops_at_facade(monkeypatch):
+    assert core.is_native_available()
+    monkeypatch.setattr(core, "_native", None)
+    assert not core.is_native_available()
+    with pytest.raises(RuntimeError, match=r"cam\.native\._native is not available.*docs/cpp-build"):
+        core.post_gcode([])

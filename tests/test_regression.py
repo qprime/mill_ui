@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from validation.core import Verdict
 from validation.regression.comparator import (
     ComparisonConfig,
@@ -308,3 +310,25 @@ def test_compare_metrics_numeric_tolerance():
     assert len(dist_results) == 1
     # 0.005% < 0.1% tolerance = PASS
     assert dist_results[0].status == Verdict.PASS
+
+
+@pytest.mark.parametrize("source", ["current", "golden"])
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+@pytest.mark.parametrize("metric", ["bounds", "unique_cutting_depths"])
+def test_non_finite_list_element_fails_comparison(metric, value, source):
+    current = {metric: [10, 20, 30]}
+    golden = {metric: [10, 20, 30]}
+    invalid = current if source == "current" else golden
+    invalid[metric][1] = value
+    result = compare_metrics(current, golden)
+    (failure,) = result.results
+    assert result.verdict() == failure.status == Verdict.FAIL
+    assert failure.metric_path == metric
+    assert source in failure.message
+    assert f"{metric}[1]" in failure.message
+
+
+def test_non_finite_new_measurement_is_not_an_accepted_addition():
+    (result,) = compare_metrics({"sheet": {"width": float("nan")}}, {}).results
+    assert result.status == Verdict.FAIL
+    assert "current" in result.message and "sheet.width" in result.message

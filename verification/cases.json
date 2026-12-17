@@ -97,7 +97,7 @@
     "tests/test_polygon_triangle.py": "10 8f953006300a119f544b330fc9580b473f97c739255a5ee7fb0308d149f144e7",
     "tests/test_polyline_path.py": "11 4ee388d6286751555c0e910557c35b6d8cb95122f5979691df7f6126a1423381",
     "tests/test_ramp_entry.py": "32 0048a8dc6c5eb53ff7e4b36aa45c1db17bd5171442e7a8ee4733caf65e7dc55d",
-    "tests/test_regression.py": "24 a77776152facbfdbf29658470c9e9b37120705cd6c8bbc6356c8db0034fa6a22",
+    "tests/test_regression.py": "37 251f714f69758c1a7c49edd287afdac36e6271268eac45230d3f544e9ecf94c3",
     "tests/test_relief_bands.py": "5 d8a688585910c86a90909ac87e9f5ffabcb348d7fc3fd162cbd88923c1d70c72",
     "tests/test_relief_finish_pass.py": "10 6c05f54cc89757d3689b5261c828c86018965305a9561cd15d848e0df84de51a",
     "tests/test_relief_kernels.py": "9 7aa7e8e6b8a17a831f1c4578c74556aca38987f9af94c95c58f1031c7a6eeeb5",

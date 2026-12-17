@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any, cast
 
@@ -178,6 +179,22 @@ def _compare_values(
     golden: Any,
     config: ComparisonConfig,
 ) -> RegressionResult:
+
+    for source, value in (("current", current), ("golden", golden)):
+        sequence = isinstance(value, (list, tuple))
+        for index, element in enumerate(value if sequence else (value,)):
+            if isinstance(element, float) and not math.isfinite(element):
+                location = f"{path}[{index}]" if sequence else path
+                return RegressionResult(
+                    metric_path=path,
+                    golden_value=golden,
+                    current_value=current,
+                    delta=None,
+                    delta_percent=None,
+                    tolerance_percent=0,
+                    status=Verdict.FAIL,
+                    message=f"Non-finite {source} metric at {location}: {element}",
+                )
 
     if golden is None:
         return RegressionResult(

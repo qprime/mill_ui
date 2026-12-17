@@ -528,6 +528,8 @@ Window-pane style division:
 
 #### Profile
 
+A `Profile` generator requires `side`. An attached `feature` with `type: profile` may omit it and defaults to outside compensation at machining intent. Both forms accept only `outside`, `inside` or `on` when the key is present. Parsing fails at the side field for any other value, including null. Use `on` explicitly for an uncompensated path.
+
 Cut around shape boundary:
 
 ```yaml

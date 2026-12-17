@@ -266,27 +266,6 @@ children:
         parse_pml(pml)
 
 
-def test_pml_parse_error_invalid_profile_side():
-    pml = """
-Sheet:
-  width: 300mm
-  height: 400mm
-  thickness: 19mm
-  margin: 0mm
-
-children:
-  - Rect:
-      id: panel
-      feature:
-        type: profile
-        side: bad_side
-        depth: through
-"""
-
-    ast = parse_pml(pml)
-    assert ast.items[0].feature.side == "bad_side"
-
-
 def test_pml_roundtrip_semantic_equivalence():
     original_pml = """
 Sheet:

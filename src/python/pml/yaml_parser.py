@@ -653,6 +653,14 @@ def _parse_feeds_override(data: dict | None, path: str = "") -> FeedsOverride | 
         raise PMLParseError(f"Invalid feeds_override: {e}", path) from e
 
 
+def _parse_profile_side(value: Any, path: str) -> str:
+    if not isinstance(value, str) or value not in ("outside", "inside", "on"):
+        raise PMLParseError(
+            f"Profile side must be outside, inside or on, got {value!r} (PM-10 violation)", f"{path}.side"
+        )
+    return value
+
+
 def _parse_face(raw: Any, path: str) -> str:
     if raw is None:
         return "front"
@@ -734,10 +742,14 @@ def parse_feature(data: dict, path: str = "", sheet_thickness_mm: float = 0.0) -
             f"dogbone must be true, false or a mapping, got {dogbone_raw!r} (PM-18 violation)", f"{path}.dogbone"
         )
 
+    side = data.get("side")
+    if feature_type == "profile" and "side" in data:
+        side = _parse_profile_side(side, path)
+
     return Feature(
         type=feature_type,
         depth_mm=depth_mm,
-        side=data.get("side"),
+        side=side,
         face=face,
         is_through=is_through,
         corner_cleanup_tool_diameter_mm=parse_dimension(data["corner_cleanup"]) if "corner_cleanup" in data else None,
@@ -1788,7 +1800,7 @@ def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-ty
     elif node_type == "Profile":
         depth = parse_dimension_or_through(node_data.get("depth", "through"))
         return ProfileGen(
-            side=_require(node_data, "side", f"{path}.Profile"),
+            side=_parse_profile_side(_require(node_data, "side", f"{path}.Profile"), f"{path}.Profile"),
             depth=depth,
             tab_count=node_data.get("tab_count"),
             tab_height_mm=parse_dimension(node_data["tab_height"]) if "tab_height" in node_data else None,

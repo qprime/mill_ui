@@ -37,3 +37,17 @@ def test_attached_profile_defaults_to_outside_at_intent():
 def test_profile_generator_requires_an_explicit_side():
     with pytest.raises(PMLParseError, match=r"Rect\.children\[0\]\.Profile: Missing required key 'side'"):
         parse_compositional_pml(_profile("generator", None))
+
+
+@pytest.mark.parametrize(
+    ("entry", "path"),
+    [
+        ("feature", "root.children[0].Rect.feature.side"),
+        ("generator", "root.children[0].Rect.children[0].Profile.side"),
+    ],
+)
+@pytest.mark.parametrize("value", ["bad_side", "null", "''", "true", "1", "[inside]", "{name: on}"])
+def test_invalid_profile_side_is_rejected_during_parsing(entry, path, value):
+    with pytest.raises(PMLParseError, match="outside, inside or on") as error:
+        parse_compositional_pml(_profile(entry, value))
+    assert error.value.path == path

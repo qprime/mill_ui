@@ -17,7 +17,7 @@
 | PM-7 | HARD | KEEPOUT_NO_NESTING | Neither Keepout nor Island may contain either zone type; both require nonempty geometry-only children |
 | PM-8 | HARD | INSET_REQUIRES_DISTANCE | Inset requires "distance" key |
 | PM-9 | HARD | FRAME_REQUIRES_WIDTH | Frame requires "width" key |
-| PM-10 | HARD | PROFILE_REQUIRES_SIDE | Profile requires "side" key |
+| PM-10 | HARD | PROFILE_REQUIRES_SIDE | Profile requires "side". An attached profile feature may omit it. Both forms reject explicit values other than outside, inside or on at parse time. |
 | PM-11 | STRUCTURAL | PHYSICAL_OR_WORKING | Sheet uses physical or working dimensions |
 | PM-12 | STRUCTURAL | CENTER_COORDS | at.x and at.y specify part CENTER |
 | PM-13 | HARD | FACE_BACK_SCOPE | `face: back` valid only on pocket/hole/engrave with a finite depth |

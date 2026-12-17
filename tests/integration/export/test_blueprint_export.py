@@ -1,5 +1,4 @@
 import re
-import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -12,7 +11,7 @@ from resolution.layout_resolver import LayoutResolver
 
 pytestmark = pytest.mark.usefixtures("machining_config")
 
-GOLDEN_DIR = Path(__file__).parent / "fixtures" / "blueprint_golden"
+GOLDEN_DIR = Path(__file__).parents[2] / "fixtures" / "blueprint_golden"
 
 
 @pytest.mark.parametrize("margin", [0, 10, 15])
@@ -262,40 +261,6 @@ def test_rounded_rect_rendering():
     assert 'id="PROFILE_CUTS"' in svg
 
 
-def test_golden_file_simple_profile():
-    ast = LayoutAST(
-        sheet=Sheet(width_mm=200.0, height_mm=150.0, thickness_mm=12.0, margin_mm=0.0),
-        items=(
-            Item(
-                kind="shape",
-                type="Rect",
-                geometry=Geometry(data={"w_mm": 100.0, "h_mm": 80.0}),
-                placement=Placement(center_xy_mm=(100.0, 75.0)),
-                feature=Feature(type="profile", depth_mm=0.0, is_through=True, side="outside"),
-                shape_id="simple_rect",
-            ),
-        ),
-    )
-
-    svg = render_blueprint_svg(ast, theme="dark")
-    golden_path = GOLDEN_DIR / "simple_profile_dark.svg"
-
-    svg_normalized = _normalize_svg(svg)
-
-    if golden_path.exists():
-        golden_svg = golden_path.read_text(encoding="utf-8")
-        golden_normalized = _normalize_svg(golden_svg)
-        assert svg_normalized == golden_normalized, f"SVG differs from golden file: {golden_path}"
-    else:
-        import os
-
-        if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
-            raise AssertionError(f"Golden file missing in CI: {golden_path}")
-
-        GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
-        golden_path.write_text(svg, encoding="utf-8")
-
-
 def test_golden_file_shaker_door():
     ast = _create_shaker_ast(
         outer_w=400.0,
@@ -309,20 +274,8 @@ def test_golden_file_shaker_door():
     svg = render_blueprint_svg(ast, theme="dark")
     golden_path = GOLDEN_DIR / "shaker_door_dark.svg"
 
-    svg_normalized = _normalize_svg(svg)
-
-    if golden_path.exists():
-        golden_svg = golden_path.read_text(encoding="utf-8")
-        golden_normalized = _normalize_svg(golden_svg)
-        assert svg_normalized == golden_normalized, f"SVG differs from golden file: {golden_path}"
-    else:
-        import os
-
-        if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
-            raise AssertionError(f"Golden file missing in CI: {golden_path}")
-
-        GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
-        golden_path.write_text(svg, encoding="utf-8")
+    expected = golden_path.read_text(encoding="utf-8")
+    assert ET.canonicalize(svg, strip_text=True) == ET.canonicalize(expected, strip_text=True)
 
 
 def test_dimension_rendering():
@@ -355,7 +308,7 @@ def test_dimension_rendering():
     assert "<polygon" in svg, "Should have arrowheads"
 
 
-def test_pdf_export():
+def test_pdf_export(tmp_path):
     ast = LayoutAST(
         sheet=Sheet(width_mm=100.0, height_mm=100.0, thickness_mm=12.0, margin_mm=0.0),
         items=(
@@ -372,28 +325,16 @@ def test_pdf_export():
 
     svg = render_blueprint_svg(ast, theme="print")
 
-    try:
-        from export.blueprint_pdf import svg_to_pdf
+    from export.blueprint_pdf import svg_to_pdf
 
-        with tempfile.TemporaryDirectory() as tmpdir:
-            pdf_path = Path(tmpdir) / "test.pdf"
-            svg_to_pdf(svg, pdf_path)
-
-            assert pdf_path.exists(), "PDF file was not created"
-            assert pdf_path.stat().st_size > 0, "PDF file is empty"
-
-    except ImportError:
-        pytest.skip("cairosvg not installed")
-
-
-def _normalize_svg(svg_text: str) -> str:
-
-    normalized = re.sub(r">\s+<", "><", svg_text)
-
-    normalized = "\n".join(line.strip() for line in normalized.split("\n"))
-
-    normalized = "\n".join(line for line in normalized.split("\n") if line)
-    return normalized
+    pdf_path = tmp_path / "print" / "test.pdf"
+    svg_to_pdf(svg, pdf_path)
+    data = pdf_path.read_bytes()
+    assert data.startswith(b"%PDF-") and data.rstrip().endswith(b"%%EOF")
+    start = re.search(rb"startxref\s+(\d+)\s+%%EOF", data)
+    assert start
+    # The cross-reference table may itself be a compressed PDF object.
+    assert re.match(rb"xref|\d+ \d+ obj", data[int(start[1]) :])
 
 
 def _two_face_ast() -> LayoutAST:

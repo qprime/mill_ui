@@ -16,35 +16,36 @@ from generators.area.heightfield_loader import (
 
 def _write_png_16bit(path: Path, w: int = 16, h: int = 16) -> None:
     arr = (np.linspace(0.0, 1.0, w * h).reshape(h, w) * 65535).astype(np.uint16)
-    img = Image.fromarray(arr, mode="I;16")
+    img = Image.fromarray(arr)
     img.save(path, format="PNG")
 
 
 def _write_png_8bit(path: Path, w: int = 16, h: int = 16) -> None:
     arr = np.full((h, w), 128, dtype=np.uint8)
-    img = Image.fromarray(arr, mode="L")
+    img = Image.fromarray(arr)
     img.save(path, format="PNG")
 
 
 def _write_png_rgb(path: Path, w: int = 16, h: int = 16) -> None:
     arr = np.full((h, w, 3), 128, dtype=np.uint8)
-    img = Image.fromarray(arr, mode="RGB")
+    img = Image.fromarray(arr)
     img.save(path, format="PNG")
 
 
 def _write_png_rgba(path: Path, w: int = 16, h: int = 16) -> None:
     arr = np.full((h, w, 4), 128, dtype=np.uint8)
-    img = Image.fromarray(arr, mode="RGBA")
+    img = Image.fromarray(arr)
     img.save(path, format="PNG")
 
 
 def test_heightfield_load_16bit_grayscale_ok(tmp_path: Path):
     p = tmp_path / "ok.png"
-    _write_png_16bit(p, w=16, h=16)
+    pixels = np.array([[0, 255], [256, 65535]], dtype=np.uint16)
+    Image.fromarray(pixels).save(p, format="PNG")
     arr = load_heightfield(str(p))
     assert arr.dtype == np.float32
-    assert arr.shape == (16, 16)
-    assert 0.0 <= arr.min() <= arr.max() <= 1.0
+    assert arr.shape == (2, 2)
+    np.testing.assert_allclose(arr, [[0, 255 / 65535], [256 / 65535, 1]])
 
 
 def test_heightfield_rejects_8bit(tmp_path: Path):

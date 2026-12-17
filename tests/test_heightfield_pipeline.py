@@ -23,7 +23,7 @@ def _write_synthetic_png(path: Path, size: int = 32) -> None:
     xx, yy = np.meshgrid(xs, ys)
     heights = np.clip(1.0 - np.sqrt(xx * xx + yy * yy), 0.0, 1.0)
     arr = (heights * 65535).astype(np.uint16)
-    Image.fromarray(arr, mode="I;16").save(path, format="PNG")
+    Image.fromarray(arr).save(path, format="PNG")
 
 
 def _minimal_pml(image_rel: str) -> str:

@@ -233,7 +233,8 @@ class TestCurveRepeat:
         repeated = lissajous_curve_generator(domain, params, transforms=repeat_transforms(2, Similarity(90)))
         assert len(repeated) == len(first) + len(rotated)
         for actual, expected in zip(repeated, [*first, *rotated], strict=True):
-            assert _absolute_points(actual) == pytest.approx(_absolute_points(expected))
+            for point, target in zip(_absolute_points(actual), _absolute_points(expected), strict=True):
+                assert point == pytest.approx(target)
         y_values = [y for item in repeated[len(first) :] for _, y in _absolute_points(item)]
         assert min(y_values) == pytest.approx(0)
         assert max(y_values) == pytest.approx(100)

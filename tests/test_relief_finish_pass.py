@@ -254,7 +254,7 @@ def test_dispatch_rough_then_finish_respects_rough_barrier(tmp_path):
     ys = np.linspace(-1.0, 1.0, size)
     xx, yy = np.meshgrid(xs, ys)
     heights = np.clip(1.0 - np.sqrt(xx * xx + yy * yy), 0.0, 1.0)
-    Image.fromarray((heights * 65535).astype(np.uint16), mode="I;16").save(path, format="PNG")
+    Image.fromarray((heights * 65535).astype(np.uint16)).save(path, format="PNG")
 
     feature = HeightfieldFeatureInput(
         id="hf",
@@ -297,7 +297,7 @@ def test_dispatch_two_finish_tools_second_respects_first_floor(tmp_path):
     ys = np.linspace(-1.0, 1.0, size)
     xx, yy = np.meshgrid(xs, ys)
     heights = np.clip(1.0 - np.sqrt(xx * xx + yy * yy), 0.0, 1.0)
-    Image.fromarray((heights * 65535).astype(np.uint16), mode="I;16").save(path, format="PNG")
+    Image.fromarray((heights * 65535).astype(np.uint16)).save(path, format="PNG")
 
     feature = HeightfieldFeatureInput(
         id="hf",
@@ -334,7 +334,7 @@ def test_dispatch_finish_rejects_non_ball_tool(tmp_path):
 
     path = Path(tmp_path) / "g.png"
     arr = np.full((32, 32), 32000, dtype=np.uint16)
-    Image.fromarray(arr, mode="I;16").save(path, format="PNG")
+    Image.fromarray(arr).save(path, format="PNG")
 
     feature = HeightfieldFeatureInput(
         id="hf",

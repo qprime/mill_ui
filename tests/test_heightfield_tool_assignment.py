@@ -16,7 +16,7 @@ from resolution.layout_resolver import resolve_layout
 
 def _write_synthetic_png(path: Path, size: int = 32) -> None:
     arr = np.linspace(0, 65535, size * size, dtype=np.uint16).reshape(size, size)
-    Image.fromarray(arr, mode="I;16").save(path, format="PNG")
+    Image.fromarray(arr).save(path, format="PNG")
 
 
 def _pml_with_tools(image_rel: str, tools_block: str) -> str:

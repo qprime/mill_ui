@@ -375,7 +375,8 @@ class TestDadoDogboneThroughPipeline:
                 (cx - half_w, cy + half_h),
             ]
         )
-        assert sorted(corners) == pytest.approx(expected, abs=0.01)
+        for corner, target in zip(sorted(corners), expected, strict=True):
+            assert corner == pytest.approx(target, abs=0.01)
 
     def test_dado_tbone_x_propagates(self):
         spec = DogboneSpec(style="t-bone_x", diameter_mm=3.175)

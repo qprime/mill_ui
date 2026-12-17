@@ -1,12 +1,15 @@
 {
   "default": {
-    "tests/component/config/test_cam_config.py": "1 e0314efb4fc8616806102cff86731a1f20fa73f9d66901046c83b0dc6a50c8ca",
+    "tests/component/config/test_cam_config.py": "8 052c3886fcd71c0f274064b471a642759b742e3c359dd55ccaf64ede541d7859",
     "tests/component/config/test_machine_defaults.py": "18 230869538b8cd7bed0ffb453b1f3ec04e05a5f5c0cba6a6f2e41e1680598f71c",
     "tests/component/nesting/test_nest_parser.py": "40 e6f4e0e115695f7b51440a43da46734aad7c3f3ef03fa754f11f8be3aad5f7e3",
     "tests/component/pml/test_pml_parser_errors.py": "599 0a0477f9969fe088ac0e7ccbe22dae17fec61aa5b3daf2a4e6edb09dc0440cd5",
     "tests/component/pml/test_pml_roundtrip.py": "52 d566ef5a1779e8c51f281e656ceb155f1dcafaaa6128e778fa04141133d6cf39",
     "tests/component/templates/test_pml_templates.py": "39 55ab17ab5ec32e0f73a4a88251ac3a312047180e9ebd967bd005af9e9f57d081",
     "tests/integration/catalog/test_product_catalog.py": "14 0ee4f3a0d051a3fe55c31d0bdcc79ebb63ff5073a61885fb3ab80e4b06ee5f5c",
+    "tests/integration/config/test_feeds.py": "81 e98a878d1f2abb06028fc7e2c10c8c72bc12cd2a29cccb4ecfe851a2d8753b3a",
+    "tests/integration/config/test_machine_checks.py": "27 4dec8b2ace5f337aa639df9c2df495b4f3e717fdd5f2b9b54a1a57dbf71fb3da",
+    "tests/integration/config/test_machine_inputs.py": "4 5034b6f397463688bac305bf809c06a36888aa73cacae18f46f3b5d6463e142a",
     "tests/integration/intent/test_depth_transfer.py": "1 a79566920ee22b8f3b5aed9ce917d5f5b36e30f4e122bcaedf9dbd7a2188bb12",
     "tests/integration/layout_to_native/test_planner.py": "2 2c191b6cd654b2a5bcbd866069b8584a8259a699e3d66f9d935ccd1a56411f2a",
     "tests/integration/pml/test_compositional_pml.py": "161 b6a3bb2bed38892f76de34faacc58daa629d7d303cf266e3300f56a4b77e1ee7",
@@ -40,7 +43,6 @@
     "tests/test_domain_dispatch.py": "37 3334716ab2089397e6e754317913d7aa1a78d25d7152c9f1f3a746f34ba88ad6",
     "tests/test_edge_intent.py": "7 168bd962f3875c68f3402b2b371a92cd0357ceb6a9365eab41af9cd55433984b",
     "tests/test_ellipse.py": "23 1de7122d44f5e0e1358e0a6d23bb33dcd313d226c642f4fe94421dccb9c3d39d",
-    "tests/test_feeds.py": "85 e95d0ddeff96fc3808565ba4a4f16bc9bffdb68665e9e7ebc18b569dc86f507d",
     "tests/test_fluting_pipeline.py": "23 d96ffe6be00fc6b96f8da68d1c40acf953c3dd803192668f6492125392cc99d9",
     "tests/test_gcode_equivalence.py": "4 7a6585ca8be263880a2d19b1646a2eadf023331a129cfc30eb9bb766d2168548",
     "tests/test_gcode_invariants.py": "22 05bb7978af7822f0ce9793904d2c7807b20851ffaf8f8e942085bcbccacdd481",
@@ -59,7 +61,6 @@
     "tests/test_layout_generator.py": "8 008fc7971c068b5b7e08b6bab4803af6557f75ecf04ab49f5bfbe711e8812ca3",
     "tests/test_layout_resolution.py": "40 f3b72cac1e273793cb792b413ecae530ff138e330501c3daa629b087bf938591",
     "tests/test_layoutast_to_ir.py": "53 c824c308c701729dba7a5872d37483199b2573147b8b2a67a51b063e0f12ec37",
-    "tests/test_machine_checks.py": "27 a679eae6b14d6ccbd2a0aa290c7699e77d6db5ba6850989cbc972b8e3569c9de",
     "tests/test_margin_transform.py": "9 f3576f6805579888edeaa452de6c35a71e8e87bf3d1c22ea6dc3d31753e47103",
     "tests/test_maxrects.py": "10 c0cf7b16d4e7a93fba041d9ed6f8f14db773c59c6e83ea84602ba6d1dcd1bdf7",
     "tests/test_moves.py": "72 b77a2c8a9375269a4c52b388f2f050e6726216bf45fc1b95d7228b02591430f1",
@@ -119,7 +120,7 @@
     "tests/unit/tools/test_verify.py": "8 0ec9e236036d4a5e6292f40fb3bad29f623f7f3fe9b691af4f1ddf6b8e09d21c"
   },
   "shipped": {
-    "tests/test_shipped_configuration.py": "3 5d6a08a251e3f72978afd17d22d18214921ade8eb5d198cc6e729b9d89dbb177"
+    "tests/integration/config/test_shipped_configuration.py": "3 8111be0cb0dd3d4788df70ea599b41d7f2d96d245abdbe567cda5db44a3192df"
   },
   "native": [
     "native_tests::ConvexPolygon::try_from normalizes a CCW closed square to CW and strips the closing vertex",

@@ -23,11 +23,9 @@ from config.machine_loader import (
     load_feeds,
     resolve_tool_selection,
 )
-from layout_ast.layout import FeedsOverride, Sheet
-from pml.yaml_parser import parse_pml_yaml
+from layout_ast.layout import FeedsOverride
+from pml.yaml_parser import PMLParseError, parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
-
-pytestmark = pytest.mark.usefixtures("machining_config")
 
 
 def _endmill(name="test_flat_6", diameter=6.35, flutes=2, type_="upcut_spiral", v_angle=None, roundover_radius=None):
@@ -55,12 +53,6 @@ def _feeds_entry(endmill="test_flat_6", material="mdf", chipload=0.05, rpm=18000
 
 
 class TestFeedsEntry:
-    def test_valid_construction(self):
-        entry = _feeds_entry()
-        assert entry.endmill == "test_flat_6"
-        assert entry.material == "mdf"
-        assert entry.chipload == 0.05
-
     def test_chipload_must_be_positive(self):
         with pytest.raises(ValueError, match="Chipload must be positive"):
             _feeds_entry(chipload=0)
@@ -85,20 +77,10 @@ class TestFeedsEntry:
 
 
 class TestResolveToolSelection:
-    def test_feed_xy_computation(self):
-        em = _endmill(flutes=2)
-        feeds = _feeds_entry(chipload=0.05, rpm=18000)
-        result = resolve_tool_selection(em, feeds)
-        expected_feed_xy = 18000 * 2 * 0.05
-        assert result["feed_xy"] == expected_feed_xy
-
-    def test_feed_z_computation(self):
-        em = _endmill(flutes=2)
-        feeds = _feeds_entry(chipload=0.05, rpm=18000, pf=0.33)
-        result = resolve_tool_selection(em, feeds)
-        expected_feed_xy = 18000 * 2 * 0.05
-        expected_feed_z = expected_feed_xy * 0.33
-        assert result["feed_z"] == expected_feed_z
+    def test_feed_rates_use_chipload_flutes_and_plunge_factor(self):
+        entry = _feeds_entry(chipload=0.05, rpm=18000, pf=0.33)
+        result = resolve_tool_selection(_endmill(flutes=2), entry)
+        assert (result["feed_xy"], result["feed_z"]) == (1800, 594)
 
     def test_kind_mapping_flat(self):
         for type_ in ["upcut_spiral", "downcut_spiral", "compression", "straight"]:
@@ -349,47 +331,14 @@ class TestLoaderCaching:
         assert second[0] is not first[0]
 
 
-class TestSheetMaterialValidation:
-    def test_valid_material_accepted(self):
-        Sheet(width_mm=100, height_mm=100, thickness_mm=19, material="mdf")
-        Sheet(width_mm=100, height_mm=100, thickness_mm=19, material="plywood")
-
-    def test_material_is_an_authored_name_validated_by_the_selected_preset(self):
-        assert Sheet(width_mm=100, height_mm=100, thickness_mm=19, material="oak").material == "oak"
-
-    def test_material_case_insensitive(self):
-        Sheet(width_mm=100, height_mm=100, thickness_mm=19, material="MDF")
-
-
-class TestMaterialInPML:
-    def test_sheet_default_material(self):
-        sheet = Sheet(width_mm=100, height_mm=100, thickness_mm=19)
-        assert sheet.material == "mdf"
-
-    def test_parse_material_from_pml(self):
-        pml = textwrap.dedent("""\
-            Sheet:
-              width: 450mm
-              height: 650mm
-              thickness: 19mm
-              material: plywood
-            children: []
-        """)
-        comp_ast = parse_pml_yaml(pml)
-        ast = resolve_layout(comp_ast)
-        assert ast.sheet.material == "plywood"
-
-    def test_parse_material_default(self):
-        pml = textwrap.dedent("""\
-            Sheet:
-              width: 450mm
-              height: 650mm
-              thickness: 19mm
-            children: []
-        """)
-        comp_ast = parse_pml_yaml(pml)
-        ast = resolve_layout(comp_ast)
-        assert ast.sheet.material == "mdf"
+@pytest.mark.parametrize(
+    ("setting", "expected"),
+    [("", "mdf"), (", material: plywood", "plywood"), (", material: oak", "oak"), (", material: MDF", "MDF")],
+    ids=["default", "plywood", "custom", "case"],
+)
+def test_authored_material_reaches_resolution_before_preset_validation(setting, expected):
+    ast = parse_pml_yaml(f"Sheet: {{width: 450mm, height: 650mm, thickness: 19mm{setting}}}\nchildren: []")
+    assert resolve_layout(ast).sheet.material == expected
 
 
 class TestFeedsOverrideParsing:
@@ -572,155 +521,74 @@ class TestApplyFeedsOverride:
         assert result.diameter == 6.35
 
 
-class TestFeedsOverrideIRFlow:
-    def test_profile_feeds_override_flows_to_removal_intent(self):
-        from adapters.ast_to_removal import item_to_removal_intent
-        from layout_ast.layout import Feature, Geometry, Item, Placement
+@pytest.mark.parametrize(
+    ("operation", "override"),
+    [
+        ("profile", FeedsOverride(rpm=14000, feed_xy=600)),
+        ("pocket", FeedsOverride(depth_per_pass=2.0)),
+        ("hole", FeedsOverride(rpm=12000, feed_z=150)),
+        ("engrave", FeedsOverride(feed_xy=400)),
+        ("profile", None),
+    ],
+    ids=["profile", "pocket", "hole", "engrave", "omitted"],
+)
+def test_override_reaches_removal_intent(operation, override):
+    from adapters.ast_to_removal import item_to_removal_intent
+    from layout_ast.layout import Feature, Geometry, Item, Placement
 
-        item = Item(
-            kind="shape",
-            type="Rect",
-            geometry=Geometry(data={"w_mm": 200, "h_mm": 150}),
-            placement=Placement(center_xy_mm=(225, 325)),
-            feature=Feature(
-                type="profile",
-                depth_mm=19.0,
-                side="outside",
-                is_through=True,
-                feeds_override=FeedsOverride(rpm=14000, feed_xy=600),
-            ),
-            shape_id="test_profile",
-        )
-        intent = item_to_removal_intent(item, sheet_thickness_mm=19.0)
-        assert intent.feeds_override is not None
-        assert intent.feeds_override.rpm == 14000
-        assert intent.feeds_override.feed_xy == 600
-
-    def test_pocket_feeds_override_flows_to_removal_intent(self):
-        from adapters.ast_to_removal import item_to_removal_intent
-        from layout_ast.layout import Feature, Geometry, Item, Placement
-
-        item = Item(
-            kind="shape",
-            type="Rect",
-            geometry=Geometry(data={"w_mm": 200, "h_mm": 150}),
-            placement=Placement(center_xy_mm=(225, 325)),
-            feature=Feature(
-                type="pocket",
-                depth_mm=6.0,
-                feeds_override=FeedsOverride(depth_per_pass=2.0),
-            ),
-            shape_id="test_pocket",
-        )
-        intent = item_to_removal_intent(item, sheet_thickness_mm=19.0)
-        assert intent.feeds_override is not None
-        assert intent.feeds_override.depth_per_pass == 2.0
-
-    def test_hole_feeds_override_flows_to_removal_intent(self):
-        from adapters.ast_to_removal import item_to_removal_intent
-        from layout_ast.layout import Feature, Geometry, Item, Placement
-
-        item = Item(
-            kind="shape",
-            type="Circle",
-            geometry=Geometry(data={"diameter_mm": 10}),
-            placement=Placement(center_xy_mm=(100, 100)),
-            feature=Feature(
-                type="hole",
-                depth_mm=19.0,
-                is_through=True,
-                feeds_override=FeedsOverride(rpm=12000, feed_z=150),
-            ),
-            shape_id="test_hole",
-        )
-        intent = item_to_removal_intent(item, sheet_thickness_mm=19.0)
-        assert intent.feeds_override is not None
-        assert intent.feeds_override.rpm == 12000
-        assert intent.feeds_override.feed_z == 150
-
-    def test_engrave_feeds_override_flows_to_removal_intent(self):
-        from adapters.ast_to_removal import item_to_removal_intent
-        from layout_ast.layout import Feature, Geometry, Item, Placement
-
-        item = Item(
-            kind="shape",
-            type="Rect",
-            geometry=Geometry(data={"w_mm": 100, "h_mm": 50}),
-            placement=Placement(center_xy_mm=(200, 200)),
-            feature=Feature(
-                type="engrave",
-                depth_mm=0.3,
-                feeds_override=FeedsOverride(feed_xy=400),
-            ),
-            shape_id="test_engrave",
-        )
-        intent = item_to_removal_intent(item, sheet_thickness_mm=19.0)
-        assert intent.feeds_override is not None
-        assert intent.feeds_override.feed_xy == 400
-
-    def test_no_feeds_override_leaves_none_on_intent(self):
-        from adapters.ast_to_removal import item_to_removal_intent
-        from layout_ast.layout import Feature, Geometry, Item, Placement
-
-        item = Item(
-            kind="shape",
-            type="Rect",
-            geometry=Geometry(data={"w_mm": 200, "h_mm": 150}),
-            placement=Placement(center_xy_mm=(225, 325)),
-            feature=Feature(type="profile", depth_mm=19.0, side="outside", is_through=True),
-            shape_id="test_no_override",
-        )
-        intent = item_to_removal_intent(item, sheet_thickness_mm=19.0)
-        assert intent.feeds_override is None
+    through = operation in {"profile", "hole"}
+    item = Item(
+        kind="shape",
+        type="Circle" if operation == "hole" else "Rect",
+        geometry=Geometry(data={"diameter_mm": 10} if operation == "hole" else {"w_mm": 200, "h_mm": 150}),
+        placement=Placement(center_xy_mm=(225, 325)),
+        feature=Feature(
+            type=operation,
+            depth_mm=19 if through else 0.3 if operation == "engrave" else 6,
+            is_through=through,
+            side="outside" if operation == "profile" else None,
+            feeds_override=override,
+        ),
+        shape_id="test_" + operation,
+    )
+    intent = item_to_removal_intent(item, sheet_thickness_mm=19.0)
+    assert intent.feeds_override == override
 
 
+@pytest.mark.usefixtures("machining_config")
 class TestPipelineWithFeeds:
-    def test_pipeline_with_endmills_and_feeds(self):
-        from layout_ast.layout import Feature, Geometry, Item, LayoutAST, Placement
+    @pytest.mark.parametrize(
+        ("source", "rpm", "feed_xy", "feed_z"),
+        [("explicit", 18000, 1800, 594), ("library", 12000, 3600, 1188)],
+    )
+    def test_selected_rates_and_diameter_reach_profile_passes(self, source, rpm, feed_xy, feed_z):
+        from pml import parse_pml
 
-        ast = LayoutAST(
-            sheet=Sheet(width_mm=450, height_mm=650, thickness_mm=19, margin_mm=0.0),
-            items=(
-                Item(
-                    kind="shape",
-                    type="Rect",
-                    geometry=Geometry(data={"w_mm": 200, "h_mm": 150}),
-                    placement=Placement(center_xy_mm=(225, 325)),
-                    feature=Feature(type="profile", depth_mm=19.0, side="outside", is_through=True),
-                    shape_id="test_rect",
-                ),
-            ),
-        )
-
-        endmills = [_endmill("test_flat_6", diameter=6.35, flutes=2, type_="upcut_spiral")]
-        feeds = [_feeds_entry(endmill="test_flat_6", material="mdf", chipload=0.05, rpm=18000, dpp=3.0, pf=0.33)]
-
-        result = run_pipeline(ast, kerf_mm=6.35, endmills=endmills, feeds=feeds)
+        ast = parse_pml("""
+Sheet: {width: 450mm, height: 650mm, thickness: 19mm}
+children:
+  - Rect:
+      id: test_rect
+      at: {x: 225mm, y: 325mm, width: 200mm, height: 150mm}
+      feature: {type: profile, side: outside, depth: through}
+""")
+        if source == "explicit":
+            result = run_pipeline(ast, kerf_mm=6.35, endmills=[_endmill()], feeds=[_feeds_entry()])
+        else:
+            result = run_pipeline(ast, kerf_mm=6.35)
         assert not result.errors
-        assert len(result.passes) > 0
-
-    def test_pipeline_loads_machine_library(self):
-        from layout_ast.layout import Feature, Geometry, Item, LayoutAST, Placement
-
-        ast = LayoutAST(
-            sheet=Sheet(width_mm=450, height_mm=650, thickness_mm=19, margin_mm=0.0),
-            items=(
-                Item(
-                    kind="shape",
-                    type="Rect",
-                    geometry=Geometry(data={"w_mm": 200, "h_mm": 150}),
-                    placement=Placement(center_xy_mm=(225, 325)),
-                    feature=Feature(type="profile", depth_mm=19.0, side="outside", is_through=True),
-                    shape_id="test_rect",
-                ),
-            ),
-        )
-
-        result = run_pipeline(ast, kerf_mm=6.35)
-        assert not result.errors
-        assert len(result.passes) > 0
-        tool = result.passes[0].setup.tool
-        assert tool.feed_xy == 3600.0
+        assert result.passes
+        for record in result.passes:
+            tool = record.setup.tool
+            assert (tool.name, tool.diameter, tool.rpm, tool.feed_xy, tool.feed_z) == (
+                "test_flat_6",
+                6.35,
+                rpm,
+                feed_xy,
+                feed_z,
+            )
+            stock = record.setup.stock
+            assert (stock.width, stock.height, stock.thickness) == (450, 650, 19)
 
     def test_pipeline_unknown_material_raises(self):
         from cam.compilation import compilation_context
@@ -730,7 +598,7 @@ class TestPipelineWithFeeds:
 
 
 @pytest.fixture
-def preset_inputs(tmp_path):
+def preset_inputs(tmp_path, machining_config):
     from config.machine_loader import load_machine_by_name
 
     settings = {"rpm": 18000, "feed_xy": 1200, "feed_z": 300, "depth_per_pass": 2, "stepover_percent": 40}
@@ -925,7 +793,7 @@ def test_editing_preset_is_observed_by_next_source_build(preset_inputs, tmp_path
     ],
 )
 def test_machining_schema_is_strict(settings):
-    with pytest.raises(Exception, match=r"machining|feeds"):
+    with pytest.raises(PMLParseError, match=r"machining|feeds"):
         parse_pml_yaml(settings + "\nSheet: {width: 200mm, height: 200mm, thickness: 12mm}\nchildren: []\n")
 
 
@@ -950,6 +818,7 @@ children:
     assert intent.feeds_override.feed_xy == 1000
 
 
+@pytest.mark.usefixtures("machining_config")
 def test_conflicting_profile_overrides_fail_before_packing(tmp_path):
     from cam.compilation import load_pml_asts
 
@@ -1024,6 +893,7 @@ def test_normalization_does_not_invent_missing_cutting_feeds():
         normalize_tool_entries([{"name": "unconfigured", "diameter": 6, "kind": "flat"}])
 
 
+@pytest.mark.usefixtures("machining_config")
 def test_profile_reach_is_resolved_before_packing_with_binding_overrides(tmp_path):
     from cam.compilation import load_pml_asts
 
@@ -1085,6 +955,7 @@ children:
 
 
 @pytest.mark.parametrize("role", ["profile", "pocket", "hole"])
+@pytest.mark.usefixtures("machining_config")
 def test_legacy_feeds_with_multiple_cutters_require_a_named_role_independent_of_order(role):
     from cam.compilation import compilation_context
     from cam.planner.passes.tools import tools_for_role

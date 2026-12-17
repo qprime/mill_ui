@@ -1,0 +1,16 @@
+# Machine and cutting configuration test plan
+
+Use the [machine schema](../../machines/README.md), [defaults](../invariants/defaults.md), [configuration isolation rule](../invariants/testing.md) and [coverage review](testing.md). General cases use a fresh configuration root. Populate it only for callers that need a machine library. An empty root must leave the machine list empty and fail on missing defaults, a named machine or a pen.
+
+| Requirement | Observation and owner |
+| --- | --- |
+| config.precedence | [CAM configuration](../../tests/component/config/test_cam_config.py) exercises cam/config.py (17 definitions) through file lookup, normalization, CLI namespace and mapping inputs, optional fields and serialization. The first matching file supplies the base. Nested tolerances override top-level values. Environment values apply next, then CLI options. Passing an empty environment excludes host variables. Check invalid values and malformed files at loading. |
+| machine.inputs | For config/machine_loader.py (36 definitions), [defaults](../../tests/component/config/test_machine_defaults.py) cover omitted, malformed and non-positive retract heights, direct construction and the parking boundary. [Machine checks](../../tests/integration/config/test_machine_checks.py) observe envelope limits, spoilboard fit, rejected jobs without artifacts and sheet override precedence in pass setup. |
+| machine.geometry | [Machine inputs](../../tests/integration/config/test_machine_inputs.py) exercise named lookup, spindles and the configuration diagram adapter (one function). An offset origin and an 8 mm cutter must inset each envelope edge by 4 mm. Verify absolute bounds, margins, table, rails and soft limits. Check optional annotation suppression separately. |
+| machine.controller | The same tests check controller settings through Machine.build_header, including units, coordinate system, ordered preamble, retract precision and optional spindle start. Pen selection and Tool.spindle_on also have [plot callers](../../tests/test_cli_integration.py). Stock and Setup are passive values observed on passes. |
+| tools.selection | [Feed and preset checks](../../tests/integration/config/test_feeds.py) cover endmill geometry, cache invalidation, feeds by material and cutter identity, overrides through RemovalIntent, role ordering, reach, unsupported cutting data, stale settings and machine limits. Inspect stock dimensions, identity, diameter, RPM and both feed rates on every resulting profile pass. The compilation review owns the downstream planning workflow. |
+| config.shipped | Run [the marked selection](../../tests/integration/config/test_shipped_configuration.py) separately. Resolve the production default, verify AltMill role parameters and reject unsupported Genmitsu material data. Use the recipe gate to check output stability. |
+
+## Negative control
+
+In the 6.35 mm profile examples, temporarily substitute a 6 mm tool in the returned pass setup while keeping feed rates unchanged. The explicit and library cases must both fail. Remove the substitution before running the complete workflow. A correct numeric setting alone cannot establish that the selected tool reached the pass.

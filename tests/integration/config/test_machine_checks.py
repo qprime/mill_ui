@@ -19,8 +19,6 @@ from validation.machine_checks import (
     validate_machine_config,
 )
 
-pytestmark = pytest.mark.usefixtures("machining_config")
-
 
 def _machine(
     x_min: float = 0.0,
@@ -285,6 +283,7 @@ def _profile_ast(sheet_extra: str = "") -> LayoutAST:
     return resolve_layout_multi(parse_pml_yaml(PROFILE_PML.format(sheet_extra=sheet_extra)))[0]
 
 
+@pytest.mark.usefixtures("machining_config")
 class TestRunPipelineMachineConfig:
     def test_sheet_exceeding_envelope_stops_before_planning(self):
         result = run_pipeline(_profile_ast(), machine_config=_machine(x_max=300, y_max=300))

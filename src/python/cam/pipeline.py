@@ -433,7 +433,7 @@ def run_pipeline(  # noqa: C901 — sequential pipeline orchestrator
         if entry.count > 0
     }
 
-    if constraint_audit.has_errors() or exceeds_machine:
+    if constraint_audit.has_errors() or exceeds_machine or web_result.errors:
         return PipelineResult(
             compilation_context=context,
             ast=ast,

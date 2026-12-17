@@ -373,21 +373,32 @@ class TestTwoFaceOutput:
         assert any("Back-face mirror" in e for e in result.errors)
         assert result.gcode == {}
 
-    def test_cross_face_web_breach_reported(self):
+    @pytest.mark.parametrize("back_depth, valid", [(10.0, True), (10.01, False), (12.5, False)])
+    def test_cross_face_web_gates_both_programs(self, back_depth, valid, monkeypatch):
         ast = _make_two_face_ast()
         deep_back = Item(
             kind="shape",
             type="Circle",
             geometry=Geometry(data={"diameter_mm": 35.0}),
             placement=Placement(center_xy_mm=(100, 100)),
-            feature=Feature(type="pocket", depth_mm=12.5, face="back"),
+            feature=Feature(type="pocket", depth_mm=back_depth, face="back"),
             shape_id="overlapping_cup",
         )
-        ast = LayoutAST(sheet=ast.sheet, items=(ast.items[0], deep_back))
+        ast = replace(ast, sheet=replace(ast.sheet, min_web_mm=3), items=(ast.items[0], deep_back))
+        if not valid:
+            monkeypatch.setattr("cam.pipeline.plan_face_passes", lambda *a, **kw: pytest.fail("Planned breached stock"))
 
         result = run_pipeline(ast, tool_db=TOOL_DB, generate_svg=False)
 
-        assert any("web breach" in e for e in result.errors)
+        if valid:
+            assert not result.errors
+            assert [file.face for file in result.gcode_files.values()] == ["back", "front"]
+            assert result.gcode.keys() == result.gcode_files.keys()
+        else:
+            assert any("web breach" in e for e in result.errors)
+            assert not result.gcode
+            assert not result.gcode_files
+            assert not result.passes
 
 
 class TestGcodeFileMap:

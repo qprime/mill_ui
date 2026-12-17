@@ -57,7 +57,7 @@ For [catalog orders](nest_syntax.md#catalog-products), [`cli.nest`](../../src/py
 
 ## Removal intent and validation
 
-`ast_to_removal_intents` converts resolved features into semantic machining regions and constraints. `run_pipeline` checks them before planning, including overlap and cross-face web. Machine and toolpath checks cover later boundaries that require an actual setup or planned motion. Preserve feature and part identity across these handoffs. [AST adapter](../../src/python/adapters/ast_to_removal.py) · [Pipeline](../../src/python/cam/pipeline.py) · [Removal checks](../../src/python/validation/removal_checks.py) · [Validation invariants](../invariants/validation.md)
+`ast_to_removal_intents` converts resolved features into semantic machining regions and constraints. `run_pipeline` checks them before planning, including overlap and cross-face web. A cross-face web breach blocks both setups before planning. Machine and toolpath checks cover later boundaries that require an actual setup or planned motion. Preserve feature and part identity across these handoffs. [AST adapter](../../src/python/adapters/ast_to_removal.py) · [Pipeline](../../src/python/cam/pipeline.py) · [Removal checks](../../src/python/validation/removal_checks.py) · [Validation invariants](../invariants/validation.md)
 
 ## Planning and native code
 

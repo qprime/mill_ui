@@ -78,7 +78,7 @@
     "tests/test_gcode_equivalence.py": "4 7a6585ca8be263880a2d19b1646a2eadf023331a129cfc30eb9bb766d2168548",
     "tests/test_gcode_invariants.py": "22 05bb7978af7822f0ce9793904d2c7807b20851ffaf8f8e942085bcbccacdd481",
     "tests/test_gcode_metrics.py": "13 baeb93b9e8e6480b14085dbb7a27b3e9228eec7818a2f67c613ce3ec081894cd",
-    "tests/test_gcode_output_mode.py": "33 0abad9c083199e872a640dd8ad1ee9b58f4acccdbbeef32f24f9909287dea0de",
+    "tests/test_gcode_output_mode.py": "35 5b19ceff17c8c6b1f3d7d618f5c0f7498bcd059677b2f83de157b248a26aa184",
     "tests/test_gcode_park.py": "14 c81fdc05874efc7a4bcba506ec15f1d3734a353a44a229da06386d39c30b3fe8",
     "tests/test_heightfield_pipeline.py": "9 2944576e11081ebb900da2f57cd90a21c3bc83a3dd0b4ef57f0938aa3277b066",
     "tests/test_heightfield_tool_assignment.py": "23 52116d5e54aa0231c3984b9d7fdbf1a1277e0f9204379f9c58b0d40cc7fa22ef",

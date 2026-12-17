@@ -108,7 +108,7 @@
     "tests/system/nesting/test_nesting_e2e.py": "4 4be2a1018777612bb370a9b35748afe4d3a121fa4c20d156629fa8fc21031424",
     "tests/system/nesting/test_product_orders.py": "15 1d7a714f4d7d617cc12faf01e6739b86b6b815e71302fd573f14ba7d843161a2",
     "tests/test_basic_shapes.py": "34 66bbce6d11062845df985158fd052ed8736a8cfcf757a244dbc9256ffad99838",
-    "tests/test_cli_recipes.py": "50 7d9e3bbcd87e1b322550f3092bae06adc84ac6e1c4fcc8291b59b88a5403e9ff",
+    "tests/test_cli_recipes.py": "52 a0fbf482cd7aa2c3aea819ebf2fc2daa8cad66aac201b8308f357039310cc431",
     "tests/test_ellipse.py": "23 1de7122d44f5e0e1358e0a6d23bb33dcd313d226c642f4fe94421dccb9c3d39d",
     "tests/test_polygon_triangle.py": "10 8f953006300a119f544b330fc9580b473f97c739255a5ee7fb0308d149f144e7",
     "tests/test_polyline_path.py": "11 4ee388d6286751555c0e910557c35b6d8cb95122f5979691df7f6126a1423381",

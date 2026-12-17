@@ -21,7 +21,7 @@ from cli.recipes import (
 )
 from config.machine_loader import MachineConfig, load_machine_by_name
 from core.paths import REPO_ROOT
-from validation.recipe_docs import parse_detect_rule, readme_problems, rule_matches
+from validation.recipe_docs import document_problems, parse_detect_rule, readme_problems, rule_matches
 from validation.recipes import find_recipe, find_recipes, misplaced_inputs, recipe_at, recipe_job_stem
 from validation.runner import validate_recipe
 
@@ -125,6 +125,21 @@ def _make_recipe(root: Path, category: str, name: str, sources: Mapping[str, str
     files = dict(sources) if sources is not None else {f"{name}.pml.yml": PART_PML}
     files["README.md"] = f"# {name}\n\n![Blueprint](output/{name}.svg)\n\n**Demonstrates:** A part.\n"
     return _write_dir(root / category / name, files)
+
+
+def test_program_line_endings_are_significant(tmp_path: Path):
+    committed = _write_dir(tmp_path / "committed", {"part.nc": "G1 X1\r\n"})
+    generated = _write_dir(tmp_path / "generated", {"part.nc": "G1 X1\n"})
+
+    assert compare_output_dirs(committed, generated) == [
+        "part.nc differs: 1 lines changed (2 generated vs 2 committed)"
+    ]
+
+
+def test_generated_document_line_endings_are_significant(tmp_path: Path):
+    guide = tmp_path / "feature_guide.md"
+    guide.write_bytes(b"# Guide\r\n")
+    assert document_problems({guide: "# Guide\n"}, tmp_path) == [f"Generated document is out of date: {guide}"]
 
 
 def test_compare_output_dirs_flags_changed_svg(tmp_path: Path):

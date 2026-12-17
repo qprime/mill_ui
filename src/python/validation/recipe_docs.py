@@ -306,7 +306,7 @@ def document_problems(documents: Mapping[Path, str], root: Path = RECIPES_ROOT) 
     for path, text in documents.items():
         if not path.is_file():
             problems.append(f"Generated document is missing: {path}")
-        elif path.read_text(encoding="utf-8") != text:
+        elif path.read_bytes() != text.encode("utf-8"):
             problems.append(f"Generated document is out of date: {path}")
     problems += [
         f"Generated document is no longer generated: {path}" for path in stale_category_readmes(documents, root)

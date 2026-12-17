@@ -8,6 +8,8 @@
 
 ## Verify a change
 
+Use the [coverage review workflow](testing.md) to plan observations and reconcile added, moved and retired cases.
+
 Run the relevant checks from the repository root with the environment from the [quick start](../../README.md#quick-start). Use the repository wrappers for tests, lint, formatting, and type checks.
 
 ```sh

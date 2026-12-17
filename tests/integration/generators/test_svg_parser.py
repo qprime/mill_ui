@@ -1,4 +1,4 @@
-"""Comprehensive tests for Stage 6: SVG as Generator Input.
+"""SVG path parsing and stamp generation.
 
 This test module covers:
 - SVG path tokenization
@@ -11,7 +11,8 @@ This test module covers:
 
 from __future__ import annotations
 
-# Add project root to path
+import pytest
+
 from domains import Domain
 from generators.svg.curves import (
     flatten_arc,
@@ -146,23 +147,14 @@ def test_flatten_arc_zero_radius():
 
 def test_flatten_tolerance_validation():
     """Tolerance must be positive."""
-    try:
+    with pytest.raises(ValueError):
         flatten_cubic_bezier((0, 0), (1, 1), (2, 2), (3, 3), tolerance=0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError:
-        pass
 
-    try:
+    with pytest.raises(ValueError):
         flatten_quadratic_bezier((0, 0), (1, 1), (2, 2), tolerance=-1)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError:
-        pass
 
-    try:
+    with pytest.raises(ValueError):
         flatten_arc((0, 0), 10, 10, 0, False, True, (10, 0), tolerance=0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError:
-        pass
 
 
 # =============================================================================
@@ -386,20 +378,14 @@ def test_parse_decimal_numbers():
 
 def test_parse_invalid_command():
     """Parser should raise on invalid commands."""
-    try:
+    with pytest.raises(SVGParseError):
         parse_svg_path("M0,0 X100,100")  # X is not a valid command
-        raise AssertionError("Should have raised SVGParseError")
-    except SVGParseError:
-        pass
 
 
 def test_parse_missing_arguments():
     """Parser should raise on missing arguments."""
-    try:
+    with pytest.raises((SVGParseError, ValueError)):
         parse_svg_path("M0,0 L50")  # L needs 2 arguments
-        raise AssertionError("Should have raised SVGParseError")
-    except (SVGParseError, ValueError):
-        pass
 
 
 # =============================================================================
@@ -495,62 +481,48 @@ def test_svg_path_params_full():
 
 def test_svg_path_params_empty_path():
     """SVGPathParams should reject empty path."""
-    try:
+    with pytest.raises(ValueError) as caught:
         SVGPathParams(svg_path="", depth_mm=2.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "empty" in str(e).lower()
+    assert "empty" in str(caught.value).lower()
 
 
 def test_svg_path_params_invalid_depth():
     """SVGPathParams should reject non-positive depth."""
-    try:
+    with pytest.raises(ValueError) as caught:
         SVGPathParams(svg_path="M0,0 L10,10", depth_mm=0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "depth" in str(e).lower()
+    assert "depth" in str(caught.value).lower()
 
 
 def test_svg_path_params_invalid_tolerance():
     """SVGPathParams should reject non-positive tolerance."""
-    try:
+    with pytest.raises(ValueError) as caught:
         SVGPathParams(svg_path="M0,0 L10,10", depth_mm=2.0, tolerance=-0.1)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "tolerance" in str(e).lower()
+    assert "tolerance" in str(caught.value).lower()
 
 
 def test_svg_path_params_invalid_feature():
     """SVGPathParams should reject invalid feature type."""
-    try:
+    with pytest.raises(ValueError) as caught:
         SVGPathParams(svg_path="M0,0 L10,10", depth_mm=2.0, feature_type="invalid")  # type: ignore[arg-type]
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "feature" in str(e).lower()
+    assert "feature" in str(caught.value).lower()
 
 
 def test_svg_path_params_invalid_scale():
     """SVGPathParams should reject invalid scale mode."""
-    try:
+    with pytest.raises(ValueError) as caught:
         SVGPathParams(svg_path="M0,0 L10,10", depth_mm=2.0, scale_mode="stretch")  # type: ignore[arg-type]
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "scale" in str(e).lower()
+    assert "scale" in str(caught.value).lower()
 
 
 def test_svg_path_params_invalid_svg_unit_mm():
     """SVGPathParams should reject non-positive svg_unit_mm."""
-    try:
+    with pytest.raises(ValueError) as caught:
         SVGPathParams(svg_path="M0,0 L10,10", depth_mm=2.0, svg_unit_mm=0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "svg_unit_mm" in str(e).lower()
+    assert "svg_unit_mm" in str(caught.value).lower()
 
-    try:
+    with pytest.raises(ValueError) as caught:
         SVGPathParams(svg_path="M0,0 L10,10", depth_mm=2.0, svg_unit_mm=-1.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "svg_unit_mm" in str(e).lower()
+    assert "svg_unit_mm" in str(caught.value).lower()
 
 
 # =============================================================================
@@ -691,39 +663,8 @@ def test_svg_stamp_generator_error_empty_svg():
         depth_mm=2.0,
     )
 
-    try:
+    with pytest.raises(ValueError):
         svg_stamp_generator(domain, params, allow_empty=False)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError:
-        pass
-
-
-def test_svg_stamp_generator_determinism():
-    """Same inputs should produce identical outputs."""
-    domain = Domain.from_rectangle(100, 100, center=(50, 50))
-    params = SVGPathParams(
-        svg_path="M0,0 C50,50 50,50 100,0 L100,100 L0,100 Z",
-        depth_mm=2.5,
-        tolerance=0.5,
-    )
-
-    items1 = svg_stamp_generator(domain, params)
-    items2 = svg_stamp_generator(domain, params)
-
-    assert len(items1) == len(items2)
-    for i1, i2 in zip(items1, items2, strict=False):
-        assert i1.type == i2.type
-        assert i1.feature is not None
-        assert i2.feature is not None
-        assert i1.feature.type == i2.feature.type
-        assert i1.feature.is_through == i2.feature.is_through
-        assert i1.feature.depth_mm == i2.feature.depth_mm
-        assert i1.geometry is not None
-        assert i2.geometry is not None
-        g1 = i1.geometry.data
-        g2 = i2.geometry.data
-        if "points" in g1 and "points" in g2:
-            assert len(g1["points"]) == len(g2["points"])
 
 
 def test_svg_stamp_generator_multiple_paths():
@@ -949,7 +890,6 @@ def test_extract_path_data_valid(tmp_path):
 
 
 def test_extract_path_data_no_paths(tmp_path):
-    import pytest
 
     svg_file = tmp_path / "empty.svg"
     svg_file.write_text('<svg xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100"/></svg>')
@@ -960,7 +900,6 @@ def test_extract_path_data_no_paths(tmp_path):
 
 
 def test_extract_path_data_missing_file():
-    import pytest
 
     from generators.svg.parser import extract_path_data
 
@@ -969,7 +908,6 @@ def test_extract_path_data_missing_file():
 
 
 def test_extract_path_data_malformed_xml(tmp_path):
-    import pytest
 
     svg_file = tmp_path / "bad.svg"
     svg_file.write_text("<svg><not closed")
@@ -1023,7 +961,6 @@ children:
 
 
 def test_svg_stamp_missing_source_dir():
-    import pytest
 
     from pml.yaml_parser import parse_pml_yaml
     from resolution.layout_resolver import resolve_layout
@@ -1053,8 +990,6 @@ children:
 def test_svg_stamp_missing_file(tmp_path):
     from dataclasses import replace as dc_replace
 
-    import pytest
-
     from pml.yaml_parser import parse_pml_yaml
     from resolution.layout_resolver import resolve_layout
 
@@ -1082,7 +1017,6 @@ children:
 
 
 def test_svg_stamp_malformed_inline_path_propagates():
-    import pytest
 
     from pml.yaml_parser import parse_pml_yaml
     from resolution.layout_resolver import resolve_layout

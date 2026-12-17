@@ -49,44 +49,34 @@ def test_wave_params_valid():
 
 def test_wave_params_invalid_amplitude():
     """Test WaveParams rejects non-positive amplitude."""
-    try:
+    with pytest.raises(ValueError) as caught:
         WaveParams(amplitude_mm=0.0, wavelength_mm=30.0, depth_mm=3.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "amplitude" in str(e).lower()
+    assert "amplitude" in str(caught.value).lower()
 
-    try:
+    with pytest.raises(ValueError) as caught:
         WaveParams(amplitude_mm=-5.0, wavelength_mm=30.0, depth_mm=3.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "amplitude" in str(e).lower()
+    assert "amplitude" in str(caught.value).lower()
 
 
 def test_wave_params_invalid_wavelength():
     """Test WaveParams rejects non-positive wavelength."""
-    try:
+    with pytest.raises(ValueError) as caught:
         WaveParams(amplitude_mm=10.0, wavelength_mm=0.0, depth_mm=3.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "wavelength" in str(e).lower()
+    assert "wavelength" in str(caught.value).lower()
 
 
 def test_wave_params_invalid_depth():
     """Test WaveParams rejects non-positive depth."""
-    try:
+    with pytest.raises(ValueError) as caught:
         WaveParams(amplitude_mm=10.0, wavelength_mm=30.0, depth_mm=-1.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "depth" in str(e).lower()
+    assert "depth" in str(caught.value).lower()
 
 
 def test_wave_params_invalid_wave_count():
     """Test WaveParams rejects non-positive wave_count."""
-    try:
+    with pytest.raises(ValueError) as caught:
         WaveParams(amplitude_mm=10.0, depth_mm=3.0, wave_count=0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "wave_count" in str(e).lower()
+    assert "wave_count" in str(caught.value).lower()
 
 
 # =============================================================================
@@ -114,35 +104,27 @@ def test_grid_params_valid():
 
 def test_grid_params_invalid_spacing():
     """Test GridParams rejects non-positive spacing."""
-    try:
+    with pytest.raises(ValueError) as caught:
         GridParams(spacing_x_mm=0.0, spacing_y_mm=25.0, line_width_mm=3.0, depth_mm=2.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "spacing_x" in str(e).lower()
+    assert "spacing_x" in str(caught.value).lower()
 
-    try:
+    with pytest.raises(ValueError) as caught:
         GridParams(spacing_x_mm=25.0, spacing_y_mm=-5.0, line_width_mm=3.0, depth_mm=2.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "spacing_y" in str(e).lower()
+    assert "spacing_y" in str(caught.value).lower()
 
 
 def test_grid_params_invalid_line_width():
     """Test GridParams rejects non-positive line_width."""
-    try:
+    with pytest.raises(ValueError) as caught:
         GridParams(spacing_x_mm=25.0, spacing_y_mm=25.0, line_width_mm=0.0, depth_mm=2.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "line_width" in str(e).lower()
+    assert "line_width" in str(caught.value).lower()
 
 
 def test_grid_params_invalid_depth():
     """Test GridParams rejects non-positive depth."""
-    try:
+    with pytest.raises(ValueError) as caught:
         GridParams(spacing_x_mm=25.0, spacing_y_mm=25.0, line_width_mm=3.0, depth_mm=-2.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "depth" in str(e).lower()
+    assert "depth" in str(caught.value).lower()
 
 
 # =============================================================================
@@ -168,29 +150,23 @@ def test_bead_params_valid():
 
 def test_bead_params_invalid_width():
     """Test BeadParams rejects non-positive width."""
-    try:
+    with pytest.raises(ValueError) as caught:
         BeadParams(width_mm=0.0, depth_mm=3.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "width" in str(e).lower()
+    assert "width" in str(caught.value).lower()
 
 
 def test_bead_params_invalid_depth():
     """Test BeadParams rejects non-positive depth."""
-    try:
+    with pytest.raises(ValueError) as caught:
         BeadParams(width_mm=6.0, depth_mm=-1.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "depth" in str(e).lower()
+    assert "depth" in str(caught.value).lower()
 
 
 def test_bead_params_invalid_loop_selection():
     """Test BeadParams rejects invalid loop_selection."""
-    try:
+    with pytest.raises(ValueError) as caught:
         BeadParams(width_mm=6.0, depth_mm=3.0, loop_selection="invalid")  # type: ignore[arg-type]
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "loop_selection" in str(e).lower()
+    assert "loop_selection" in str(caught.value).lower()
 
 
 # =============================================================================
@@ -261,11 +237,9 @@ def test_wave_amplitude_too_large():
         depth_mm=2.0,
     )
 
-    try:
+    with pytest.raises(ValueError) as caught:
         wave_generator(domain, params)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "amplitude" in str(e).lower()
+    assert "amplitude" in str(caught.value).lower()
 
 
 def test_wave_amplitude_too_large_allow_empty():
@@ -425,11 +399,9 @@ def test_grid_spacing_too_large():
         depth_mm=2.0,
     )
 
-    try:
+    with pytest.raises(ValueError) as caught:
         grid_generator(domain, params)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "spacing" in str(e).lower() or "domain" in str(e).lower()
+    assert "spacing" in str(caught.value).lower() or "domain" in str(caught.value).lower()
 
 
 def test_grid_spacing_too_large_allow_empty():
@@ -481,104 +453,14 @@ def test_bead_no_offset():
     assert len(items) == 1
 
 
-def test_bead_outer_only():
-    """Test bead with outer_only selection on domain with holes."""
-    outer = [(0, 0), (100, 0), (100, 100), (0, 100)]
-    inner = [(30, 30), (70, 30), (70, 70), (30, 70)]
-    domain = Domain.from_polygon(outer, holes=[inner])
-
-    params = BeadParams(width_mm=6.0, depth_mm=3.0, offset_mm=10.0, loop_selection="outer_only")
-    items = bead_generator(domain, params)
-
-    assert len(items) == 1
-    assert items[0].shape_id is not None
-    assert "outer" in items[0].shape_id
-
-
-def test_bead_inner_only():
-    """Test bead with inner_only selection."""
-    outer = [(0, 0), (100, 0), (100, 100), (0, 100)]
-    inner = [(30, 30), (70, 30), (70, 70), (30, 70)]
-    domain = Domain.from_polygon(outer, holes=[inner])
-
-    params = BeadParams(width_mm=6.0, depth_mm=3.0, offset_mm=5.0, loop_selection="inner_only")
-    items = bead_generator(domain, params)
-
-    assert len(items) == 1
-    assert items[0].shape_id is not None
-    assert "inner" in items[0].shape_id
-
-
-def test_bead_all_loops():
-    """Test bead with all_loops selection."""
-    outer = [(0, 0), (100, 0), (100, 100), (0, 100)]
-    inner = [(30, 30), (70, 30), (70, 70), (30, 70)]
-    domain = Domain.from_polygon(outer, holes=[inner])
-
-    params = BeadParams(width_mm=6.0, depth_mm=3.0, offset_mm=5.0, loop_selection="all_loops")
-    items = bead_generator(domain, params)
-
-    assert len(items) == 2
-    shape_ids = [item.shape_id for item in items if item.shape_id is not None]
-    assert any("outer" in sid for sid in shape_ids)
-    assert any("inner" in sid for sid in shape_ids)
-
-
-def test_bead_explicit_loop_indices():
-    """Test bead with explicit loop index list."""
-    outer = [(0, 0), (200, 0), (200, 100), (0, 100)]
-    hole1 = [(20, 20), (80, 20), (80, 80), (20, 80)]
-    hole2 = [(120, 20), (180, 20), (180, 80), (120, 80)]
-    domain = Domain.from_polygon(outer, holes=[hole1, hole2])
-
-    # Select only outer and second hole
-    params = BeadParams(width_mm=6.0, depth_mm=3.0, offset_mm=5.0, loop_selection=[0, 2])
-    items = bead_generator(domain, params)
-
-    assert len(items) == 2
-
-
-def test_bead_invalid_loop_index():
-    """Test bead with invalid loop index raises error."""
-    domain = Domain.from_rectangle(100, 100)  # No holes
-
-    params = BeadParams(width_mm=6.0, depth_mm=3.0, loop_selection=[0, 1])
-
-    try:
-        bead_generator(domain, params)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "loop index" in str(e).lower() or "out of range" in str(e).lower()
-
-
-def test_bead_invalid_index_allow_empty():
-    """Test bead with invalid loop index returns empty with allow_empty."""
-    domain = Domain.from_rectangle(100, 100)
-    params = BeadParams(width_mm=6.0, depth_mm=3.0, loop_selection=[0, 1])
-
-    items = bead_generator(domain, params, allow_empty=True)
-    assert items == []
-
-
-def test_bead_inner_only_no_holes():
-    """Test inner_only on domain without holes returns empty."""
-    domain = Domain.from_rectangle(100, 100)
-    params = BeadParams(width_mm=6.0, depth_mm=3.0, loop_selection="inner_only")
-
-    items = bead_generator(domain, params, allow_empty=True)
-    assert items == []
-
-
 def test_bead_offset_too_large():
     """Test bead when offset is too large."""
     domain = Domain.from_rectangle(50, 50, center=(25, 25))
     params = BeadParams(width_mm=6.0, depth_mm=3.0, offset_mm=30.0)  # > half of 50
 
-    try:
+    with pytest.raises(ValueError) as caught:
         bead_generator(domain, params)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "offset" in str(e).lower() or "collapse" in str(e).lower()
+    assert "offset" in str(caught.value).lower() or "collapse" in str(caught.value).lower()
 
 
 def test_bead_offset_too_large_allow_empty():
@@ -588,63 +470,6 @@ def test_bead_offset_too_large_allow_empty():
 
     items = bead_generator(domain, params, allow_empty=True)
     assert items == []
-
-
-# =============================================================================
-# Determinism Tests
-# =============================================================================
-
-
-def test_wave_generator_determinism():
-    """Test that wave generator produces identical output for same input."""
-    domain = Domain.from_rectangle(200, 100, center=(100, 50))
-    params = WaveParams(amplitude_mm=10.0, wavelength_mm=30.0, depth_mm=3.0)
-
-    results = [wave_generator(domain, params) for _ in range(3)]
-
-    # All results should be identical
-    for result in results[1:]:
-        assert len(result) == len(results[0])
-        for i, item in enumerate(result):
-            ref_item = results[0][i]
-            assert item.geometry is not None
-            assert ref_item.geometry is not None
-            assert item.placement is not None
-            assert ref_item.placement is not None
-            assert item.geometry.data == ref_item.geometry.data
-            assert item.placement.center_xy_mm == ref_item.placement.center_xy_mm
-
-
-def test_grid_generator_determinism():
-    """Test that grid generator produces identical output for same input."""
-    domain = Domain.from_rectangle(100, 100, center=(50, 50))
-    params = GridParams(spacing_x_mm=25.0, spacing_y_mm=25.0, line_width_mm=3.0, depth_mm=2.0)
-
-    results = [grid_generator(domain, params) for _ in range(3)]
-
-    for result in results[1:]:
-        assert len(result) == len(results[0])
-        for i, item in enumerate(result):
-            ref_item = results[0][i]
-            assert item.geometry is not None
-            assert ref_item.geometry is not None
-            assert item.geometry.data == ref_item.geometry.data
-
-
-def test_bead_generator_determinism():
-    """Test that bead generator produces identical output for same input."""
-    domain = Domain.from_rectangle(100, 100, center=(50, 50))
-    params = BeadParams(width_mm=6.0, depth_mm=3.0, offset_mm=10.0)
-
-    results = [bead_generator(domain, params) for _ in range(3)]
-
-    for result in results[1:]:
-        assert len(result) == len(results[0])
-        for i, item in enumerate(result):
-            ref_item = results[0][i]
-            assert item.geometry is not None
-            assert ref_item.geometry is not None
-            assert item.geometry.data == ref_item.geometry.data
 
 
 # =============================================================================
@@ -841,17 +666,6 @@ def test_fluting_inset_too_large():
     params = FlutingParams(spacing_mm=20.0, depth_mm=3.0, inset_mm=30.0)
     items = fluting_generator(domain, params, allow_empty=True)
     assert items == []
-
-
-def test_fluting_determinism():
-    domain = Domain.from_rectangle(200, 100, center=(100, 50))
-    params = FlutingParams(spacing_mm=20.0, depth_mm=3.0, ramp_mm=10.0)
-    items1 = fluting_generator(domain, params)
-    items2 = fluting_generator(domain, params)
-    assert len(items1) == len(items2)
-    for a, b in zip(items1, items2, strict=True):
-        assert a.placement == b.placement
-        assert a.geometry == b.geometry
 
 
 def test_fluting_skip_error_when_not_allow_empty():

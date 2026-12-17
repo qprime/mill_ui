@@ -1,3 +1,5 @@
+import pytest
+
 from domains import Domain
 from generators import XPanelParams
 from generators.area.x_panel import x_panel_generator
@@ -5,31 +7,9 @@ from pml.yaml_parser import parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
 
 
-def test_x_panel_parse():
-    pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
-
-children:
-  - Rect:
-      id: panel
-      children:
-        - XPanel:
-            bar_width: 40mm
-            depth: 5mm
-"""
-    ast = parse_pml_yaml(pml)
-    assert ast is not None
-
-
 def test_x_panel_resolve():
     pml = """
-Sheet:
-  width: 300mm
-  height: 300mm
-  thickness: 19mm
+Sheet: {width: 300mm, height: 300mm, thickness: 19mm}
 
 children:
   - Rect:
@@ -144,14 +124,10 @@ def test_x_panel_too_small_domain():
 
 
 def test_x_panel_params_validation():
-    try:
+    with pytest.raises(ValueError) as caught:
         XPanelParams(bar_width_mm=-10, depth_mm=4.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "bar_width_mm must be positive" in str(e)
+    assert "bar_width_mm must be positive" in str(caught.value)
 
-    try:
+    with pytest.raises(ValueError) as caught:
         XPanelParams(bar_width_mm=10, depth_mm=0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "depth_mm must be positive" in str(e)
+    assert "depth_mm must be positive" in str(caught.value)

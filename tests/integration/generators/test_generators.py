@@ -1,11 +1,4 @@
-"""Comprehensive tests for the generator system.
-
-This test module covers Stage 3 of the domain/generator system:
-- Generator parameter validation
-- FlatPocket generator (area)
-- Profile generator (loop)
-- End-to-end: Domain -> Generator -> AST -> IR
-"""
+"""Generator inputs, placement and transfer to machining intent."""
 
 from __future__ import annotations
 
@@ -19,9 +12,8 @@ import pytest
 from shapely.geometry import LineString, MultiPoint, MultiPolygon, Polygon
 from shapely.ops import voronoi_diagram
 
-# Add project root to path
 from core.constants import GOLDEN_ANGLE_DEG
-from domains import Domain
+from domains import Bounds2D, Domain
 from domains.transforms import local_to_sheet
 from generators import (
     ChamferParams,
@@ -123,26 +115,20 @@ def test_flat_pocket_params_valid():
 
 def test_flat_pocket_params_invalid_depth():
     """Test FlatPocketParams rejects non-positive depth."""
-    try:
+    with pytest.raises(ValueError) as caught:
         FlatPocketParams(depth_mm=0.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "positive" in str(e).lower()
+    assert "positive" in str(caught.value).lower()
 
-    try:
+    with pytest.raises(ValueError) as caught:
         FlatPocketParams(depth_mm=-5.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "positive" in str(e).lower()
+    assert "positive" in str(caught.value).lower()
 
 
 def test_flat_pocket_params_invalid_allowance():
     """Test FlatPocketParams rejects negative allowance."""
-    try:
+    with pytest.raises(ValueError) as caught:
         FlatPocketParams(depth_mm=6.0, allowance_mm=-1.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "non-negative" in str(e).lower()
+    assert "non-negative" in str(caught.value).lower()
 
 
 def test_profile_params_valid():
@@ -161,42 +147,34 @@ def test_profile_params_valid():
 
 def test_profile_params_invalid_side():
     """Test ProfileParams rejects invalid side."""
-    try:
+    with pytest.raises(ValueError) as caught:
         ProfileParams(side="invalid", depth="through")  # type: ignore[arg-type]
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "side" in str(e).lower()
+    assert "side" in str(caught.value).lower()
 
 
 def test_profile_params_invalid_depth():
     """Test ProfileParams rejects invalid depth."""
-    try:
+    with pytest.raises(ValueError) as caught:
         ProfileParams(side="outside", depth=-5.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "positive" in str(e).lower()
+    assert "positive" in str(caught.value).lower()
 
 
 def test_profile_params_invalid_loop_selection():
     """Test ProfileParams rejects invalid loop selection."""
-    try:
+    with pytest.raises(ValueError) as caught:
         ProfileParams(side="outside", depth="through", loop_selection="invalid")  # type: ignore[arg-type]
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "loop_selection" in str(e).lower()
+    assert "loop_selection" in str(caught.value).lower()
 
 
 def test_profile_params_invalid_tab_config():
     """Test ProfileParams rejects invalid tab configuration."""
-    try:
+    with pytest.raises(ValueError) as caught:
         ProfileParams(
             side="outside",
             depth="through",
             tab_count=-1,
         )
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "tab_count" in str(e).lower()
+    assert "tab_count" in str(caught.value).lower()
 
 
 # =============================================================================
@@ -276,11 +254,9 @@ def test_flat_pocket_allowance_too_large():
     domain = Domain.from_rectangle(100, 100)
     params = FlatPocketParams(depth_mm=6.0, allowance_mm=60.0)  # > half of 100
 
-    try:
+    with pytest.raises(ValueError) as caught:
         flat_pocket_generator(domain, params)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "allowance" in str(e).lower()
+    assert "allowance" in str(caught.value).lower()
 
 
 def test_flat_pocket_allowance_too_large_with_allow_empty():
@@ -298,11 +274,9 @@ def test_flat_pocket_empty_domain():
     domain = Domain.from_rectangle(0.001, 0.001)
     params = FlatPocketParams(depth_mm=6.0)
 
-    try:
+    with pytest.raises(ValueError) as caught:
         flat_pocket_generator(domain, params)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "area" in str(e).lower() or "domain" in str(e).lower()
+    assert "area" in str(caught.value).lower() or "domain" in str(caught.value).lower()
 
 
 def test_flat_pocket_empty_domain_allow_empty():
@@ -402,95 +376,6 @@ def test_profile_with_tabs():
     assert item.feature.tab_height_mm == 5.0
 
 
-def test_profile_outer_only():
-    """Test profile with outer_only selection on domain with holes."""
-    outer = [(0, 0), (100, 0), (100, 100), (0, 100)]
-    inner = [(30, 30), (70, 30), (70, 70), (30, 70)]
-    domain = Domain.from_polygon(outer, holes=[inner])
-
-    params = ProfileParams(side="outside", depth="through", loop_selection="outer_only")
-    items = profile_generator(domain, params)
-
-    assert len(items) == 1
-    assert items[0].shape_id is not None
-    assert "outer" in items[0].shape_id
-
-
-def test_profile_inner_only():
-    """Test profile with inner_only selection."""
-    outer = [(0, 0), (100, 0), (100, 100), (0, 100)]
-    inner = [(30, 30), (70, 30), (70, 70), (30, 70)]
-    domain = Domain.from_polygon(outer, holes=[inner])
-
-    params = ProfileParams(side="inside", depth="through", loop_selection="inner_only")
-    items = profile_generator(domain, params)
-
-    assert len(items) == 1
-    assert items[0].shape_id is not None
-    assert "inner" in items[0].shape_id
-
-
-def test_profile_all_loops():
-    """Test profile with all_loops selection."""
-    outer = [(0, 0), (100, 0), (100, 100), (0, 100)]
-    inner = [(30, 30), (70, 30), (70, 70), (30, 70)]
-    domain = Domain.from_polygon(outer, holes=[inner])
-
-    params = ProfileParams(side="on", depth="through", loop_selection="all_loops")
-    items = profile_generator(domain, params)
-
-    assert len(items) == 2
-    # Should have both outer and inner
-    shape_ids = [item.shape_id for item in items if item.shape_id is not None]
-    assert any("outer" in sid for sid in shape_ids)
-    assert any("inner" in sid for sid in shape_ids)
-
-
-def test_profile_explicit_loop_indices():
-    """Test profile with explicit loop index list."""
-    outer = [(0, 0), (200, 0), (200, 100), (0, 100)]
-    hole1 = [(20, 20), (80, 20), (80, 80), (20, 80)]
-    hole2 = [(120, 20), (180, 20), (180, 80), (120, 80)]
-    domain = Domain.from_polygon(outer, holes=[hole1, hole2])
-
-    # Select only outer and second hole
-    params = ProfileParams(side="outside", depth="through", loop_selection=[0, 2])
-    items = profile_generator(domain, params)
-
-    assert len(items) == 2
-
-
-def test_profile_invalid_loop_index():
-    """Test that invalid loop index raises error."""
-    domain = Domain.from_rectangle(100, 100)  # No holes
-
-    params = ProfileParams(side="outside", depth="through", loop_selection=[0, 1])
-
-    try:
-        profile_generator(domain, params)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "loop index" in str(e).lower() or "out of range" in str(e).lower()
-
-
-def test_profile_invalid_index_allow_empty():
-    """Test that invalid loop index returns empty with allow_empty."""
-    domain = Domain.from_rectangle(100, 100)
-    params = ProfileParams(side="outside", depth="through", loop_selection=[0, 1])
-
-    items = profile_generator(domain, params, allow_empty=True)
-    assert items == []
-
-
-def test_profile_inner_only_no_holes():
-    """Test inner_only on domain without holes returns empty list."""
-    domain = Domain.from_rectangle(100, 100)
-    params = ProfileParams(side="inside", depth="through", loop_selection="inner_only")
-
-    items = profile_generator(domain, params, allow_empty=True)
-    assert items == []
-
-
 # =============================================================================
 # Utility Function Tests
 # =============================================================================
@@ -521,11 +406,8 @@ def test_validate_domain_for_generation():
     assert result is True
 
     # Should fail
-    try:
+    with pytest.raises(ValueError):
         validate_domain_for_generation(domain, min_area_mm2=100000.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError:
-        pass
 
     # With allow_empty
     result = validate_domain_for_generation(
@@ -596,14 +478,11 @@ def test_end_to_end_domain_to_ir():
 
     # Convert to RemovalIntent
     warnings: list[str] = []
-    ast_to_removal_intents(ast, warnings=warnings)
-
-    # Note: Polygon type may not be fully supported by hints_to_removal
-    # This test verifies the pipeline runs without crashing
-    # Full support for Polygon -> RemovalIntent may require adapter updates
-    if warnings:
-        # Expected: Polygon type might not be fully handled
-        print(f"  (Expected warning for Polygon type: {warnings})")
+    (intent,) = ast_to_removal_intents(ast, warnings=warnings)
+    assert not warnings
+    assert (intent.hint_type, intent.shape) == ("pocket", "Polygon")
+    assert intent.bounds == Bounds2D(25, 125, 25, 125)
+    assert (intent.depth_profile.z_top, intent.depth_profile.z_bottom) == (0, -6)
 
 
 def test_end_to_end_shaker_style_door():
@@ -689,33 +568,6 @@ def test_multidomain_iteration_with_generators():
     assert len(all_items) == 2
 
 
-def test_generator_determinism():
-    """Test that generators produce identical output for same input."""
-    domain = Domain.from_rectangle(100, 100, center=(50, 50))
-
-    # Run multiple times
-    results = []
-    for _ in range(5):
-        params = FlatPocketParams(depth_mm=6.0)
-        items = flat_pocket_generator(domain, params)
-        results.append(items)
-
-    # All results should be identical
-    for result in results[1:]:
-        assert len(result) == len(results[0])
-        for i, item in enumerate(result):
-            ref_item = results[0][i]
-            assert item.geometry is not None
-            assert ref_item.geometry is not None
-            assert item.geometry.data == ref_item.geometry.data
-            assert item.placement is not None
-            assert ref_item.placement is not None
-            assert item.placement.center_xy_mm == ref_item.placement.center_xy_mm
-            assert item.feature is not None
-            assert ref_item.feature is not None
-            assert item.feature.depth_mm == ref_item.feature.depth_mm
-
-
 # =============================================================================
 # Stage 9: Raised Panel Generator Tests
 # =============================================================================
@@ -738,28 +590,24 @@ def test_raised_panel_params_valid():
 
 def test_raised_panel_params_invalid_border_width():
     """Test RaisedPanelParams rejects non-positive border width."""
-    try:
+    with pytest.raises(ValueError) as caught:
         RaisedPanelParams(
             border_width_mm=0.0,
             border_depth_mm=6.0,
             field_depth_mm=2.0,
         )
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "border_width" in str(e).lower()
+    assert "border_width" in str(caught.value).lower()
 
 
 def test_raised_panel_params_invalid_field_deeper():
     """Test RaisedPanelParams rejects field deeper than border."""
-    try:
+    with pytest.raises(ValueError) as caught:
         RaisedPanelParams(
             border_width_mm=25.0,
             border_depth_mm=6.0,
             field_depth_mm=8.0,  # > border_depth
         )
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "field_depth" in str(e).lower()
+    assert "field_depth" in str(caught.value).lower()
 
 
 def test_raised_panel_simple():
@@ -793,11 +641,9 @@ def test_raised_panel_domain_too_small():
         field_depth_mm=2.0,
     )
 
-    try:
+    with pytest.raises(ValueError) as caught:
         raised_panel_generator(domain, params)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "field inset" in str(e).lower()
+    assert "field inset" in str(caught.value).lower()
 
 
 def test_raised_panel_allow_empty():
@@ -856,11 +702,9 @@ def test_chamfer_params_valid():
 
 def test_chamfer_params_invalid_width():
     """Test ChamferParams rejects non-positive width."""
-    try:
+    with pytest.raises(ValueError) as caught:
         ChamferParams(width_mm=0.0, depth_mm=3.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "width" in str(e).lower()
+    assert "width" in str(caught.value).lower()
 
 
 def test_chamfer_params_angle_property():
@@ -889,61 +733,6 @@ def test_chamfer_simple_rectangle():
     assert item.feature.side == "outside"  # Outer loop
     assert item.shape_id is not None
     assert "chamfer" in item.shape_id
-
-
-def test_chamfer_outer_only():
-    """Test chamfer with outer_only on domain with holes."""
-    outer = [(0, 0), (100, 0), (100, 100), (0, 100)]
-    inner = [(30, 30), (70, 30), (70, 70), (30, 70)]
-    domain = Domain.from_polygon(outer, holes=[inner])
-
-    params = ChamferParams(width_mm=3.0, depth_mm=2.0, loop_selection="outer_only")
-    items = chamfer_generator(domain, params)
-
-    assert len(items) == 1
-    assert items[0].shape_id is not None
-    assert "outer" in items[0].shape_id
-
-
-def test_chamfer_inner_only():
-    """Test chamfer with inner_only selection."""
-    outer = [(0, 0), (100, 0), (100, 100), (0, 100)]
-    inner = [(30, 30), (70, 30), (70, 70), (30, 70)]
-    domain = Domain.from_polygon(outer, holes=[inner])
-
-    params = ChamferParams(width_mm=3.0, depth_mm=2.0, loop_selection="inner_only")
-    items = chamfer_generator(domain, params)
-
-    assert len(items) == 1
-    assert items[0].shape_id is not None
-    assert "inner" in items[0].shape_id
-    assert items[0].feature is not None
-    assert items[0].feature.side == "inside"  # Inner loops get inside side
-
-
-def test_chamfer_all_loops():
-    """Test chamfer with all_loops selection."""
-    outer = [(0, 0), (100, 0), (100, 100), (0, 100)]
-    inner = [(30, 30), (70, 30), (70, 70), (30, 70)]
-    domain = Domain.from_polygon(outer, holes=[inner])
-
-    params = ChamferParams(width_mm=3.0, depth_mm=2.0, loop_selection="all_loops")
-    items = chamfer_generator(domain, params)
-
-    assert len(items) == 2
-    # Should have both outer and inner
-    shape_ids = [item.shape_id for item in items if item.shape_id is not None]
-    assert any("outer" in sid for sid in shape_ids)
-    assert any("inner" in sid for sid in shape_ids)
-
-
-def test_chamfer_inner_only_no_holes():
-    """Test chamfer inner_only on domain without holes returns empty."""
-    domain = Domain.from_rectangle(100, 100)
-    params = ChamferParams(width_mm=3.0, depth_mm=2.0, loop_selection="inner_only")
-
-    items = chamfer_generator(domain, params, allow_empty=True)
-    assert items == []
 
 
 # =============================================================================
@@ -1041,17 +830,13 @@ def test_line_pattern_params_invalid():
     """Test LinePatternParams validation."""
     from generators import LinePatternParams
 
-    try:
+    with pytest.raises(ValueError) as caught:
         LinePatternParams(spacing_mm=0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "spacing" in str(e).lower()
+    assert "spacing" in str(caught.value).lower()
 
-    try:
+    with pytest.raises(ValueError) as caught:
         LinePatternParams(line_width_mm=-1)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "line_width" in str(e).lower()
+    assert "line_width" in str(caught.value).lower()
 
 
 def test_line_pattern_horizontal():
@@ -1157,17 +942,13 @@ def test_concentric_border_params_invalid():
     """Test ConcentricBorderParams validation."""
     from generators import ConcentricBorderParams
 
-    try:
+    with pytest.raises(ValueError) as caught:
         ConcentricBorderParams(insets_mm=(), groove_width_mm=3.0, depth_mm=2.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "insets" in str(e).lower()
+    assert "insets" in str(caught.value).lower()
 
-    try:
+    with pytest.raises(ValueError) as caught:
         ConcentricBorderParams(insets_mm=(-5.0,), groove_width_mm=3.0, depth_mm=2.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "positive" in str(e).lower()
+    assert "positive" in str(caught.value).lower()
 
 
 def test_concentric_border_simple():
@@ -1456,47 +1237,37 @@ def test_hole_grid_params_valid():
 
 def test_hole_grid_params_invalid_spacing():
     """Test HoleGridParams rejects non-positive spacing."""
-    try:
+    with pytest.raises(ValueError) as caught:
         HoleGridParams(spacing_mm=0.0, diameter_mm=5.0, depth_mm=10.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "spacing" in str(e).lower()
+    assert "spacing" in str(caught.value).lower()
 
 
 def test_hole_grid_params_invalid_diameter():
     """Test HoleGridParams rejects non-positive diameter."""
-    try:
+    with pytest.raises(ValueError) as caught:
         HoleGridParams(spacing_mm=50.0, diameter_mm=-1.0, depth_mm=10.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "diameter" in str(e).lower()
+    assert "diameter" in str(caught.value).lower()
 
 
 def test_hole_grid_params_diameter_exceeds_spacing():
     """Test HoleGridParams rejects diameter >= spacing."""
-    try:
+    with pytest.raises(ValueError) as caught:
         HoleGridParams(spacing_mm=10.0, diameter_mm=15.0, depth_mm=10.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "overlap" in str(e).lower()
+    assert "overlap" in str(caught.value).lower()
 
 
 def test_hole_grid_params_invalid_depth():
     """Test HoleGridParams rejects invalid depth."""
-    try:
+    with pytest.raises(ValueError) as caught:
         HoleGridParams(spacing_mm=50.0, diameter_mm=5.0, depth_mm=-5.0)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "depth" in str(e).lower()
+    assert "depth" in str(caught.value).lower()
 
 
 def test_hole_grid_params_invalid_pattern():
     """Test HoleGridParams rejects invalid pattern."""
-    try:
+    with pytest.raises(ValueError) as caught:
         HoleGridParams(spacing_mm=50.0, diameter_mm=5.0, depth_mm=10.0, pattern="invalid")  # type: ignore[arg-type]
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "pattern" in str(e).lower()
+    assert "pattern" in str(caught.value).lower()
 
 
 def test_hole_grid_rectangular_basic():
@@ -1612,11 +1383,9 @@ def test_hole_grid_domain_too_small():
     domain = Domain.from_rectangle(5, 5, center=(2.5, 2.5))
     params = HoleGridParams(spacing_mm=50.0, diameter_mm=8.0, depth_mm=10.0)
 
-    try:
+    with pytest.raises(ValueError) as caught:
         hole_grid_generator(domain, params)
-        raise AssertionError("Should have raised ValueError")
-    except ValueError as e:
-        assert "area" in str(e).lower() or "small" in str(e).lower()
+    assert "area" in str(caught.value).lower() or "small" in str(caught.value).lower()
 
 
 def test_hole_grid_allow_empty():
@@ -1685,25 +1454,6 @@ def test_hole_grid_shape_id_prefix():
     for item in items:
         assert item.shape_id is not None
         assert "shelf_pin" in item.shape_id
-
-
-def test_hole_grid_determinism():
-    """Test hole grid produces identical output for same input."""
-    domain = Domain.from_rectangle(150, 150, center=(75, 75))
-    params = HoleGridParams(spacing_mm=30.0, diameter_mm=8.0, depth_mm=10.0)
-
-    results = [hole_grid_generator(domain, params) for _ in range(3)]
-
-    for result in results[1:]:
-        assert len(result) == len(results[0])
-        for i, item in enumerate(result):
-            ref = results[0][i]
-            assert item.placement is not None
-            assert ref.placement is not None
-            assert item.placement.center_xy_mm == ref.placement.center_xy_mm
-            assert item.geometry is not None
-            assert ref.geometry is not None
-            assert item.geometry.data == ref.geometry.data
 
 
 # =============================================================================

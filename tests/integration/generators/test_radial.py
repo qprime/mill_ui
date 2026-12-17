@@ -10,7 +10,7 @@ from generators.params.area import (
     RadialTickParams,
 )
 from generators.radial_utils import generate_angular_positions, radial_point
-from pml.yaml_parser import parse_pml_yaml
+from pml.yaml_parser import PMLParseError, parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
 
 
@@ -310,5 +310,5 @@ children:
             element:
               type: bogus
 """
-        with pytest.raises(Exception, match="Unknown Radial element type"):
+        with pytest.raises(PMLParseError, match="Unknown Radial element type"):
             parse_pml_yaml(pml)

@@ -1,0 +1,17 @@
+# Generator test plan
+
+Review the [generator contract](../contracts/domain_generator.md) and [GN-1 through GN-18](../invariants/generators.md) using the [coverage workflow](testing.md). This map groups 217 generator definitions, including protocols and private helpers reached through the concrete generators. Parameter validation is exercised by each family. The public registry and imports are checked through dispatch and normal callers.
+
+| Requirement | Observation and owner |
+| --- | --- |
+| generator.purity | [Repeated calls](../../tests/component/generators/test_repeatability.py) check seven representative generators for complete ordered output equality and unchanged input snapshots. Preserve algorithm-specific seeded Voronoi, distinct seed, placement and clipping cases in [domain integration](../../tests/integration/generators/test_generators.py). |
+| generator.inputs | For core (6), params (47), placement (12) and utils (18), the integration cases cover parameter limits, empty, single and split domain results, loops, stable IDs, transformations, hole containment, copy suppression and budget failure. Check geometry and depth on the receiving RemovalIntent for a generated polygon pocket. |
+| generator.area | Area (54) includes pockets, holes, grid, patterns, panels, labels, stamps and seeded layouts. Use the domain cases, [wave and fluting](../../tests/integration/generators/test_patterns.py), [X panels](../../tests/integration/generators/test_x_panel.py) and [radial layouts](../../tests/integration/generators/test_radial.py). The latter also check radial_utils (5). Observe feature depth, angular orientation, spacing and ramp parameters. The G-code review owns final ramp clamping. |
+| generator.loop | For loop (5), [loop selection](../../tests/component/generators/test_loops.py) checks the identities and absolute centers of two distinct holes and the exterior, including nonconsecutive indices and the explicit skip policy. Keep tab, through-depth, bead offset and profile side constraints in the family checks. GN-6 applies to typed ProfileParams. Attached PML features follow a separate input path under [#289](https://github.com/qprime/mill_ui/issues/289). |
+| generator.measurement | [Measurement and text](../../tests/component/generators/test_measurement_and_text.py) exercise measurement_helpers (5), grid and edge markings, labels, empty text and font selection. [Jointed panels](../../tests/component/generators/test_jointed_panel.py) cover panels (2) through notches and validation. |
+| generator.curves | [Curves](../../tests/component/generators/test_curves.py) cover curves (32), including rose, spirograph, Lissajous, superformula and harmonograph. Check adaptive sampling, ordering, clipping after rotation, retained endpoints, closure and length thresholds. |
+| generator.files | [SVG input](../../tests/integration/generators/test_svg_parser.py) exercises svg (31) through real XML, path commands, curve flattening, transforms and placement. [Heightfield loading](../../tests/component/generators/test_heightfield_loader.py) checks the [16-bit PNG contract](../contracts/heightfield.md), decoding, cache invalidation and square pixels. The downstream pipeline owns pass assignment. |
+
+## Negative controls
+
+Bypass clipping on the repeated 90-degree Lissajous case. The lower extent must fail at −30 mm against 0 mm. Quantize decoded heights to eight bits and require failure for the adjacent 16-bit samples 255 and 256. Restore the real operations and verify the full suite.

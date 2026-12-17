@@ -1681,3 +1681,29 @@ def test_intersection_keeps_area_and_discards_isolated_contact():
     (piece,) = sheet.intersect(legs)
     assert piece.bounds == Bounds2D(0, 1, 1, 2)
     assert piece.area_mm2 == 1
+
+
+class TestDomainFactories:
+    def test_from_circle_basic(self):
+        d = Domain.from_circle(100, center=(50, 50))
+        assert len(d.outer_boundary) == 80
+        assert abs(d.area_mm2 - math.pi * 50**2) < 50
+
+        cx, cy = d.centroid
+        assert abs(cx - 50) < 0.1
+        assert abs(cy - 50) < 0.1
+
+    def test_from_rounded_rect_basic(self):
+        d = Domain.from_rounded_rect(100, 60, 10)
+        assert len(d.outer_boundary) > 4
+        assert d.area_mm2 < 100 * 60
+        assert d.area_mm2 > 100 * 60 * 0.95
+
+    def test_from_rounded_rect_selective_corners(self):
+        d = Domain.from_rounded_rect(100, 60, 10, corners=("tl", "tr"))
+        assert len(d.outer_boundary) > 4
+
+    def test_from_rounded_rect_zero_radius(self):
+        d = Domain.from_rounded_rect(100, 60, 0)
+        assert len(d.outer_boundary) == 4
+        assert abs(d.area_mm2 - 6000) < 1

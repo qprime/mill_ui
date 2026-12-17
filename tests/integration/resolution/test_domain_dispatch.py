@@ -41,44 +41,6 @@ def _items_by_feature(flat, feature_type):
     return [item for item in flat.items if item.feature and item.feature.type == feature_type]
 
 
-def _item_dims(item):
-    data = item.geometry.data
-    if "w_mm" in data:
-        return data["w_mm"], data["h_mm"]
-    points = data["points"]
-    xs = [p[0] for p in points]
-    ys = [p[1] for p in points]
-    return max(xs) - min(xs), max(ys) - min(ys)
-
-
-class TestDomainFactories:
-    def test_from_circle_basic(self):
-        d = Domain.from_circle(100)
-        assert len(d.outer_boundary) == 80
-        assert abs(d.area_mm2 - math.pi * 50**2) < 50
-
-    def test_from_circle_with_center(self):
-        d = Domain.from_circle(100, center=(50, 50))
-        cx, cy = d.centroid
-        assert abs(cx - 50) < 0.1
-        assert abs(cy - 50) < 0.1
-
-    def test_from_rounded_rect_basic(self):
-        d = Domain.from_rounded_rect(100, 60, 10)
-        assert len(d.outer_boundary) > 4
-        assert d.area_mm2 < 100 * 60
-        assert d.area_mm2 > 100 * 60 * 0.95
-
-    def test_from_rounded_rect_selective_corners(self):
-        d = Domain.from_rounded_rect(100, 60, 10, corners=("tl", "tr"))
-        assert len(d.outer_boundary) > 4
-
-    def test_from_rounded_rect_zero_radius(self):
-        d = Domain.from_rounded_rect(100, 60, 0)
-        assert len(d.outer_boundary) == 4
-        assert abs(d.area_mm2 - 6000) < 1
-
-
 class TestDomainAwareDispatch:
     def test_profile_on_polygon_via_dispatch(self):
         flat = _resolve_pml(

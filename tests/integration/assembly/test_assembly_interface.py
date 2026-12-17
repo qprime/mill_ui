@@ -91,7 +91,7 @@ class TestAssemblyRemovalPreservation:
         from pml.yaml_parser import parse_pml_yaml
         from resolution.layout_resolver import resolve_layout
 
-        source = Path(__file__).parent / "fixtures/assemblies/notched_open_sides.pml.yml"
+        source = Path(__file__).parents[2] / "fixtures/assemblies/notched_open_sides.pml.yml"
         intents = ast_to_removal_intents(resolve_layout(parse_pml_yaml(source.read_text())))
         profiles = [i for i in intents if i.hint_type == "profile"]
         assert len(profiles) == 2

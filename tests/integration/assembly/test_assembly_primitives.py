@@ -226,19 +226,6 @@ class TestBoxResolve:
         front = next(p for p in panels if p.name == "front")
         assert len(front.notches) > 0
 
-    def test_captured_bottom_creates_dados(self):
-        assembly = box(
-            width=200,
-            length=150,
-            height=100,
-            thickness=6,
-            side_joinery=Finger(width_mm=12),
-            bottom=Captured(),
-        )
-        panels = assembly.resolve()
-        front = next(p for p in panels if p.name == "front")
-        assert len(front.dados) > 0
-
     def test_resolve_returns_all_panels(self):
         assembly = box(
             width=200,

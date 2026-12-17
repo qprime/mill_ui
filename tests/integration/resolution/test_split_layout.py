@@ -1,3 +1,5 @@
+import pytest
+
 from pml.yaml_formatter import format_pml_yaml
 from pml.yaml_parser import parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
@@ -11,6 +13,15 @@ def _item_dims(item):
     xs = [p[0] for p in points]
     ys = [p[1] for p in points]
     return max(xs) - min(xs), max(ys) - min(ys)
+
+
+def _assert_panes(pockets, xs, ys, dimensions, depth):
+    positions = [(x, y) for y in ys for x in xs]
+    assert len({item.shape_id for item in pockets}) == len(positions)
+    for item, center in zip(pockets, positions, strict=True):
+        assert item.placement.center_xy_mm == pytest.approx(center)
+        assert _item_dims(item) == pytest.approx(dimensions)
+        assert item.feature.depth_mm == depth
 
 
 def test_basic_split_2x2():
@@ -57,11 +68,7 @@ children:
     assert len(profile_items) == 1, f"Expected 1 profile, got {len(profile_items)}"
     assert len(pocket_items) == 4, f"Expected 4 pockets (2x2 panes), got {len(pocket_items)}"
 
-    first_pocket = pocket_items[0]
-    assert first_pocket.geometry is not None
-    w, h = _item_dims(first_pocket)
-    assert abs(w - 230.0) < 0.01
-    assert abs(h - 225.0) < 0.01
+    _assert_panes(pocket_items, [165, 435], [162.5, 437.5], (230, 225), 6)
 
 
 def test_split_zero_rails_behaves_like_grid():
@@ -157,11 +164,7 @@ children:
     pockets = [item for item in flat.items if item.feature and item.feature.type == "pocket"]
     assert len(pockets) == 12, f"Expected 12 pockets (3x4 panes), got {len(pockets)}"
 
-    first_pocket = pockets[0]
-    assert first_pocket.geometry is not None
-    w, h = _item_dims(first_pocket)
-    assert abs(w - 235.0) < 0.01
-    assert abs(h - 246.67) < 0.01
+    _assert_panes(pockets, [117.5, 372.5, 627.5, 882.5], [370 / 3, 400, 2030 / 3], (235, 740 / 3), 5)
 
 
 def test_split_inside_inset():
@@ -196,11 +199,7 @@ children:
     pockets = [item for item in flat.items if item.feature and item.feature.type == "pocket"]
     assert len(pockets) == 4
 
-    first_pocket = pockets[0]
-    assert first_pocket.geometry is not None
-    w, h = _item_dims(first_pocket)
-    assert abs(w - 185.0) < 0.01
-    assert abs(h - 180.0) < 0.01
+    _assert_panes(pockets, [142.5, 357.5], [140, 360], (185, 180), 5)
 
 
 def test_split_roundtrip_preserves_rail_mullion():

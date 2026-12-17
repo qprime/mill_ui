@@ -6,7 +6,7 @@ import pytest
 
 from assembly.joinery import Captured, Finger
 from assembly.primitives import carcass
-from tests.test_cubby_fit import _Placement, _SectionPanel
+from tests.integration.assembly.sections import _Placement, _SectionPanel
 
 _SOURCE = """Sheet: {width: 1220mm, height: 1220mm, thickness: 18mm, margin: 10mm}
 children:

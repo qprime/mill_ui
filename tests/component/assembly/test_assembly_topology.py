@@ -90,9 +90,7 @@ class TestBoxAssembly:
             side_joinery=Finger(width_mm=12),
         )
         assert len(assembly.panels) == 6
-        assert "top" in assembly.panels
-        assert "bottom" in assembly.panels
-        assert "top" in assembly.panels
+        assert set(assembly.panels) == {"front", "back", "top", "bottom", "left_side", "right_side"}
 
     def test_finger_joint_dimensions(self):
         from assembly.joinery import Captured
@@ -117,6 +115,8 @@ class TestBoxAssembly:
 
         assert bottom.width_mm == 194
         assert bottom.height_mm == 144
+        resolved_front = next(panel for panel in assembly.resolve() if panel.name == "front")
+        assert resolved_front.dados
 
     def test_validates_successfully(self):
         assembly = box(

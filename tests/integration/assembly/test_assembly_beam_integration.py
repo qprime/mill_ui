@@ -7,39 +7,16 @@ from assembly.panel import PanelRole, PanelSpec
 
 
 class TestAssemblyWithBeams:
-    def test_assembly_accepts_beam_member(self):
-        beam = BeamSpec(
-            name="post",
-            length_mm=500,
-            width_mm=76,
-            thickness_mm=19,
-            layers=3,
-            role=BeamRole.POST,
-        )
-        assembly = Assembly(
-            members={"post": beam},
-            interfaces=(),
-        )
-        assert "post" in assembly.members
-
-    def test_assembly_panels_property_returns_only_panels(self):
-        beam = BeamSpec(name="post", length_mm=500, width_mm=76, thickness_mm=19, layers=3)
-        panel = PanelSpec(name="shelf", width_mm=400, height_mm=300, thickness_mm=19)
-        assembly = Assembly(
-            members={"post": beam, "shelf": panel},
-            interfaces=(),
-        )
-        assert "shelf" in assembly.panels
-        assert "post" not in assembly.panels
-
     def test_assembly_validates_beam_members(self):
-        beam = BeamSpec(name="post", length_mm=500, width_mm=76, thickness_mm=19, layers=3)
+        beam = BeamSpec(name="post", length_mm=500, width_mm=76, thickness_mm=19, layers=3, role=BeamRole.POST)
         panel = PanelSpec(name="shelf", width_mm=400, height_mm=300, thickness_mm=19)
         assembly = Assembly(
             members={"post": beam, "shelf": panel},
             interfaces=(Interface(InterfaceType.SIDE_TO_SIDE, "post", "left", "shelf", "right", Butt()),),
         )
         assembly.validate()
+        assert assembly.members["post"] is beam
+        assert assembly.panels == {"shelf": panel}
 
     def test_assembly_validates_unknown_beam_member(self):
         panel = PanelSpec(name="shelf", width_mm=400, height_mm=300, thickness_mm=19)

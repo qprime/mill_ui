@@ -491,3 +491,36 @@ def test_empty_file():
 
     finally:
         os.unlink(nc_path)
+
+
+def test_modal_coordinates_contribute_to_travel_depth_and_bounds():
+    program = """G21
+G90
+G0 Z5
+X10
+M3 S12000
+G1 Z-2 F100
+F200 ; X500 Y500
+Y30 (X999)
+Z-3
+G0 Z5
+M5
+M2
+"""
+    metrics = extract_gcode_metrics_from_content(program)
+    assert (metrics.motion.g0_count, metrics.motion.g1_count) == (3, 3)
+    assert metrics.summary.motion_lines == 6
+    assert metrics.motion.total_rapid_distance_mm == 23
+    assert metrics.motion.total_feed_distance_mm == 38
+    assert metrics.z_profile.unique_cutting_depths == [-3, -2]
+    assert (metrics.xy_bounds.x_max, metrics.xy_bounds.y_max) == (10, 30)
+
+
+@pytest.mark.parametrize("mode", ["G2", "G3"])
+def test_modal_arcs_complete_a_circle(mode):
+    text = f"G21\nG90\nG0 X0 Y0 Z5\n{mode} X10 Y0 I5 J0 F100\nX0 Y0 I-5 J0\nM2"
+    result = extract_gcode_metrics_from_content(text)
+    assert result.motion.total_feed_distance_mm == pytest.approx(10 * math.pi)
+    assert result.motion.g2_count == (2 if mode == "G2" else 0)
+    assert result.motion.g3_count == (2 if mode == "G3" else 0)
+    assert (result.xy_bounds.y_min, result.xy_bounds.y_max) == pytest.approx((-5, 5))

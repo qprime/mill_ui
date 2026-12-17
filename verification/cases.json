@@ -101,7 +101,7 @@
     "tests/test_ellipse.py": "23 1de7122d44f5e0e1358e0a6d23bb33dcd313d226c642f4fe94421dccb9c3d39d",
     "tests/test_gcode_equivalence.py": "4 7a6585ca8be263880a2d19b1646a2eadf023331a129cfc30eb9bb766d2168548",
     "tests/test_gcode_invariants.py": "22 05bb7978af7822f0ce9793904d2c7807b20851ffaf8f8e942085bcbccacdd481",
-    "tests/test_gcode_metrics.py": "13 baeb93b9e8e6480b14085dbb7a27b3e9228eec7818a2f67c613ce3ec081894cd",
+    "tests/test_gcode_metrics.py": "16 699ec31ac58eaeaa36c793a5d78bbe1cd43d7ef808a58ab2fa32d475192a0da1",
     "tests/test_gcode_park.py": "14 c81fdc05874efc7a4bcba506ec15f1d3734a353a44a229da06386d39c30b3fe8",
     "tests/test_layoutast_to_ir.py": "53 c824c308c701729dba7a5872d37483199b2573147b8b2a67a51b063e0f12ec37",
     "tests/test_margin_transform.py": "9 f3576f6805579888edeaa452de6c35a71e8e87bf3d1c22ea6dc3d31753e47103",

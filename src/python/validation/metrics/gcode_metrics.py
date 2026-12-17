@@ -213,7 +213,8 @@ class GCodeConfig:
         return cls()
 
 
-COMMENT_PATTERN = re.compile(r"^\s*\(.*\)\s*$")
+COMMENT_PATTERN = re.compile(r"^\s*\([^()]*\)\s*$")
+INLINE_COMMENT_PATTERN = re.compile(r"\([^()]*\)|;.*$")
 SEMICOLON_COMMENT_PATTERN = re.compile(r"^\s*;.*$")
 G_CODE_PATTERN = re.compile(r"G(\d+)", re.IGNORECASE)
 M_CODE_PATTERN = re.compile(r"M(\d+)", re.IGNORECASE)
@@ -327,10 +328,13 @@ class _GCodeParser:
             self._parse_comment(line)
             return
 
-        g_match = G_CODE_PATTERN.search(line)
-        if g_match:
-            g_code = int(g_match.group(1))
-            self._handle_g_code(g_code, line)
+        line = INLINE_COMMENT_PATTERN.sub(" ", line)
+        codes = [int(code) for code in G_CODE_PATTERN.findall(line)]
+        for code in codes:
+            self._handle_g_code(code, line)
+
+        if not codes and (X_PATTERN.search(line) or Y_PATTERN.search(line) or Z_PATTERN.search(line)):
+            self._handle_motion(self.current_mode, line)
 
         m_match = M_CODE_PATTERN.search(line)
         if m_match:
@@ -342,7 +346,7 @@ class _GCodeParser:
             if f_match:
                 new_feed = float(f_match.group(1))
 
-                if not g_match or g_match.group(1) not in ("0",):
+                if 0 not in codes:
                     self.current_feed = new_feed
                     self.feed_rates.add(new_feed)
                     self.metrics.summary.feed_lines += 1
@@ -380,6 +384,7 @@ class _GCodeParser:
 
     def _handle_g_code(self, g_code: int, line: str) -> None:
         if g_code in (0, 1, 2, 3):
+            self.current_mode = g_code
             self._handle_motion(g_code, line)
         elif g_code == 90:
             pass

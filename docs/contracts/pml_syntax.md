@@ -1282,6 +1282,8 @@ Grid of holes:
 
 #### MeasurementEdge
 
+For both `MeasurementEdge` and `MeasurementGrid`, an explicit spacing overrides the corresponding preset. Metric uses 1 and 10 mm, imperial uses 1.5875 and 25.4 mm, and custom requires both intervals. Each interval must be finite and positive. Major ticks appear independently of the minor spacing. Where both coincide, only the major mark is engraved. Setting `minor_ticks: false` leaves all major marks. Label values use millimeters, including fractional values. With imperial spacing, a label interval of two and a start of zero, successive labeled distances are 0, 50.8, 101.6 mm and so on.
+
 Ruler marks on edges:
 
 ```yaml

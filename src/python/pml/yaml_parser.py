@@ -2034,7 +2034,7 @@ def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-ty
         )
 
     elif node_type == "MeasurementGrid":
-        fields = parse_measurement_fields(node_data, parse_dimension)
+        fields = parse_measurement_fields(node_data, parse_dimension, _ruler_spacing, f"{path}.{node_type}")
         return MeasurementGridGen(
             depth_mm=parse_dimension(node_data.get("depth", "0.5mm")),
             **fields,
@@ -2042,7 +2042,7 @@ def parse_node(data: dict, path: str = "") -> Any:  # noqa: C901 — PML node-ty
 
     elif node_type == "MeasurementEdge":
         edges = tuple(_require(node_data, "edges", f"{path}.MeasurementEdge"))
-        fields = parse_measurement_fields(node_data, parse_dimension)
+        fields = parse_measurement_fields(node_data, parse_dimension, _ruler_spacing, f"{path}.{node_type}")
         return MeasurementEdgeGen(
             edges=edges,
             depth_mm=parse_dimension(node_data.get("depth", "0.3mm")),
@@ -2285,17 +2285,24 @@ def bind_template_components(body: Any, definitions: dict[str, Any]) -> Any:
     return _bind_component_uses(body, _parse_components(definitions))
 
 
-def _safety_dimension(value: Any, field: str) -> float:
-    message = f"Sheet {field} must be a finite dimension, got {value!r}"
+def _finite_dimension(value: Any, field: str, path: str = "Sheet") -> float:
+    message = f"{path} {field} must be a finite dimension, got {value!r}"
     if isinstance(value, bool):
-        raise PMLParseError(message, "Sheet")
+        raise PMLParseError(message, path)
     try:
         dimension = parse_dimension(value)
     except (ValueError, OverflowError) as exc:
-        raise PMLParseError(message, "Sheet") from exc
+        raise PMLParseError(message, path) from exc
     if not math.isfinite(dimension):
-        raise PMLParseError(message, "Sheet")
+        raise PMLParseError(message, path)
     return dimension
+
+
+def _ruler_spacing(value: Any, field: str, path: str) -> float:
+    spacing = _finite_dimension(value, field, path)
+    if spacing <= 0:
+        raise PMLParseError(f"{field} must be positive, got {value!r} (GN-11 violation)", path)
+    return spacing
 
 
 def _parse_sheet_dimension(sheet: dict, axis: str, margin_mm: float) -> float:
@@ -2343,12 +2350,12 @@ def parse_pml_yaml(source: str) -> CompositionalLayoutAST:
     height_mm = _parse_sheet_dimension(sheet_block, "height", margin_mm)
 
     min_web_mm = (
-        _safety_dimension(sheet_block["min_web"], "min_web") if "min_web" in sheet_block else DEFAULT_MIN_WEB_MM
+        _finite_dimension(sheet_block["min_web"], "min_web") if "min_web" in sheet_block else DEFAULT_MIN_WEB_MM
     )
     if min_web_mm < 0.0:
         raise PMLParseError(f"Sheet min_web must be >= 0, got {min_web_mm}", "Sheet")
 
-    safe_z_mm = _safety_dimension(sheet_block["safe_z"], "safe_z") if "safe_z" in sheet_block else None
+    safe_z_mm = _finite_dimension(sheet_block["safe_z"], "safe_z") if "safe_z" in sheet_block else None
     if safe_z_mm is not None and safe_z_mm <= 0.0:
         raise PMLParseError(f"Sheet safe_z must be > 0, got {safe_z_mm}", "Sheet")
 

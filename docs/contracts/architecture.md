@@ -46,6 +46,8 @@ flowchart LR
 
 `resolve_pml_for_machining` selects the machine, material, cutting preset, and applicable cutter context, then resolves the design. `resolve_layout_multi` expands the authored structure, resolves features and joinery, and partitions assemblies when necessary. `nest_machining_job` uses the selected profile cutter's clearance before packing and expanding part templates. Each sheet continues as a `LayoutAST`. [Compilation context](../../src/python/cam/compilation.py) · [Layout resolver](../../src/python/resolution/layout_resolver.py) · [Nesting](../../src/python/nesting/) · [Assembly invariants](../invariants/assembly.md) · [Packing invariants](../invariants/nesting.md)
 
+The measurement grid and edge generators share [ruler generation](../../src/python/generators/measurement_helpers.py). The grid requests all four edges. The edge generator selects the authored subset.
+
 [Arch resolution](../../src/python/resolution/arch.py) builds a single centered
 domain from the [PML arch](pml_syntax.md#arch) and its opening. The layout
 resolver gives that outline to features and children before nesting places

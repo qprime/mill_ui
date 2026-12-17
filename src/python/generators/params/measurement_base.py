@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Literal
 
@@ -41,10 +42,10 @@ class MeasurementParamsBase(BaseParams):
         minor_spacing = self.get_minor_spacing()
         major_spacing = self.get_major_spacing()
 
-        if minor_spacing <= 0:
-            raise ValueError(f"{name}: minor_spacing must be positive, got {minor_spacing}")
-        if major_spacing <= 0:
-            raise ValueError(f"{name}: major_spacing must be positive, got {major_spacing}")
+        if isinstance(minor_spacing, bool) or not math.isfinite(minor_spacing) or minor_spacing <= 0:
+            raise ValueError(f"{name}: minor_spacing must be finite and positive, got {minor_spacing}")
+        if isinstance(major_spacing, bool) or not math.isfinite(major_spacing) or major_spacing <= 0:
+            raise ValueError(f"{name}: major_spacing must be finite and positive, got {major_spacing}")
         if self.minor_length_mm <= 0:
             raise ValueError(f"{name}: minor_length_mm must be positive, got {self.minor_length_mm}")
         if self.major_length_mm <= 0:

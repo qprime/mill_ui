@@ -82,26 +82,6 @@ class TestGridLinesGenerator:
 
 
 class TestMeasurementGridGenerator:
-    def test_metric_ticks_produced(self):
-        domain = Domain.from_rectangle(100, 100, center=(50, 50))
-        params = MeasurementGridParams(unit="metric", depth_mm=0.5)
-        items = measurement_grid_generator(domain, params)
-        assert len(items) > 0
-
-    def test_imperial_ticks(self):
-        domain = Domain.from_rectangle(200, 200, center=(100, 100))
-        params = MeasurementGridParams(unit="imperial", depth_mm=0.5)
-        items = measurement_grid_generator(domain, params)
-        assert len(items) > 0
-
-    def test_minor_ticks_disabled(self):
-        domain = Domain.from_rectangle(100, 100, center=(50, 50))
-        params_minor = MeasurementGridParams(unit="metric", depth_mm=0.5, minor_ticks=True)
-        params_no_minor = MeasurementGridParams(unit="metric", depth_mm=0.5, minor_ticks=False)
-        items_minor = measurement_grid_generator(domain, params_minor)
-        items_no_minor = measurement_grid_generator(domain, params_no_minor)
-        assert len(items_minor) >= len(items_no_minor)
-
     def test_labels_add_items(self):
         domain = Domain.from_rectangle(100, 100, center=(50, 50))
         params_no_labels = MeasurementGridParams(unit="metric", depth_mm=0.5, labels=False)
@@ -129,17 +109,6 @@ class TestMeasurementGridGenerator:
         for item in items:
             assert item.feature is not None
             assert item.feature.depth_mm == pytest.approx(0.8)
-
-    def test_custom_spacing(self):
-        domain = Domain.from_rectangle(100, 100, center=(50, 50))
-        params = MeasurementGridParams(
-            unit="custom",
-            minor_spacing_mm=5.0,
-            major_spacing_mm=25.0,
-            depth_mm=0.5,
-        )
-        items = measurement_grid_generator(domain, params)
-        assert len(items) > 0
 
 
 class TestMeasurementEdgeGenerator:

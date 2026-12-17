@@ -146,7 +146,7 @@ def engrave_text_at_position(
 
 
 def engrave_number_label(
-    value: int,
+    value: float,
     position: tuple[float, float],
     height_mm: float,
     depth_mm: float,

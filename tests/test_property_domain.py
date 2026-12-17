@@ -175,3 +175,13 @@ def test_offset_rejects_bad_mitre_limit(bad_limit: float) -> None:
     d = Domain.from_rectangle(100.0, 100.0)
     with pytest.raises(ValueError, match="mitre_limit"):
         d.offset(5.0, mitre_limit=bad_limit)
+
+
+@pytest.mark.parametrize("operation", [Domain.inset, Domain.offset])
+def test_join_style_validation_precedes_zero_distance_identity(operation):
+    part = Domain.from_rectangle(20, 30)
+    for style in ("mitre", "round", "bevel"):
+        assert operation(part, 0, join_style=style).domains == (part,)
+    for distance in (0, 1):
+        with pytest.raises(ValueError, match="join_style"):
+            operation(part, distance, join_style="bad")

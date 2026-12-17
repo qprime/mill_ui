@@ -2,7 +2,7 @@
 
 1. Follow the [repository instructions](../../AGENTS.md). Use the [architecture map](../contracts/architecture.md) and [invariant index](../invariants/README.md#subsystem-invariant-files) to find the affected code and contracts. Read the [Python policy](../../policy/python/index.md) or [C++ generation guide](../../policy/generation/index.md) for the languages in scope.
 2. Reuse the current path from authored input to output. When adding a machining feature, update its PML syntax, parsing, formatting, resolution, and planning where applicable. Document the syntax and add or update a [recipe](../contracts/recipe_outputs.md#adding-a-recipe) that demonstrates it.
-3. Exercise behavior at the IR level when it can prove the contract. Use the CLI and emitted artifacts when behavior depends on output or a handoff. Follow the [testing invariants](../invariants/testing.md) and use existing fixtures where they fit.
+3. Start with the [area plans](testing.md#area-plans). Derive expected observations from the contract before reviewing existing checks. Exercise behavior at the IR level when it can prove the contract. Use the CLI and emitted artifacts when behavior depends on output or a handoff. Follow the [testing invariants](../invariants/testing.md) and use existing fixtures where they fit.
 4. Update owning documentation. If recipe outputs or generated recipe docs change, [regenerate and review them](../contracts/recipe_outputs.md#commands), then run the recipe gate and include the affected outputs in the same commit.
 5. Verify the change and [review the diff](review.md).
 

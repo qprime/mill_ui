@@ -82,7 +82,7 @@ These test `@dataclass(frozen=True)`, `__eq__`, and `dataclasses.replace()` -- a
 
 ## Pytest Only (TS-4)
 
-Tests are discovered and run by pytest. Do not add:
+Python tests are discovered and run by pytest. Use [full verification](../workflows/testing.md#verify-a-checkout) for the combined Python, native, recipe and tooling result. Do not add:
 
 - `if __name__ == "__main__":` runner blocks
 - `print("Running test_foo...")` / `print("  PASS")` statements

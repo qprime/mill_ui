@@ -164,7 +164,35 @@ class Verification:
             not in (self.directory / "recipes.log").read_text().splitlines()
         ):
             raise ValueError("Recipe gate did not confirm the discovered job count")
+        self.check_prepared_score()
         self.observed["recipes"] = ids
+
+    def check_prepared_score(self) -> None:
+        score = ROOT / "recipes/engraving/sheet_music"
+        generated = self.directory / "prepared-score"
+        self.run(
+            "prepare-score",
+            [
+                PYTHON,
+                "-m",
+                "recipes.engraving.sheet_music.prepare_sheet_music",
+                str(score / "first-light-source.svg"),
+                str(generated),
+            ],
+        )
+        expected = {
+            "notation.svg",
+            "fills.svg",
+            "notation-pen.svg",
+            "sheet_music.pml.yml",
+            "sheet_music_fills.pml.yml",
+            "sheet_music_pen.pml",
+        }
+        if {path.name for path in generated.iterdir()} != expected:
+            raise ValueError("Sheet music preparation produced a different file set")
+        for name in sorted(expected):
+            if (generated / name).read_bytes() != (score / name).read_bytes():
+                raise ValueError(f"Prepared sheet music differs from the committed {name}")
 
     def selection(self) -> None:
         (self.directory / "observed.json").write_text(json.dumps(self.observed, indent=2) + "\n")

@@ -641,8 +641,8 @@ Exit codes:
   2  command-line usage error
   3  design errors. Plot and parking errors are reported on stderr and publish
      no programs. Milling design errors are listed in metrics.json. Outputs
-     are still written, except G-code for setups with planner errors or keepout
-     violations, and G-code and SVG when the sheet exceeds the machine envelope.
+     include diagnostics. Failed setups emit no G-code. Cross-face web failures
+     and machine envelope errors block both setups before planning.
         """,
     )
 

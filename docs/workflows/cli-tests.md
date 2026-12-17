@@ -1,0 +1,10 @@
+# Command and artifact test plan
+
+Use the [tasks](../tasks.md), [pipeline invariants](../invariants/pipeline.md) and [coverage workflow](testing.md). Exercise the current command modules with a temporary project directory and isolated machining configuration.
+
+| Requirement | Observation and owner |
+| --- | --- |
+| cli.input | [Parsing](../../tests/system/cli/test_cli_parse_compositional_pml.py), [introspection](../../tests/system/cli/test_cli_dump.py) and [integration](../../tests/system/cli/test_cli_integration.py) cover convert_layout (1), introspect (1), project (5) and the parsing module entry point. Check input errors, component formatting, effective depths, both scaffold kinds, refusal to overwrite and project paths. For 800 by 600 stock with 10 mm margins expect a 780 by 580 working area. |
+| cli.mill | The integration cases exercise mill (20), including plot selection, stock and tool overrides, multiple sources, shutdown and error isolation. Parse the named SVG and reconcile the NC filename with the summary. A missing preview must fail. Check failure exits and repeat runs in the same directory for stale programs. Review plot JSON against preview strokes and independently decoded motion. A synthetic score checks staff spacing and aligned fills. The recipe gate separately prepares and compares all six published score assets. |
+| cli.nest | The integration cases and [product orders](../../tests/system/nesting/test_product_orders.py) cover nest (6), product_order (8) and catalog (2). Check quantities, instance and revision identity, per-sheet labels and setup, named manifests, the complete set of output hashes, replay and refusal to emit a partial order. Use the [nesting plan](nesting-tests.md) for geometric guarantees. |
+| cli.validate | [Validation command](../../tests/system/cli/test_cli_validate_cam.py) exercises validate_cam (5) via success, warning and error exits, PML and metric sources, recipe sheet selection, custom tolerance, JSON and summary output. [Compilation](intent-tests.md) owns canonical writers and [export](export-tests.md) owns the geometry. |

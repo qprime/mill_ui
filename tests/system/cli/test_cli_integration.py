@@ -39,29 +39,12 @@ def _write_simple_profile(tmp_path: Path) -> Path:
     return source
 
 
-def _check_optional_deps() -> dict[str, bool]:
-    import importlib.util
-
-    return {
-        "shapely": importlib.util.find_spec("shapely") is not None,
-        "numpy": importlib.util.find_spec("numpy") is not None,
-    }
-
-
-OPTIONAL_DEPS = _check_optional_deps()
-
-
-def _skip_if_missing(dep: str) -> None:
-    if not OPTIONAL_DEPS.get(dep, False):
-        pytest.skip(f"missing {dep}")
-
-
 def _run_cli(args: list[str], check: bool = True) -> subprocess.CompletedProcess:
     result = subprocess.run(
         [sys.executable, *args],
         capture_output=True,
         text=True,
-        cwd=Path(__file__).parent.parent,
+        cwd=Path(__file__).parents[3],
     )
     if check and result.returncode != 0:
         raise AssertionError(f"CLI failed with code {result.returncode}:\n{result.stderr}")
@@ -69,8 +52,6 @@ def _run_cli(args: list[str], check: bool = True) -> subprocess.CompletedProcess
 
 
 def test_export_blueprint_produces_svg(tmp_path: Path):
-
-    _skip_if_missing("shapely")
 
     output_path = tmp_path / "out"
     result = _run_cli(
@@ -86,15 +67,39 @@ def test_export_blueprint_produces_svg(tmp_path: Path):
         ]
     )
 
-    svg_files = list(output_path.glob("*.svg"))
-    assert len(svg_files) > 0, f"No SVG files generated. stderr: {result.stderr}"
+    assert result.returncode == 0
+    preview = ET.parse(output_path / "part.pml.svg").getroot()
+    assert preview.find(".//*[@id='part']") is not None
+    summary = json.loads((output_path / "machining_summary.json").read_text())
+    metrics = json.loads((output_path / "metrics.json").read_text())
+    assert not metrics["errors"]
+    (program,) = summary["files"]
+    assert {p.name for p in output_path.glob("*.nc")} == {program["filename"]}
+    assert (output_path / program["filename"]).read_text().splitlines()[-2:] == ["M2", "(end)"]
 
-    expected_svg = output_path / "part.pml.svg"
-    assert expected_svg.exists(), f"Expected SVG not found. Files: {list(output_path.iterdir())}"
 
-    svg_content = expected_svg.read_text()
-    assert "<svg" in svg_content, "SVG file missing <svg> tag"
-    assert "</svg>" in svg_content, "SVG file missing closing </svg> tag"
+@pytest.mark.parametrize("kind", ["layout", "assembly"])
+def test_project_scaffold_protects_authored_source(tmp_path, monkeypatch, kind):
+    monkeypatch.setenv("MILL_UI_PROJECTS", str(tmp_path))
+    args = ["-m", "cli.mill", "--project", "project", "--init_project", kind, "--sheet", "800x600", "--thickness", "19"]
+    _run_cli(args)
+    source = tmp_path / "project" / "layout.pml.yml"
+    scaffold = source.read_text()
+    assert "margin: 10mm" in scaffold
+    if kind == "layout":
+        assert "working_width: 780mm" in scaffold and "working_height: 580mm" in scaffold
+    else:
+        assert "width: 800mm" in scaffold and "height: 600mm" in scaffold and "type: box" in scaffold
+    source.write_text(SIMPLE_PROFILE_PML)
+    failure = _run_cli(args, check=False)
+    assert failure.returncode == 1 and "already exists" in failure.stderr
+    assert source.read_text() == SIMPLE_PROFILE_PML
+    if kind == "layout":
+        formatted = tmp_path / "formatted.pml.yml"
+        _run_cli(["-m", "cli.convert_layout", str(source), "-o", str(formatted)])
+        assert "through" in formatted.read_text()
+        _run_cli(["-m", "cli.mill", "--project", "project", "--input", source.name])
+        assert (source.parent / "output" / "layout.pml.svg").is_file()
 
 
 @pytest.mark.parametrize(
@@ -153,21 +158,22 @@ def test_rejected_parking_leaves_no_program(
     assert list(output.glob("*.nc")) == []
 
 
-def test_cli_missing_input_fails():
+def test_cli_missing_input_fails(tmp_path):
 
     result = _run_cli(
         [
             "-m",
             "cli.mill",
             "--input",
-            "/nonexistent/path/to/file.pml.yml",
+            str(tmp_path / "absent.pml.yml"),
             "--out",
-            "/tmp",
+            str(tmp_path / "output"),
         ],
         check=False,
     )
 
-    assert result.returncode != 0, "CLI should fail with missing input"
+    assert result.returncode == 1
+    assert not list(tmp_path.rglob("*.nc"))
     assert "not found" in result.stderr.lower() or "error" in result.stderr.lower()
 
 
@@ -500,7 +506,11 @@ def test_plot_rejects_closed_boundary_that_collapses_after_rounding(tmp_path: Pa
 
 
 def test_plot_blueprint_preserves_selected_box_outline(tmp_path: Path):
-    source = Path("recipes/assemblies/finger_jointed_box/output/finger_jointed_box.svg")
+    source = tmp_path / "box.svg"
+    source.write_text("""<svg xmlns="http://www.w3.org/2000/svg" width="160mm" height="100mm" viewBox="0 0 160 100">
+    <path id="ignore" d="M0 0 L5 5"/>
+    <path id="left_side" d="M130 69.97 V60 H124 V50 H130 V40 H124 V30 H130 V20 H124 V10
+     H26 V20 H20 V30 H26 V40 H20 V50 H26 V60 H20 V69.97 H26 V80 H124 V69.97 Z"/></svg>""")
     out = tmp_path / "plot"
     _run_cli(
         [
@@ -512,7 +522,7 @@ def test_plot_blueprint_preserves_selected_box_outline(tmp_path: Path):
             str(out),
             "--plot",
             "--plot-svg-stroke",
-            "generated_assembly_left_side_21_left_side_outer",
+            "left_side",
         ]
     )
     _, preview, (stroke,), motion = _read_plot(out)
@@ -564,7 +574,19 @@ def test_plot_accepts_closed_blueprint_with_crossing_and_zero_signed_area(tmp_pa
 
 
 def test_plot_shaker_door_recess_and_guide(tmp_path: Path):
-    original = Path("recipes/doors/shaker_door/shaker_door.pml.yml")
+    original = tmp_path / "door.pml.yml"
+    original.write_text("""Sheet: {working_width: 480mm, working_height: 680mm, margin: 10mm, thickness: 19mm, material: mdf}
+children:
+  - Rect:
+      id: door
+      at: {x: 213.2mm, y: 313.2mm, width: 400mm, height: 600mm}
+      children:
+        - Profile: {side: outside, depth: through, tab_count: 4, tab_height: 3mm}
+        - Frame:
+            width: 50mm
+            children:
+              - Pocket: {depth: 6mm}
+""")
     zero = tmp_path / "zero.pml.yml"
     zero.write_text(original.read_text().replace("depth: 6mm", "depth: 0mm"))
     recessed, flat, guide = (tmp_path / name for name in ("recessed", "flat", "guide"))
@@ -815,7 +837,7 @@ children:
 
 @pytest.mark.parametrize("clearance, error", [(0, "2 disconnected pieces"), (100, "remove the entire")])
 def test_notch_topology_errors_reach_the_cli_and_remove_stale_programs(tmp_path: Path, clearance, error):
-    fixture = Path(__file__).parent / "fixtures/assemblies/notch_topology.pml.yml"
+    fixture = Path(__file__).parents[2] / "fixtures/assemblies/notch_topology.pml.yml"
     text = fixture.read_text()
     source = tmp_path / "part.pml.yml"
     source.write_text(text.replace("width: 30mm", "width: 100mm"))
@@ -1331,8 +1353,17 @@ children:
     assert all(len(set(stroke)) >= 2 for stroke in repeated_strokes)
 
 
-def test_sheet_music_pen_lines_and_fill_contours_share_the_same_coordinates(tmp_path: Path):
-    recipe = Path("recipes/engraving/sheet_music")
+def test_sheet_music_pen_lines_and_fill_contours_share_the_same_coordinates(tmp_path: Path, sheet_music_recipe: Path):
+    recipe = tmp_path / "prepared"
+    _run_cli(["-m", SCORE_PREPARE, str(sheet_music_recipe / "score.svg"), str(recipe)])
+    assert {file.name for file in recipe.iterdir()} == {
+        "sheet_music_pen.pml",
+        "sheet_music_fills.pml.yml",
+        "sheet_music.pml.yml",
+        "notation.svg",
+        "notation-pen.svg",
+        "fills.svg",
+    }
     plots = []
     for name in ("sheet_music_pen.pml", "sheet_music_fills.pml.yml"):
         output = tmp_path / name
@@ -1353,22 +1384,22 @@ def test_sheet_music_pen_lines_and_fill_contours_share_the_same_coordinates(tmp_
 
 
 @pytest.fixture
-def sheet_music_recipe() -> Path:
-    pytest.importorskip("svgelements")
-    pytest.importorskip("tinycss2")
-    return Path("recipes/engraving/sheet_music")
+def sheet_music_recipe(tmp_path: Path) -> Path:
+    lines = "".join(f'<path d="M0 {i * 7.697} h210"/>' for i in range(5))
+    notes = "".join(f'<use xlink:href="#E0A4-note" x="{20 + i * 22}" y="11"/>' for i in range(8))
+    (
+        tmp_path / "score.svg"
+    ).write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <style></style>
+    <defs><g id="E0A4-note"><path d="M0 0 H9 V7 H0 Z"/></g><g id="sharp"><path d="M0 0 L1 2"/></g></defs>
+    <g class="system"><g class="measure"><g class="staff">{lines}
+    <g class="accid"><use xlink:href="#sharp" x="4" y="8"/></g>
+    <g class="notehead">{notes}</g></g></g></g></svg>""")
+    return tmp_path
 
 
 SCORE_SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
 SCORE_PREPARE = "recipes.engraving.sheet_music.prepare_sheet_music"
-
-
-def test_sheet_music_preparation_reproduces_reference(sheet_music_recipe: Path, tmp_path: Path):
-    output = tmp_path / "prepared"
-    _run_cli(["-m", SCORE_PREPARE, str(sheet_music_recipe / "first-light-source.svg"), str(output)])
-    assert len(list(output.iterdir())) == 6
-    for generated in output.iterdir():
-        assert generated.read_bytes() == (sheet_music_recipe / generated.name).read_bytes()
 
 
 @pytest.mark.parametrize(
@@ -1383,7 +1414,7 @@ def test_sheet_music_preparation_reproduces_reference(sheet_music_recipe: Path, 
 def test_sheet_music_preparation_rejects_geometry_css(
     sheet_music_recipe: Path, tmp_path: Path, inline: bool, property_name: str, value: str
 ):
-    svg = ET.parse(sheet_music_recipe / "first-light-source.svg")
+    svg = ET.parse(sheet_music_recipe / "score.svg")
     ns = SCORE_SVG_NAMESPACE
     declaration = f"{property_name}: {value}"
     if inline:
@@ -1405,7 +1436,7 @@ def test_sheet_music_preparation_rejects_geometry_css(
 
 
 def test_sheet_music_preparation_rejects_visible_staff_label(sheet_music_recipe: Path, tmp_path: Path):
-    svg = ET.parse(sheet_music_recipe / "first-light-source.svg")
+    svg = ET.parse(sheet_music_recipe / "score.svg")
     ns = SCORE_SVG_NAMESPACE
     system = svg.find(f'.//{ns}g[@class="system"]')
     assert system is not None
@@ -1421,7 +1452,7 @@ def test_sheet_music_preparation_rejects_visible_staff_label(sheet_music_recipe:
 
 
 def test_sheet_music_preparation_names_supported_font_for_invalid_notehead(sheet_music_recipe: Path, tmp_path: Path):
-    svg = ET.parse(sheet_music_recipe / "first-light-source.svg")
+    svg = ET.parse(sheet_music_recipe / "score.svg")
     ns = SCORE_SVG_NAMESPACE
     notehead = next(group for group in svg.findall(f".//{ns}defs/{ns}g") if group.attrib["id"].startswith("E0A4-"))
     notehead[0].set("d", "M 0 0 L 250 250 L 250 0 L 0 250 Z")

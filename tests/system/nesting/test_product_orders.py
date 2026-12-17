@@ -154,6 +154,8 @@ def test_repeat_mixed_order_and_review_upgrade(order_library, tmp_path, machinin
     assert sum(sheet["feature_counts"]["pocket"] for sheet in summary["sheets"]) == 6
     assert sum(sheet["feature_counts"]["profile"] for sheet in summary["sheets"]) == 6
     assert len(list(original.glob("*.release-*.nc"))) == 2
+    assert set(record["outputs"]) == {path.name for path in original.iterdir() if path != review}
+    assert {"manifest.json", "machining_summary.json", "metrics.json"} <= record["outputs"].keys()
     for name, sha in record["outputs"].items():
         assert hashlib.sha256((original / name).read_bytes()).hexdigest() == sha
     manifest = order_library / "catalog.yml"

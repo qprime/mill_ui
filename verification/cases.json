@@ -12,6 +12,7 @@
     "tests/integration/pml/test_compositional_pml.py": "161 b6a3bb2bed38892f76de34faacc58daa629d7d303cf266e3300f56a4b77e1ee7",
     "tests/integration/pml/test_pml_corner_cleanup.py": "4 3074409e95ae09533b7206dac9a45a2178553af5ce1c75b6f4ca5fa849e334e8",
     "tests/integration/pml/test_pml_generators.py": "50 5d808246cd2a824e4ce1752146cb64e928cdb3dba25c4b79f74ffe7d4b28947a",
+    "tests/integration/pml/test_profile_side.py": "8 538b45dc5948f392912edfb964012638610f6e4efc40a7778a6e480d9631a535",
     "tests/test_assembly_beam_integration.py": "15 72effefd1164236e8a87bb5e05c48a9c6c3e36132212fbf1db2fc1d08285711b",
     "tests/test_assembly_interface.py": "33 4459a0ca36dba91626d9ef4db5cc32031de3aa4a06a5856b5347cee7c73230bd",
     "tests/test_assembly_joinery.py": "43 fb34380f846a9f3c95957bef7faa7ae9828fbd33a38977922c485e695e9f4baf",

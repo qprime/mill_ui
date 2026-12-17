@@ -2273,6 +2273,19 @@ def bind_template_components(body: Any, definitions: dict[str, Any]) -> Any:
     return _bind_component_uses(body, _parse_components(definitions))
 
 
+def _safety_dimension(value: Any, field: str) -> float:
+    message = f"Sheet {field} must be a finite dimension, got {value!r}"
+    if isinstance(value, bool):
+        raise PMLParseError(message, "Sheet")
+    try:
+        dimension = parse_dimension(value)
+    except (ValueError, OverflowError) as exc:
+        raise PMLParseError(message, "Sheet") from exc
+    if not math.isfinite(dimension):
+        raise PMLParseError(message, "Sheet")
+    return dimension
+
+
 def _parse_sheet_dimension(sheet: dict, axis: str, margin_mm: float) -> float:
     candidates = []
     for key in (f"working_{axis}", f"physical_{axis}", axis):
@@ -2317,11 +2330,13 @@ def parse_pml_yaml(source: str) -> CompositionalLayoutAST:
     width_mm = _parse_sheet_dimension(sheet_block, "width", margin_mm)
     height_mm = _parse_sheet_dimension(sheet_block, "height", margin_mm)
 
-    min_web_mm = parse_dimension(sheet_block["min_web"]) if "min_web" in sheet_block else DEFAULT_MIN_WEB_MM
+    min_web_mm = (
+        _safety_dimension(sheet_block["min_web"], "min_web") if "min_web" in sheet_block else DEFAULT_MIN_WEB_MM
+    )
     if min_web_mm < 0.0:
         raise PMLParseError(f"Sheet min_web must be >= 0, got {min_web_mm}", "Sheet")
 
-    safe_z_mm = parse_dimension(sheet_block["safe_z"]) if "safe_z" in sheet_block else None
+    safe_z_mm = _safety_dimension(sheet_block["safe_z"], "safe_z") if "safe_z" in sheet_block else None
     if safe_z_mm is not None and safe_z_mm <= 0.0:
         raise PMLParseError(f"Sheet safe_z must be > 0, got {safe_z_mm}", "Sheet")
 

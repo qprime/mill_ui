@@ -27,10 +27,12 @@ class Sheet:
     def __post_init__(self) -> None:
         if self.gcode_output not in VALID_GCODE_OUTPUT_MODES:
             raise ValueError(f"Invalid gcode_output '{self.gcode_output}'. Must be one of: {VALID_GCODE_OUTPUT_MODES}")
-        if self.min_web_mm < 0.0:
-            raise ValueError(f"Sheet min_web_mm must be >= 0, got {self.min_web_mm}")
-        if self.safe_z_mm is not None and self.safe_z_mm <= 0.0:
-            raise ValueError(f"Sheet safe_z_mm must be > 0, got {self.safe_z_mm}")
+        if isinstance(self.min_web_mm, bool) or not math.isfinite(self.min_web_mm) or self.min_web_mm < 0.0:
+            raise ValueError(f"Sheet min_web_mm must be finite and >= 0, got {self.min_web_mm}")
+        if self.safe_z_mm is not None and (
+            isinstance(self.safe_z_mm, bool) or not math.isfinite(self.safe_z_mm) or self.safe_z_mm <= 0.0
+        ):
+            raise ValueError(f"Sheet safe_z_mm must be finite and > 0, got {self.safe_z_mm}")
         if not self.material.strip():
             raise ValueError("Sheet material must be a nonempty name")
 

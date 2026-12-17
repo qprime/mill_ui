@@ -135,6 +135,10 @@ children:                           # Required - list of child nodes
   - Circle: {...}
 ```
 
+### Sheet safety dimensions
+
+Use finite numbers or millimeter dimensions for `safe_z` and `min_web`. The parser rejects booleans, explicit nulls and non-finite values. Omit a field to use its default. Minimum web thickness can be zero. Retract height must be strictly positive.
+
 ### Retract Height (`safe_z`)
 
 `safe_z` is the height above the stock top (Z0) that the tool lifts to between cuts. Rapids run at this height, and each cut entry feeds down from it. Set it when something taller than the stock sits in the cut area, such as a clamp or fixture inside the margin. It must be > 0.

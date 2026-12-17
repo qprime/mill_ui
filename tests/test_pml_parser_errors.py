@@ -184,6 +184,22 @@ class TestParseEmptyYaml:
 
 
 class TestSheetDimensionValidation:
+    @pytest.mark.parametrize("field", ["safe_z", "min_web"])
+    @pytest.mark.parametrize("value", ["true", "false", "null", ".nan", ".inf", "-.inf", "1e999mm", "1cm"])
+    def test_invalid_safety_dimension(self, field, value):
+        with pytest.raises(PMLParseError, match=field) as error:
+            parse_pml_yaml(MINIMAL_SHEET + f"  {field}: {value}\n")
+        assert error.value.path == "Sheet"
+
+    @pytest.mark.parametrize("bad", [True, False, float("nan"), float("inf"), -float("inf")])
+    def test_direct_sheet_rejects_invalid_safety_dimensions(self, bad):
+        from layout_ast.layout import Sheet
+
+        with pytest.raises(ValueError, match="safe_z_mm"):
+            Sheet(100, 200, 19, safe_z_mm=bad)
+        with pytest.raises(ValueError, match="min_web_mm"):
+            Sheet(100, 200, 19, min_web_mm=bad)
+
     def test_missing_width_raises(self) -> None:
         with pytest.raises(PMLParseError, match="Sheet missing 'width'"):
             parse_pml_yaml("Sheet:\n  height: 200\n  thickness: 19\n")

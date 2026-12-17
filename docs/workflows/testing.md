@@ -49,3 +49,21 @@ To inspect a removed test without restoring a legacy suite, use `git show pre-te
 ## Reviewed selections
 
 [The current selection](../../verification/cases.json) lists native case names and recipe directories. Each pytest module has a case count and SHA-256 of its sorted full node IDs, including parameters, joined with a newline and no trailing newline (UTF-8). Default and shipped selections are disjoint. Retain the individual IDs and outcomes in each run. Review the changed IDs before updating the corresponding entries. Never refresh expectations automatically after a failure.
+
+## Verify a checkout
+
+Use CPython 3.12 on Linux with Git, GCC 14, CMake 3.21 or newer, Cairo, clang-format 18 and clang-tidy 18. From the repository root, create and activate the virtual environment from the [quick start](../../README.md#quick-start). Install the verification dependencies before configuring the extension.
+
+```sh
+python -m pip install -c verification/constraints.txt -e '.[dev]'
+cmake -S src/cpp -B build/cpp -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
+cmake --build build/cpp
+cmake --install build/cpp --prefix "$PWD/src/python"
+python tools/verify.py
+```
+
+Run the same verification command after every completed change. After modifying native sources, rebuild and reinstall first. A fresh verification rebuilds the native target, compares its digest to the extension loaded by pytest, runs a separate sanitizer configuration and checks CTest plus individual doctest results. Doctest 2.4.11 is fetched by CMake. The [native policy workflow](../cpp-build.md#c-policy) applies when policy inputs change. After a refactor run `python tools/run_duplication.py` on the affected files and review the findings.
+
+Each invocation prints a new directory under `build/verification`. Read the stage logs, both pytest reports including assertion failures in the logs, native XML, observed selections and decision together. Check the command's exit status and the current decision. An interrupted run or missing decision provides no approval. The verdict covers regressions only. During migration, track unresolved requirements in the area issue.
+
+For a deliberate inventory change compare the full IDs against the previous run, explain the change in the issue and update only the affected entries in `verification/cases.json` from `observed.json`. Review and rerun. Never replace the manifest with an unreviewed discovery result. The last two pytest selections must partition the same suite. All phases must pass exactly once.

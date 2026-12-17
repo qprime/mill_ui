@@ -596,7 +596,7 @@ def _profile_bounds(asts):
     return [intent.bounds for ast in asts for intent in ast_to_removal_intents(ast) if intent.hint_type == "profile"]
 
 
-@pytest.mark.parametrize("source", [PACKED_BOX_PML, PACKED_BEAM_PML])
+@pytest.mark.parametrize("source", [PACKED_BOX_PML, PACKED_BEAM_PML], ids=["box", "beam"])
 @pytest.mark.parametrize("kerf", [3.175, 6.35])
 def test_packed_sources_use_the_selected_cutter_and_preserve_authored_kerf(tmp_path, source, kerf):
     from cli.mill import load_pml_asts

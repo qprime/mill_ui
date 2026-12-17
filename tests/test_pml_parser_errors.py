@@ -773,6 +773,7 @@ class TestStandaloneFeatures:
             "children: [{Place: {layout: {Grid: {rows: 1, cols: 1}}, children: [{Rect: {children: [{Engrave: {depth: 1mm}}]}}]}}]",
             "components: {part: {params: {d: 1mm}, body: [{Rect: {children: [{Engrave: {depth: '${d}'}}]}}]}}\nchildren: [{UseComponent: {name: part}}]",
         ],
+        ids=["position", "grid", "component"],
     )
     def test_attached_feature_survives_nested_structure(self, document):
         from adapters.ast_to_removal import ast_to_removal_intents

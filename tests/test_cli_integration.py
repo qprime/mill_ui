@@ -469,6 +469,7 @@ def test_plot_input_and_output_errors_exit_one(tmp_path: Path, scenario: str):
         ("Triangle: {base: 40mm, height: 30mm, feature: {type: profile, depth: through}}", 3),
         ("Polygon: {points: [[20,20],[60,20],[70,40],[40,65],[15,45]], feature: {type: profile, depth: through}}", 5),
     ],
+    ids=["triangle", "pentagon"],
 )
 def test_plot_authored_polygon_preserves_contour(tmp_path: Path, geometry: str, vertices: int):
     source = tmp_path / "polygon.pml.yml"

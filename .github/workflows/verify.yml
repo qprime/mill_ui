@@ -1,0 +1,35 @@
+name: Verify Mill UI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: "2"
+      CXX: g++-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build and verification dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format-18 clang-tidy-18 g++-14 libcairo2
+          python -m pip install -c verification/constraints.txt -e '.[dev]'
+          cmake -S src/cpp -B build/cpp -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
+          cmake --build build/cpp
+          cmake --install build/cpp --prefix "$PWD/src/python"
+      - run: python tools/verify.py
+      - name: Show failure details
+        if: failure()
+        run: |
+          for log in build/verification/*/*.log; do
+            echo "$log"
+            tail -n 35 "$log"
+          done

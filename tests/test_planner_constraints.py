@@ -813,6 +813,7 @@ def test_sheet_surface_with_multiple_parts_preserves_fixture_checks():
         "Circle:\n    diameter: 8mm\n    at: {x: 100mm, y: 140mm}\n    feature: {type: hole, depth: 2mm}",
         "Polyline:\n    points: [[0.14, 0.5], [0.2, 0.5]]\n    feature: {type: engrave, depth: 0.5mm}",
     ],
+    ids=["rect-pocket", "circle-hole", "polyline-engrave"],
 )
 def test_unambiguous_sibling_feature_inherits_actual_containing_part(shape):
     result = run_pipeline(resolve_layout(parse_pml_yaml(MULTIPART_SWEEP_PML + "- " + shape)), generate_svg=False)

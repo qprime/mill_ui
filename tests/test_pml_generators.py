@@ -473,6 +473,7 @@ children:
         "Phyllotaxis: {count: 3, spacing: 20mm, depth: 3mm, element: {type: hole, diameter: 10mm, tool: MISSING}}",
         "Phyllotaxis: {count: 3, spacing: 20mm, depth: 3mm, element: {type: pocket, diameter: 10mm, tool: MISSING}}",
     ],
+    ids=["radial-pocket", "phyllotaxis-hole", "phyllotaxis-pocket"],
 )
 def test_generated_element_tool_override_survives_formatting_resolution_and_ir(generator):
     from cam.pipeline import run_pipeline

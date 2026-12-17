@@ -1105,6 +1105,7 @@ def test_curve_spirograph_requires_layers():
             "              - {axis: y, amplitude: 60mm, frequency: 3}",
         ),
     ],
+    ids=["rose", "lissajous", "superformula", "harmonograph"],
 )
 def test_curve_rejects_unknown_key(curve_type: str, body: str):
     pml = _curve_pml(

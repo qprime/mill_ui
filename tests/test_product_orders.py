@@ -191,6 +191,7 @@ def test_repeat_mixed_order_and_review_upgrade(order_library, tmp_path, machinin
         (MIXED.replace("1220mm", "350mm"), "do not fit"),
         (MIXED.replace("  parts:", "  machining: {tools: {pocket: absent_bit}}\n  parts:"), "absent_bit"),
     ],
+    ids=["thickness", "material", "fit", "missing-tool"],
 )
 def test_order_fails_without_partial_programs(source_text, reason, tmp_path, machining_config):
     job = tmp_path / "failure.nest.yml"
@@ -209,6 +210,7 @@ def test_order_fails_without_partial_programs(source_text, reason, tmp_path, mac
         MIXED.replace("name: tall", "name: upper"),
         MIXED.replace("      product:", "      template: shaker\n      product:"),
     ],
+    ids=["revision", "unknown-key", "inputs", "duplicate-name", "mixed-template"],
 )
 def test_bad_product_source(text):
     with pytest.raises(NestParseError):

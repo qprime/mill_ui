@@ -141,4 +141,4 @@ The first command excludes shipped-configuration checks. The second explicitly
 enables those checks. The recipe gate intentionally
 validates the actual shipped production configuration and canonical artifacts.
 
-The [G-code equivalence tests](../../tests/test_gcode_equivalence.py) check that conversion through RemovalIntent preserves emitted G-code. The [native build guide](../cpp-build.md#3-how-to-build) covers the extension required by those tests.
+The [G-code equivalence tests](../../tests/integration/gcode/test_gcode_equivalence.py) check that conversion through RemovalIntent preserves emitted G-code. The [native build guide](../cpp-build.md#3-how-to-build) covers the extension required by those tests.

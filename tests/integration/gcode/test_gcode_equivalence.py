@@ -1,4 +1,3 @@
-import hashlib
 from typing import Any
 
 from adapters.hints_to_removal import (
@@ -36,16 +35,12 @@ TOOL_DB = [
 ]
 
 
-def _hash_gcode(gcode: str) -> str:
-    return hashlib.sha256(gcode.encode("utf-8")).hexdigest()
-
-
 def _generate_gcode(
     planner_input: PlannerInput,
     stock: Stock,
     machine: Machine,
 ) -> str:
-    passes, *_ = plan_passes(
+    passes, _, _, errors = plan_passes(
         planner_input,
         config=Config(),
         tool_db=normalize_tool_entries(TOOL_DB),
@@ -54,6 +49,8 @@ def _generate_gcode(
         safe_z=6.0,
     )
 
+    assert not errors
+    assert passes
     gcode_parts = []
     for p in passes:
         gcode = write_gcode(
@@ -118,14 +115,11 @@ def test_profile_gcode_equivalence():
 
     planner_input_v1 = _planner_input_from_hints(profiles=[profile_hint])
     gcode_v1 = _generate_gcode(planner_input_v1, stock, machine)
-    hash_v1 = _hash_gcode(gcode_v1)
 
     intent = profile_hint_to_removal_intent(profile_hint, sheet_thickness_mm=sheet_thickness)
     planner_input_v2 = removal_intents_to_planner_input([intent], kerf_width_mm=3.175)
     gcode_v2 = _generate_gcode(planner_input_v2, stock, machine)
-    hash_v2 = _hash_gcode(gcode_v2)
 
-    assert hash_v1 == hash_v2, f"G-code mismatch:\nv1 hash: {hash_v1}\nv2 hash: {hash_v2}"
     assert gcode_v1 == gcode_v2, "G-code should be byte-identical"
 
 
@@ -144,14 +138,11 @@ def test_pocket_gcode_equivalence():
 
     planner_input_v1 = _planner_input_from_hints(pockets=[pocket_hint])
     gcode_v1 = _generate_gcode(planner_input_v1, stock, machine)
-    hash_v1 = _hash_gcode(gcode_v1)
 
     intent = pocket_hint_to_removal_intent(pocket_hint)
     planner_input_v2 = removal_intents_to_planner_input([intent], kerf_width_mm=3.175)
     gcode_v2 = _generate_gcode(planner_input_v2, stock, machine)
-    hash_v2 = _hash_gcode(gcode_v2)
 
-    assert hash_v1 == hash_v2, f"G-code mismatch:\nv1 hash: {hash_v1}\nv2 hash: {hash_v2}"
     assert gcode_v1 == gcode_v2, "G-code should be byte-identical"
 
 
@@ -170,14 +161,11 @@ def test_hole_gcode_equivalence():
 
     planner_input_v1 = _planner_input_from_hints(holes=[hole_hint])
     gcode_v1 = _generate_gcode(planner_input_v1, stock, machine)
-    hash_v1 = _hash_gcode(gcode_v1)
 
     intent = hole_hint_to_removal_intent(hole_hint)
     planner_input_v2 = removal_intents_to_planner_input([intent], kerf_width_mm=3.175)
     gcode_v2 = _generate_gcode(planner_input_v2, stock, machine)
-    hash_v2 = _hash_gcode(gcode_v2)
 
-    assert hash_v1 == hash_v2, f"G-code mismatch:\nv1 hash: {hash_v1}\nv2 hash: {hash_v2}"
     assert gcode_v1 == gcode_v2, "G-code should be byte-identical"
 
 
@@ -215,7 +203,6 @@ def test_mixed_operations_gcode_equivalence():
         holes=[hole_hint],
     )
     gcode_v1 = _generate_gcode(planner_input_v1, stock, machine)
-    hash_v1 = _hash_gcode(gcode_v1)
 
     profile_intent = profile_hint_to_removal_intent(profile_hint, sheet_thickness_mm=sheet_thickness)
     pocket_intent = pocket_hint_to_removal_intent(pocket_hint)
@@ -225,7 +212,5 @@ def test_mixed_operations_gcode_equivalence():
         kerf_width_mm=3.175,
     )
     gcode_v2 = _generate_gcode(planner_input_v2, stock, machine)
-    hash_v2 = _hash_gcode(gcode_v2)
 
-    assert hash_v1 == hash_v2, f"G-code mismatch:\nv1 hash: {hash_v1}\nv2 hash: {hash_v2}"
     assert gcode_v1 == gcode_v2, "G-code should be byte-identical"

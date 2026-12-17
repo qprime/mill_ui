@@ -13,7 +13,8 @@ from __future__ import annotations
 
 import math
 
-# Add project root to path
+import pytest
+
 from domains import Domain
 from domains.transforms import (
     compose_transforms,
@@ -604,3 +605,9 @@ def test_domain_at_boundary_vertices():
 # =============================================================================
 # Test Runner
 # =============================================================================
+
+
+def test_inverse_batch_preserves_order_in_rotated_sheet_frame():
+    domain = Domain.from_rectangle(40, 20, center=(13, 27), rotation_rad=math.pi / 2)
+    for local, expected in zip(sheet_to_local_batch([(13, 29), (10, 26)], domain), [(2, 0), (-1, 3)], strict=True):
+        assert local == pytest.approx(expected)

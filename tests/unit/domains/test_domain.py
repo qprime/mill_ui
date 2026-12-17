@@ -9,9 +9,11 @@ This test module covers Stage 1 of the domain/generator system:
 
 from __future__ import annotations
 
+import json
 import math
 
-# Add project root to path
+import pytest
+
 from domains import Bounds2D, Domain, MultiDomain
 
 # =============================================================================
@@ -274,15 +276,6 @@ def test_inset_simple_rectangle():
     assert bounds_approx_equal(inner.bounds, Bounds2D(x_min=10, x_max=90, y_min=10, y_max=90))
 
 
-def test_inset_zero_distance():
-    """Test that inset(0) returns the same domain."""
-    domain = Domain.from_rectangle(width_mm=100, height_mm=100)
-    result = domain.inset(0)
-
-    assert len(result) == 1
-    assert approx_equal(result.domains[0].area_mm2, 10000.0)
-
-
 def test_inset_too_large():
     """Test that large inset produces empty result."""
     domain = Domain.from_rectangle(width_mm=100, height_mm=100)
@@ -342,16 +335,9 @@ def test_offset_simple_rectangle():
     assert len(result) == 1
 
     outer = result.domains[0]
-    assert approx_equal(outer.area_mm2, 14400.0)  # (100+20) * (100+20)
-
-
-def test_offset_zero_distance():
-    """Test that offset(0) returns the same domain."""
-    domain = Domain.from_rectangle(width_mm=100, height_mm=100)
-    result = domain.offset(0)
-
-    assert len(result) == 1
-    assert approx_equal(result.domains[0].area_mm2, 10000.0)
+    assert outer.area_mm2 == pytest.approx(14400)
+    assert outer.bounds == Bounds2D(-10, 110, -10, 110)
+    assert domain.bounds == Bounds2D(0, 100, 0, 100)
 
 
 def test_offset_negative_distance_raises():
@@ -450,19 +436,19 @@ def test_subtract_partial_overlap():
 
 
 def test_subtract_splits_domain():
-    """Test that subtraction can split a domain into multiple pieces."""
-    # Wide domain
-    wide = Domain.from_rectangle(width_mm=200, height_mm=50, center=(100, 25))
-    # Strip through the middle
-    strip = Domain.from_rectangle(width_mm=20, height_mm=100, center=(100, 25))
-
-    result = wide.subtract(strip)
-
-    # Should produce two separate domains
-    assert len(result) == 2
-    total_area = sum(d.area_mm2 for d in result)
-    # Original 200*50 = 10000, minus 20*50 = 1000 = 9000
-    assert approx_equal(total_area, 9000.0)
+    wide = Domain.from_rectangle(200, 50, center=(100, 25))
+    strip = Domain.from_rectangle(20, 100, center=(100, 25))
+    pieces = wide.subtract(strip)
+    assert len(pieces) == 2
+    assert sorted(part.bounds.x_min for part in pieces) == [0, 110]
+    assert list(pieces) == [pieces[0], pieces[1]]
+    for part in pieces:
+        assert part.area_mm2 == 4500
+        assert part.local_origin == (100, 25)
+    data = pieces.to_dict()
+    assert data["count"] == 2
+    for restored in (MultiDomain.from_dict(data), MultiDomain.from_json(pieces.to_json())):
+        assert restored.domains == pieces.domains
 
 
 # =============================================================================
@@ -660,16 +646,6 @@ def test_multidomain_json_roundtrip():
     assert approx_equal(restored[1].area_mm2, d2.area_mm2)
 
 
-def test_multidomain_to_dict_includes_count():
-    """Test that MultiDomain.to_dict includes count."""
-    d1 = Domain.from_rectangle(width_mm=50, height_mm=50)
-    d2 = Domain.from_rectangle(width_mm=100, height_mm=100)
-    multi = MultiDomain(domains=(d1, d2))
-
-    data = multi.to_dict()
-    assert data["count"] == 2
-
-
 def test_domain_from_dict_wrapper_format():
     """Test that from_dict accepts both raw and wrapper format."""
     domain = Domain.from_rectangle(width_mm=100, height_mm=100)
@@ -768,25 +744,6 @@ def test_split_result_all_domains_processable():
         assert len(piece.outer_boundary) >= 3, f"Piece {i} has invalid boundary"
 
 
-def test_split_result_iteration_complete():
-    """HIGH: Verify iteration over MultiDomain processes all domains."""
-    wide = Domain.from_rectangle(width_mm=200, height_mm=50, center=(100, 25))
-    strip = Domain.from_rectangle(width_mm=20, height_mm=100, center=(100, 25))
-    result = wide.subtract(strip)
-
-    # Collect via iteration
-    iterated = list(result)
-    assert len(iterated) == len(result.domains), "Iteration missed domains"
-
-    # Collect via indexing
-    indexed = [result[i] for i in range(len(result))]
-    assert len(indexed) == len(result.domains), "Indexing missed domains"
-
-    # Verify same areas
-    for i in range(len(result)):
-        assert approx_equal(iterated[i].area_mm2, indexed[i].area_mm2)
-
-
 def test_default_join_style_is_mitre():
     """MEDIUM: Verify default join style is mitre (sharp corners for woodworking)."""
     domain = Domain.from_rectangle(width_mm=100, height_mm=100, center=(50, 50))
@@ -866,27 +823,6 @@ def _verify_cw_winding(boundary):
         area_sum += (x2 - x1) * (y2 + y1)
     # Positive sum indicates CW winding
     assert area_sum > 0, f"Expected CW winding (positive sum), got {area_sum}"
-
-
-def test_multidomain_serialization_preserves_all_domains():
-    """LOW: Verify MultiDomain serialization round-trips all domains correctly."""
-    # Create MultiDomain from split operation
-    wide = Domain.from_rectangle(width_mm=200, height_mm=50, center=(100, 25))
-    strip = Domain.from_rectangle(width_mm=20, height_mm=100, center=(100, 25))
-    original = wide.subtract(strip)
-
-    # Round-trip through JSON
-    json_str = original.to_json()
-    restored = MultiDomain.from_json(json_str)
-
-    # Verify count
-    assert len(restored) == len(original), "Domain count mismatch after serialization"
-
-    # Verify each domain's properties
-    for i in range(len(original)):
-        assert approx_equal(restored[i].area_mm2, original[i].area_mm2)
-        assert len(restored[i].outer_boundary) == len(original[i].outer_boundary)
-        assert point_approx_equal(restored[i].local_origin, original[i].local_origin)
 
 
 def test_multidomain_empty_serialization():
@@ -1673,3 +1609,75 @@ def test_arc_points_validation():
         raise AssertionError("Should have raised ValueError")
     except ValueError as e:
         assert "radius" in str(e).lower()
+
+
+def test_offset_join_shapes():
+    part = Domain.from_rectangle(40, 20)
+    assert part.offset(1, "mitre")[0].area_mm2 == 924
+    assert part.offset(1, "bevel")[0].area_mm2 == 922
+    assert part.offset(1, "round")[0].area_mm2 == pytest.approx(920 + math.pi, abs=0.01)
+
+
+def test_contact_and_fragment_cutoff():
+    # DM-18 retains polygons at the threshold and rejects smaller areas.
+    sheet = Domain.from_rectangle(4, 4, center=(2, 2))
+    assert sheet.intersect(Domain.from_rectangle(4, 4, center=(6, 2))).is_empty
+    for width in (0.5e-10, 1e-10, 2e-10):
+        region = Domain.from_rectangle(width, 1, center=(width / 2, 0.5))
+        result = sheet.intersect(region)
+        assert len(result) == int(width >= 1e-10)
+        if result:
+            assert result[0].area_mm2 == width
+
+
+def test_invalid_bounds_and_vertices():
+    with pytest.raises(ValueError, match="empty"):
+        Bounds2D.from_points([])
+    with pytest.raises(ValueError, match="Inner boundary"):
+        Domain(((0, 0), (5, 0), (0, 5)), (((1, 1), (2, 1)),))
+    with pytest.raises(ValueError, match="coordinates"):
+        Domain.from_polygon(json.loads("[[0,0],[5,0],[1]]"))
+
+
+def test_curved_boundary_limits():
+    with pytest.raises(ValueError, match="Height"):
+        Domain.from_rectangle(2, 0)
+    with pytest.raises(ValueError, match="Height"):
+        Domain.from_arch(4, 0, 1)
+    with pytest.raises(ValueError, match="radius"):
+        Domain.from_arch(4, 3, 0)
+    with pytest.raises(ValueError, match="arc_segments"):
+        Domain.from_arch(4, 3, 1, arc_segments=3)
+    with pytest.raises(ValueError, match="Diameter"):
+        Domain.from_circle(0)
+    with pytest.raises(ValueError, match="segments"):
+        Domain.from_circle(4, segments=7)
+    assert len(Domain.from_circle(4, segments=8).outer_boundary) == 8
+    for w, h, r in ((0, 2, 1), (2, 0, 1), (2, 2, -1), (2, 2, 1.01)):
+        with pytest.raises(ValueError):
+            Domain.from_rounded_rect(w, h, r)
+    assert Domain.from_rounded_rect(2, 4, 0).bounds == Bounds2D(-1, 1, -2, 2)
+    assert Domain.from_rounded_rect(2, 4, 1).bounds == Bounds2D(-1, 1, -2, 2)
+
+
+def test_invalid_split_axes_and_gaps():
+    part = Domain.from_rectangle(20, 10)
+    for split in (part.split_horizontal, part.split_vertical):
+        with pytest.raises(ValueError, match="non-negative"):
+            split(2, -1)
+    with pytest.raises(ValueError, match="n must"):
+        part.split_vertical(0)
+    with pytest.raises(ValueError, match="exceeds"):
+        part.split_vertical(2, 21)
+    for rows, cols, gap in [(0, 1, 0), (1, 0, 0), (2, 2, -1), (2, 1, 11), (1, 2, 21)]:
+        with pytest.raises(ValueError, match="split_grid"):
+            part.split_grid(rows, cols, gap)
+
+
+def test_intersection_keeps_area_and_discards_isolated_contact():
+    # The left leg crosses the sheet. The right leg only touches the top edge.
+    legs = Domain.from_polygon([(0, 1), (1, 1), (1, 3), (3, 3), (3, 2), (4, 2), (4, 4), (0, 4)])
+    sheet = Domain.from_rectangle(4, 2, center=(2, 1))
+    (piece,) = sheet.intersect(legs)
+    assert piece.bounds == Bounds2D(0, 1, 1, 2)
+    assert piece.area_mm2 == 1

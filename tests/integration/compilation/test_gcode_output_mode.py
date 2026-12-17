@@ -515,3 +515,27 @@ class TestGcodeFileGroups:
 
         with pytest.raises(GcodeNameCollisionError, match=r"edge-12\.70mm\.nc"):
             _claim_gcode_name(gcode_files, "edge-12.70mm", GcodeFile(face="front", passes=(_record("edge"),)))
+
+
+@pytest.mark.parametrize("face", ["front", "back"])
+@pytest.mark.parametrize("offset, valid", [(20, False), (120, True)])
+def test_overlap_blocks_just_the_affected_setup(face, offset, valid):
+    ast = _make_multi_tool_ast()
+    first = replace(ast.items[0], feature=Feature(type="pocket", depth_mm=6, face=face))
+    second = replace(first, shape_id="other", placement=Placement(center_xy_mm=(100 + offset, 120)))
+    opposite = "back" if face == "front" else "front"
+    independent = replace(
+        first,
+        shape_id="independent",
+        placement=Placement(center_xy_mm=(310, 210)),
+        feature=Feature(type="pocket", depth_mm=3, face=opposite),
+    )
+    result = run_pipeline(replace(ast, items=(first, second, independent)), tool_db=TOOL_DB, generate_svg=False)
+    if valid:
+        assert not result.errors
+    else:
+        assert any(
+            "Overlapping regions" in error and "pocket_1" in error and "other" in error for error in result.errors
+        )
+    assert result.gcode.keys() == result.gcode_files.keys()
+    assert [file.face for file in result.gcode_files.values()] == (["back", "front"] if valid else [opposite])

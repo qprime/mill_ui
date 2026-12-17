@@ -35,7 +35,7 @@
     "tests/integration/assembly/test_dogbone_assembly.py": "46 a69a027872f40ece6b57474f78c76b136f6acbb9953837def38d6997d22b5440",
     "tests/integration/assembly/test_partitioner.py": "13 aefec34e01d0da3bda37411a6f82230106d0bb9d21249ce803216441b13424fa",
     "tests/integration/catalog/test_product_catalog.py": "14 0ee4f3a0d051a3fe55c31d0bdcc79ebb63ff5073a61885fb3ab80e4b06ee5f5c",
-    "tests/integration/compilation/test_gcode_output_mode.py": "35 421c2f968401f77a9784539b41f94739cda50da95ad461f720a5bbd0a7412d2e",
+    "tests/integration/compilation/test_gcode_output_mode.py": "39 12be450f7a724de67eb0779ff2de1887f27dab216eecab4fafe595149e4043c8",
     "tests/integration/compilation/test_run_outputs.py": "14 74880beefbacf896d95953b0d4da99291a9f549295761baf4c9a7d06ad7ab342",
     "tests/integration/config/test_feeds.py": "81 e98a878d1f2abb06028fc7e2c10c8c72bc12cd2a29cccb4ecfe851a2d8753b3a",
     "tests/integration/config/test_machine_checks.py": "27 4dec8b2ace5f337aa639df9c2df495b4f3e717fdd5f2b9b54a1a57dbf71fb3da",

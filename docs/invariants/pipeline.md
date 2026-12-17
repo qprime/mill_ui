@@ -95,7 +95,7 @@ parts, but remain subject to fixture keepout checks.
 Every setup checks actual planned cutter segments and radii before emission,
 including pockets, relief and edge tools. Neighbor material and holding stock,
 working-area margins and keepouts are protected. Explicit full-bed surface
-operations keep their authorized margin exception. Failed setups emit no NC.
+operations keep their authorized margin exception. Failed setups emit no NC. Check semantic errors in authored face coordinates before mirroring. A setup error blocks that face even if the planner returns passes for diagnostic use. A cross-face web breach blocks both faces.
 Automatic resolution runs these checks before returning any packed sheets.
 
 ## Source-based Compilation

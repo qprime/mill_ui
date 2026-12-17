@@ -1,0 +1,36 @@
+Sheet:
+  width: 220mm
+  height: 160mm
+  thickness: 19mm
+  material: mdf
+children:
+- Rect:
+    id: plate
+    feature:
+      type: profile
+      depth: through
+      side: outside
+    at:
+      x: 110mm
+      y: 80mm
+      width: 180mm
+      height: 120mm
+- Rect:
+    id: plate_recess
+    feature:
+      type: pocket
+      depth: 3mm
+    at:
+      x: 110mm
+      y: 80mm
+      width: 100mm
+      height: 60mm
+- Circle:
+    id: plate_hole
+    diameter: 6mm
+    feature:
+      type: hole
+      depth: 10mm
+    at:
+      x: 40mm
+      y: 40mm

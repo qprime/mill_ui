@@ -84,32 +84,6 @@ class TestRemovalIntentTypedFields:
         defaults.update(kwargs)
         return RemovalIntent(**defaults)  # type: ignore[arg-type]
 
-    def test_hint_type_field(self):
-        intent = self._base_intent(hint_type="profile")
-        assert intent.hint_type == "profile"
-
-    def test_shape_field(self):
-        intent = self._base_intent(shape="Rect")
-        assert intent.shape == "Rect"
-
-    def test_side_field(self):
-        intent = self._base_intent(side="outside")
-        assert intent.side == "outside"
-
-    def test_original_id_field(self):
-        intent = self._base_intent(original_id="panel_1")
-        assert intent.original_id == "panel_1"
-
-    def test_shape_geometry_field(self):
-        sg = ShapeGeometry(w_mm=100.0, h_mm=50.0)
-        intent = self._base_intent(shape_geometry=sg)
-        assert intent.shape_geometry.w_mm == 100.0
-        assert intent.shape_geometry.h_mm == 50.0
-
-    def test_corner_cleanup_tool_diameter_field(self):
-        intent = self._base_intent(corner_cleanup_tool_diameter_mm=3.175)
-        assert intent.corner_cleanup_tool_diameter_mm == 3.175
-
     def test_edge_feature_bevel(self):
         bevel = BevelSpec(width_mm=8.0, angle_deg=45.0, inner_depth_mm=7.0)
         intent = self._base_intent(edge_feature=bevel)
@@ -133,18 +107,6 @@ class TestRemovalIntentTypedFields:
         assert isinstance(intent.edge_feature, RoundoverSpec)
         assert intent.edge_feature.radius_mm == 6.0
 
-    def test_item_type_field(self):
-        intent = self._base_intent(item_type="Rect")
-        assert intent.item_type == "Rect"
-
-    def test_feature_type_field(self):
-        intent = self._base_intent(feature_type="profile")
-        assert intent.feature_type == "profile"
-
-    def test_shape_id_field(self):
-        intent = self._base_intent(shape_id="panel_a")
-        assert intent.shape_id == "panel_a"
-
     def test_defaults(self):
         intent = self._base_intent()
         assert intent.hint_type == ""
@@ -165,7 +127,18 @@ class TestRemovalIntentTypedFields:
             shape="Rect",
             side="outside",
             edge_feature=bevel,
+            original_id="panel_1",
+            shape_id="panel_a",
+            item_type="Rect",
+            feature_type="profile",
+            shape_geometry=ShapeGeometry(w_mm=100, h_mm=50),
+            corner_cleanup_tool_diameter_mm=3.175,
         )
+        assert (intent.hint_type, intent.shape, intent.side) == ("profile", "Rect", "outside")
+        assert (intent.original_id, intent.shape_id) == ("panel_1", "panel_a")
+        assert (intent.item_type, intent.feature_type) == ("Rect", "profile")
+        assert (intent.shape_geometry.w_mm, intent.shape_geometry.h_mm) == (100, 50)
+        assert intent.corner_cleanup_tool_diameter_mm == 3.175
         d = intent.to_dict()
         assert d["hint_type"] == "profile"
         assert d["shape"] == "Rect"

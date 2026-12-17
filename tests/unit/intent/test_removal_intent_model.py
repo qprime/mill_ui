@@ -148,25 +148,6 @@ def test_removal_intent_with_constraints():
     assert intent.depth_mm() == 19.1
 
 
-def test_removal_intent_with_typed_fields():
-    bounds = Bounds2D(x_min=0.0, x_max=50.0, y_min=0.0, y_max=30.0)
-
-    intent = RemovalIntent(
-        region_id="pocket_1",
-        bounds=bounds,
-        depth_profile=DepthProfile.constant(z_top=0.0, z_bottom=-5.0),
-        shape_id="rect_1",
-        feature_type="pocket",
-        hint_type="pocket",
-        shape="Rect",
-    )
-
-    assert intent.shape_id == "rect_1"
-    assert intent.feature_type == "pocket"
-    assert intent.hint_type == "pocket"
-    assert intent.shape == "Rect"
-
-
 def test_removal_intent_invalid_depth():
     bounds = Bounds2D(x_min=0.0, x_max=100.0, y_min=0.0, y_max=50.0)
 

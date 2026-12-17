@@ -23,13 +23,6 @@ _RING_POINTS = [[-50.0, -50.0], [50.0, -50.0], [50.0, 50.0], [-50.0, 50.0]]
 _RING_HOLE = [[-40.0, -40.0], [40.0, -40.0], [40.0, 40.0], [-40.0, 40.0]]
 
 
-def approx_eq(a, b, rel=1e-6):
-    """Check if two values are approximately equal."""
-    if abs(b) < 1e-9:
-        return abs(a - b) < 1e-9
-    return abs(a - b) / abs(b) < rel
-
-
 def test_roundtrip_profile_through_cut():
     original_hint: dict[str, Any] = {
         "id": "rect_outline",
@@ -42,15 +35,26 @@ def test_roundtrip_profile_through_cut():
 
     intent = profile_hint_to_removal_intent(original_hint, sheet_thickness_mm=19.1)
 
+    assert intent.region_id == "profile_rect_outline"
+    assert intent.depth_profile.z_top == 0.0
+    assert intent.depth_profile.z_bottom == -19.1
+    assert intent.depth_mm() == 19.1
+    assert intent.bounds.x_min == 100.0
+    assert intent.bounds.x_max == 200.0
+    assert intent.bounds.y_min == 50.0
+    assert intent.bounds.y_max == 100.0
+    assert intent.hint_type == "profile"
+    assert intent.side == "outside"
+
     reconstructed_hint = removal_intent_to_hint(intent)
 
     assert reconstructed_hint["id"] == original_hint["id"]
     assert reconstructed_hint["shape"] == original_hint["shape"]
-    assert approx_eq(reconstructed_hint["geometry"]["w_mm"], original_hint["geometry"]["w_mm"])
-    assert approx_eq(reconstructed_hint["geometry"]["h_mm"], original_hint["geometry"]["h_mm"])
-    assert approx_eq(reconstructed_hint["center_xy_mm"][0], original_hint["center_xy_mm"][0])
-    assert approx_eq(reconstructed_hint["center_xy_mm"][1], original_hint["center_xy_mm"][1])
-    assert approx_eq(reconstructed_hint["depth_mm"], original_hint["depth_mm"])
+    assert reconstructed_hint["geometry"]["w_mm"] == pytest.approx(original_hint["geometry"]["w_mm"], abs=1e-9)
+    assert reconstructed_hint["geometry"]["h_mm"] == pytest.approx(original_hint["geometry"]["h_mm"], abs=1e-9)
+    assert reconstructed_hint["center_xy_mm"][0] == pytest.approx(original_hint["center_xy_mm"][0], abs=1e-9)
+    assert reconstructed_hint["center_xy_mm"][1] == pytest.approx(original_hint["center_xy_mm"][1], abs=1e-9)
+    assert reconstructed_hint["depth_mm"] == pytest.approx(original_hint["depth_mm"], abs=1e-9)
     assert reconstructed_hint["side"] == original_hint["side"]
 
 
@@ -66,14 +70,21 @@ def test_roundtrip_profile_with_tabs():
     }
 
     intent = profile_hint_to_removal_intent(original_hint, sheet_thickness_mm=18.0)
+    assert intent.region_id == "profile_panel_outline"
+    assert intent.depth_mm() == 18.0
+    assert intent.constraints.tabs is not None
+    assert intent.constraints.tabs.count == 6
+    assert intent.constraints.tabs.height_mm == 3.0
+    assert intent.constraints.tabs.width_mm == 10.0
+
     reconstructed_hint = removal_intent_to_hint(intent)
 
     assert reconstructed_hint["id"] == original_hint["id"]
-    assert approx_eq(reconstructed_hint["depth_mm"], original_hint["depth_mm"])
+    assert reconstructed_hint["depth_mm"] == pytest.approx(original_hint["depth_mm"], abs=1e-9)
     assert "tabs" in reconstructed_hint
     assert reconstructed_hint["tabs"]["count"] == 6
-    assert approx_eq(reconstructed_hint["tabs"]["height_mm"], 3.0)
-    assert approx_eq(reconstructed_hint["tabs"]["width_mm"], 10.0)
+    assert reconstructed_hint["tabs"]["height_mm"] == pytest.approx(3.0, abs=1e-9)
+    assert reconstructed_hint["tabs"]["width_mm"] == pytest.approx(10.0, abs=1e-9)
 
 
 def test_roundtrip_profile_inside_cut():
@@ -87,10 +98,13 @@ def test_roundtrip_profile_inside_cut():
     }
 
     intent = profile_hint_to_removal_intent(original_hint, sheet_thickness_mm=12.0)
+    assert intent.side == "inside"
+    assert intent.allowance.inside == 0.0
+
     reconstructed_hint = removal_intent_to_hint(intent)
 
     assert reconstructed_hint["side"] == "inside"
-    assert approx_eq(reconstructed_hint["depth_mm"], 12.0)
+    assert reconstructed_hint["depth_mm"] == pytest.approx(12.0, abs=1e-9)
 
 
 def test_roundtrip_pocket_basic():
@@ -103,13 +117,21 @@ def test_roundtrip_pocket_basic():
     }
 
     intent = pocket_hint_to_removal_intent(original_hint)
+    assert intent.region_id == "pocket_pocket_1"
+    assert intent.depth_profile.z_top == 0.0
+    assert intent.depth_profile.z_bottom == -5.0
+    assert intent.depth_mm() == 5.0
+    assert intent.bounds.x_min == 60.0
+    assert intent.bounds.x_max == 140.0
+    assert intent.hint_type == "pocket"
+
     reconstructed_hint = removal_intent_to_hint(intent)
 
     assert reconstructed_hint["id"] == original_hint["id"]
     assert reconstructed_hint["shape"] == original_hint["shape"]
-    assert approx_eq(reconstructed_hint["geometry"]["w_mm"], original_hint["geometry"]["w_mm"])
-    assert approx_eq(reconstructed_hint["geometry"]["h_mm"], original_hint["geometry"]["h_mm"])
-    assert approx_eq(reconstructed_hint["depth_mm"], original_hint["depth_mm"])
+    assert reconstructed_hint["geometry"]["w_mm"] == pytest.approx(original_hint["geometry"]["w_mm"], abs=1e-9)
+    assert reconstructed_hint["geometry"]["h_mm"] == pytest.approx(original_hint["geometry"]["h_mm"], abs=1e-9)
+    assert reconstructed_hint["depth_mm"] == pytest.approx(original_hint["depth_mm"], abs=1e-9)
 
     assert "start_depth_mm" not in reconstructed_hint
 
@@ -125,11 +147,16 @@ def test_roundtrip_pocket_with_start_depth():
     }
 
     intent = pocket_hint_to_removal_intent(original_hint)
+    assert intent.region_id == "pocket_stepped_pocket"
+    assert intent.depth_profile.z_top == -2.0
+    assert intent.depth_profile.z_bottom == -10.0
+    assert intent.depth_mm() == 8.0
+
     reconstructed_hint = removal_intent_to_hint(intent)
 
     assert reconstructed_hint["id"] == original_hint["id"]
-    assert approx_eq(reconstructed_hint["depth_mm"], original_hint["depth_mm"])
-    assert approx_eq(reconstructed_hint["start_depth_mm"], original_hint["start_depth_mm"])
+    assert reconstructed_hint["depth_mm"] == pytest.approx(original_hint["depth_mm"], abs=1e-9)
+    assert reconstructed_hint["start_depth_mm"] == pytest.approx(original_hint["start_depth_mm"], abs=1e-9)
 
 
 def test_roundtrip_hole_circle():
@@ -142,14 +169,27 @@ def test_roundtrip_hole_circle():
     }
 
     intent = hole_hint_to_removal_intent(original_hint)
+    assert intent.region_id == "hole_mounting_hole"
+    assert intent.depth_profile.z_top == 0.0
+    assert intent.depth_profile.z_bottom == -12.0
+    assert intent.depth_mm() == 12.0
+
+    assert intent.bounds.x_min == 45.0
+    assert intent.bounds.x_max == 55.0
+    assert intent.bounds.y_min == 45.0
+    assert intent.bounds.y_max == 55.0
+    assert intent.hint_type == "hole"
+
     reconstructed_hint = removal_intent_to_hint(intent)
 
     assert reconstructed_hint["id"] == original_hint["id"]
     assert reconstructed_hint["shape"] == "Circle"
-    assert approx_eq(reconstructed_hint["geometry"]["diameter_mm"], original_hint["geometry"]["diameter_mm"])
-    assert approx_eq(reconstructed_hint["center_xy_mm"][0], original_hint["center_xy_mm"][0])
-    assert approx_eq(reconstructed_hint["center_xy_mm"][1], original_hint["center_xy_mm"][1])
-    assert approx_eq(reconstructed_hint["depth_mm"], original_hint["depth_mm"])
+    assert reconstructed_hint["geometry"]["diameter_mm"] == pytest.approx(
+        original_hint["geometry"]["diameter_mm"], abs=1e-9
+    )
+    assert reconstructed_hint["center_xy_mm"][0] == pytest.approx(original_hint["center_xy_mm"][0], abs=1e-9)
+    assert reconstructed_hint["center_xy_mm"][1] == pytest.approx(original_hint["center_xy_mm"][1], abs=1e-9)
+    assert reconstructed_hint["depth_mm"] == pytest.approx(original_hint["depth_mm"], abs=1e-9)
 
 
 def test_batch_conversion_to_hints_structure():
@@ -186,7 +226,7 @@ def test_batch_conversion_to_hints_structure():
     hints = removal_intents_to_hints(intents, kerf_width_mm=3.175)
 
     assert hints["units"] == "mm"
-    assert approx_eq(hints["kerf_width_mm"], 3.175)
+    assert hints["kerf_width_mm"] == pytest.approx(3.175, abs=1e-9)
     assert len(hints["profiles"]) == 1
     assert len(hints["pockets"]) == 1
     assert len(hints["holes"]) == 1
@@ -196,10 +236,10 @@ def test_batch_conversion_to_hints_structure():
     assert hints["profiles"][0]["side"] == "outside"
 
     assert hints["pockets"][0]["id"] == "inner_pocket"
-    assert approx_eq(hints["pockets"][0]["depth_mm"], 5.0)
+    assert hints["pockets"][0]["depth_mm"] == pytest.approx(5.0, abs=1e-9)
 
     assert hints["holes"][0]["id"] == "mount"
-    assert approx_eq(hints["holes"][0]["geometry"]["diameter_mm"], 6.0)
+    assert hints["holes"][0]["geometry"]["diameter_mm"] == pytest.approx(6.0, abs=1e-9)
 
 
 def test_geometry_preservation_rect():
@@ -214,10 +254,10 @@ def test_geometry_preservation_rect():
     intent = pocket_hint_to_removal_intent(hint)
     reconstructed = removal_intent_to_hint(intent)
 
-    assert approx_eq(reconstructed["geometry"]["w_mm"], hint["geometry"]["w_mm"], rel=1e-9)
-    assert approx_eq(reconstructed["geometry"]["h_mm"], hint["geometry"]["h_mm"], rel=1e-9)
-    assert approx_eq(reconstructed["center_xy_mm"][0], hint["center_xy_mm"][0], rel=1e-9)
-    assert approx_eq(reconstructed["center_xy_mm"][1], hint["center_xy_mm"][1], rel=1e-9)
+    assert reconstructed["geometry"]["w_mm"] == pytest.approx(hint["geometry"]["w_mm"], rel=1e-9, abs=1e-9)
+    assert reconstructed["geometry"]["h_mm"] == pytest.approx(hint["geometry"]["h_mm"], rel=1e-9, abs=1e-9)
+    assert reconstructed["center_xy_mm"][0] == pytest.approx(hint["center_xy_mm"][0], rel=1e-9, abs=1e-9)
+    assert reconstructed["center_xy_mm"][1] == pytest.approx(hint["center_xy_mm"][1], rel=1e-9, abs=1e-9)
 
 
 def test_geometry_preservation_circle():
@@ -232,9 +272,11 @@ def test_geometry_preservation_circle():
     intent = hole_hint_to_removal_intent(hint)
     reconstructed = removal_intent_to_hint(intent)
 
-    assert approx_eq(reconstructed["geometry"]["diameter_mm"], hint["geometry"]["diameter_mm"], rel=1e-9)
-    assert approx_eq(reconstructed["center_xy_mm"][0], hint["center_xy_mm"][0], rel=1e-9)
-    assert approx_eq(reconstructed["center_xy_mm"][1], hint["center_xy_mm"][1], rel=1e-9)
+    assert reconstructed["geometry"]["diameter_mm"] == pytest.approx(
+        hint["geometry"]["diameter_mm"], rel=1e-9, abs=1e-9
+    )
+    assert reconstructed["center_xy_mm"][0] == pytest.approx(hint["center_xy_mm"][0], rel=1e-9, abs=1e-9)
+    assert reconstructed["center_xy_mm"][1] == pytest.approx(hint["center_xy_mm"][1], rel=1e-9, abs=1e-9)
 
 
 def test_depth_preservation():
@@ -250,8 +292,8 @@ def test_depth_preservation():
     intent = pocket_hint_to_removal_intent(hint)
     reconstructed = removal_intent_to_hint(intent)
 
-    assert approx_eq(reconstructed["depth_mm"], hint["depth_mm"], rel=1e-9)
-    assert approx_eq(reconstructed["start_depth_mm"], hint["start_depth_mm"], rel=1e-9)
+    assert reconstructed["depth_mm"] == pytest.approx(hint["depth_mm"], rel=1e-9, abs=1e-9)
+    assert reconstructed["start_depth_mm"] == pytest.approx(hint["start_depth_mm"], rel=1e-9, abs=1e-9)
 
 
 def test_metadata_fields_preserved():

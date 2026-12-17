@@ -1,7 +1,3 @@
-# tests/test_regression.py - Tests for the regression comparator
-#
-# Tests metric delta comparison against a baseline.
-
 from __future__ import annotations
 
 import pytest

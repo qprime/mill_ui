@@ -7,14 +7,6 @@ from typing import Any
 import pytest
 
 from cli.mill import write_recipe_outputs
-from layout_ast.layout import (
-    Feature,
-    Geometry,
-    Item,
-    LayoutAST,
-    Placement,
-    Sheet,
-)
 from pml import parse_pml
 from validation.core import CAMValidationResult, Verdict
 from validation.recipes import recipe_at
@@ -28,83 +20,7 @@ from validation.runner import (
 
 pytestmark = pytest.mark.usefixtures("machining_config")
 
-PLATE_PML = """Sheet:
-  width: 220mm
-  height: 160mm
-  thickness: 19mm
-  material: mdf
-children:
-- Rect:
-    id: plate
-    feature:
-      type: profile
-      depth: through
-      side: outside
-    at:
-      x: 110mm
-      y: 80mm
-      width: 180mm
-      height: 120mm
-- Rect:
-    id: plate_recess
-    feature:
-      type: pocket
-      depth: 3mm
-    at:
-      x: 110mm
-      y: 80mm
-      width: 100mm
-      height: 60mm
-- Circle:
-    id: plate_hole
-    diameter: 6mm
-    feature:
-      type: hole
-      depth: 10mm
-    at:
-      x: 40mm
-      y: 40mm
-"""
-
-BACK_FACE_DOOR_PML = """Sheet:
-  width: 440mm
-  height: 640mm
-  thickness: 19mm
-  material: mdf
-  min_web: 4mm
-children:
-- Rect:
-    id: door
-    at:
-      x: 220mm
-      y: 320mm
-      width: 400mm
-      height: 600mm
-    children:
-    - Profile:
-        side: outside
-        depth: through
-- Circle:
-    id: hinge_cup
-    diameter: 35mm
-    feature:
-      type: pocket
-      depth: 12.5mm
-      face: back
-    at:
-      x: 42.5mm
-      y: 120mm
-- Circle:
-    id: hinge_pilot
-    diameter: 3mm
-    feature:
-      type: hole
-      depth: 10mm
-      face: back
-    at:
-      x: 33mm
-      y: 97.5mm
-"""
+PLATE_PML = (Path(__file__).parents[2] / "fixtures" / "plate.pml.yml").read_text()
 
 
 def _make_recipe(tmp_path: Path, pml: str) -> Path:
@@ -132,22 +48,6 @@ def test_validate_recipe_with_ast_passes_assertions(tmp_path: Path):
 
     assert result.assertions.total > 0
     assert result.assertions.failed == 0
-
-
-def make_simple_profile_ast() -> LayoutAST:
-    return LayoutAST(
-        sheet=Sheet(width_mm=450.0, height_mm=650.0, thickness_mm=19.0, margin_mm=0.0),
-        items=(
-            Item(
-                kind="shape",
-                type="Rect",
-                geometry=Geometry(data={"w_mm": 200.0, "h_mm": 150.0}),
-                placement=Placement(center_xy_mm=(225.0, 325.0)),
-                feature=Feature(type="profile", depth_mm=0.0, is_through=True, side="outside"),
-                shape_id="part",
-            ),
-        ),
-    )
 
 
 def make_minimal_svg() -> str:
@@ -194,10 +94,10 @@ def test_validate_with_svg_content():
     assert result.invariants.total > 0
 
 
-def test_validate_with_ast():
+def test_validation_rejects_preview_for_a_different_sheet():
     inputs = ValidationInput(
         svg_content=make_minimal_svg(),
-        ast=make_simple_profile_ast(),
+        ast=parse_pml(PLATE_PML),
     )
     options = ValidationOptions(
         check_regressions=False,
@@ -205,46 +105,17 @@ def test_validate_with_ast():
 
     result = validate(inputs, options)
 
-    assert result.assertions.total > 0
+    (dimensions,) = [r for r in result.assertions.results if r.id == "SHEET_DIMENSIONS"]
+    assert dimensions.status == result.verdict == Verdict.FAIL
+    assert dimensions.expected["width_mm"] == 220
+    assert dimensions.actual["width_mm"] == 450
 
 
-def test_validate_computes_verdict():
+@pytest.mark.parametrize("width, expected", [(450.0, Verdict.PASS), (460.0, Verdict.FAIL)])
+def test_validate_with_golden_metrics(width, expected):
     inputs = ValidationInput(
         svg_content=make_minimal_svg(),
-    )
-    options = ValidationOptions(
-        check_assertions=False,
-        check_regressions=False,
-    )
-
-    result = validate(inputs, options)
-
-    assert result.verdict in [Verdict.PASS, Verdict.WARN, Verdict.FAIL]
-    assert result.verdict_reason != ""
-    assert result.execution_time_ms > 0
-
-
-def test_validate_output_json_serializable():
-    inputs = ValidationInput(
-        svg_content=make_minimal_svg(),
-    )
-    options = ValidationOptions(
-        check_assertions=False,
-        check_regressions=False,
-    )
-
-    result = validate(inputs, options)
-    json_str = result.to_json()
-
-    parsed = json.loads(json_str)
-    assert "validation_result" in parsed
-    assert parsed["validation_result"]["verdict"] in ["pass", "warn", "fail"]
-
-
-def test_validate_with_golden_metrics():
-    inputs = ValidationInput(
-        svg_content=make_minimal_svg(),
-        golden_metrics={"svg": {"document": {"width_mm": 450.0}}},
+        golden_metrics={"svg": {"document": {"width_mm": width}}},
         golden_file="/path/to/golden.json",
     )
     options = ValidationOptions(
@@ -255,7 +126,10 @@ def test_validate_with_golden_metrics():
 
     assert result.regressions.compared is True
     assert result.regressions.golden_file == "/path/to/golden.json"
-    assert result.regressions.total > 0
+    (measurement,) = [r for r in result.regressions.results if r.metric_path == "svg.document.width_mm"]
+    assert measurement.status == result.verdict == expected
+    assert measurement.current_value == 450
+    assert measurement.delta == 450 - width
 
 
 def test_validate_empty_inputs():
@@ -350,7 +224,12 @@ def test_output_format_matches_schema():
     )
 
     result = validate(inputs, options)
-    output = result.to_dict()
+    assert result.verdict == Verdict.PASS
+    assert result.verdict_reason
+    assert result.execution_time_ms > 0
+    output = json.loads(result.to_json())
+    assert output["validation_result"]["summary"] == result.to_dict()["validation_result"]["summary"]
+    assert output["validation_result"]["verdict"] == "pass"
 
     assert "validation_result" in output
     vr = output["validation_result"]
@@ -389,19 +268,3 @@ def test_output_format_matches_schema():
     summary = vr["summary"]
     assert "verdict_reason" in summary
     assert "execution_time_ms" in summary
-
-
-def test_output_verdict_values():
-    inputs = ValidationInput(
-        svg_content=make_minimal_svg(),
-    )
-    options = ValidationOptions(
-        check_assertions=False,
-        check_regressions=False,
-    )
-
-    result = validate(inputs, options)
-    output = result.to_dict()
-
-    verdict = output["validation_result"]["verdict"]
-    assert verdict in ["pass", "warn", "fail"]

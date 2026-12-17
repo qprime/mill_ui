@@ -45,6 +45,8 @@ defaults:                      # Optional: default machining parameters
   park_z_mm: 18               # Optional work Z for an explicit parking request
 ```
 
+Set `defaults.safe_z_mm` to a finite, strictly positive height in millimeters above the stock. Omitting the field selects 5 mm. The machine loader rejects booleans, nulls and invalid heights before planning. A sheet can override a valid machine default for a particular job.
+
 ### Coordinate System
 
 All dimensions use millimeters (mm). The coordinate system follows the project convention:

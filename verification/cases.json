@@ -1,5 +1,6 @@
 {
   "default": {
+    "tests/component/config/test_cam_config.py": "1 e0314efb4fc8616806102cff86731a1f20fa73f9d66901046c83b0dc6a50c8ca",
     "tests/component/config/test_machine_defaults.py": "18 230869538b8cd7bed0ffb453b1f3ec04e05a5f5c0cba6a6f2e41e1680598f71c",
     "tests/component/nesting/test_nest_parser.py": "40 e6f4e0e115695f7b51440a43da46734aad7c3f3ef03fa754f11f8be3aad5f7e3",
     "tests/component/pml/test_pml_parser_errors.py": "599 0a0477f9969fe088ac0e7ccbe22dae17fec61aa5b3daf2a4e6edb09dc0440cd5",

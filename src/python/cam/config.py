@@ -81,8 +81,8 @@ class Config:
         environ: Mapping[str, str] | None = None,
         base: Config | None = None,
     ) -> Config:
-
-        env = environ or os.environ
+        """Use the process environment only when no mapping was supplied."""
+        env = os.environ if environ is None else environ
         overrides = {
             field: env.get(f"{prefix}{suffix}") for field, suffix in _ENV_SUFFIXES.items() if f"{prefix}{suffix}" in env
         }

@@ -12,37 +12,12 @@ from domains.domain import Bounds2D
 from ir.removal_intent import DepthProfile, HeightfieldToolAssignment, RemovalIntent
 from pml.yaml_parser import PMLParseError, parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
+from tests.integration.relief.job import heightfield_job
 
 
 def _write_synthetic_png(path: Path, size: int = 32) -> None:
     arr = np.linspace(0, 65535, size * size, dtype=np.uint16).reshape(size, size)
     Image.fromarray(arr).save(path, format="PNG")
-
-
-def _pml_with_tools(image_rel: str, tools_block: str) -> str:
-    return f"""Sheet:
-  width: 200mm
-  height: 200mm
-  thickness: 19mm
-  material: mdf
-
-children:
-- Rect:
-    id: relief
-    at:
-      x: 100mm
-      y: 100mm
-      width: 120mm
-      height: 120mm
-    children:
-      - Heightfield:
-          image: {image_rel}
-          size:
-            width: 100mm
-            height: 100mm
-          depth: 4mm
-{tools_block}
-"""
 
 
 def test_heightfield_tool_assignment_valid():
@@ -171,7 +146,7 @@ def test_pml_tools_list_parses(tmp_path: Path):
               role: rough
               stepover: 50%
               stepdown: 1mm"""
-    comp_ast = replace(parse_pml_yaml(_pml_with_tools("relief.png", tools_block)), source_dir=str(tmp_path))
+    comp_ast = replace(parse_pml_yaml(heightfield_job("relief.png", tools_block)), source_dir=str(tmp_path))
     flat = resolve_layout(comp_ast)
     intents = ast_to_removal_intents(flat)
     hf_intents = [i for i in intents if i.depth_profile.mode == "heightfield"]
@@ -197,7 +172,7 @@ def test_pml_finish_role_accepted(tmp_path: Path):
               role: finish
               stepover: 12%
               angle: 90"""
-    comp_ast = replace(parse_pml_yaml(_pml_with_tools("relief.png", tools_block)), source_dir=str(tmp_path))
+    comp_ast = replace(parse_pml_yaml(heightfield_job("relief.png", tools_block)), source_dir=str(tmp_path))
     flat = resolve_layout(comp_ast)
     intents = ast_to_removal_intents(flat)
     hf_intents = [i for i in intents if i.depth_profile.mode == "heightfield"]
@@ -220,7 +195,7 @@ def test_pml_finish_rejects_stepdown(tmp_path: Path):
               angle: 0
               stepdown: 0.5mm"""
     with pytest.raises(PMLParseError, match="must not specify 'stepdown'"):
-        parse_pml_yaml(_pml_with_tools("relief.png", tools_block))
+        parse_pml_yaml(heightfield_job("relief.png", tools_block))
 
 
 def test_pml_rough_rejects_angle(tmp_path: Path):
@@ -232,7 +207,7 @@ def test_pml_rough_rejects_angle(tmp_path: Path):
               stepdown: 2mm
               angle: 45"""
     with pytest.raises(PMLParseError, match=r"angle.*only valid on finish"):
-        parse_pml_yaml(_pml_with_tools("relief.png", tools_block))
+        parse_pml_yaml(heightfield_job("relief.png", tools_block))
 
 
 def test_pml_finish_angle_normalized_to_0_180(tmp_path: Path):
@@ -246,7 +221,7 @@ def test_pml_finish_angle_normalized_to_0_180(tmp_path: Path):
               role: finish
               stepover: 12%
               angle: 270"""
-    comp_ast = replace(parse_pml_yaml(_pml_with_tools("relief.png", tools_block)), source_dir=str(tmp_path))
+    comp_ast = replace(parse_pml_yaml(heightfield_job("relief.png", tools_block)), source_dir=str(tmp_path))
     flat = resolve_layout(comp_ast)
     intents = ast_to_removal_intents(flat)
     finish = intents[0].heightfield_tools[1]
@@ -263,7 +238,7 @@ def test_pml_finish_omitted_angle_defaults_to_zero(tmp_path: Path):
             - tool: 1mm_ball
               role: finish
               stepover: 12%"""
-    comp_ast = replace(parse_pml_yaml(_pml_with_tools("relief.png", tools_block)), source_dir=str(tmp_path))
+    comp_ast = replace(parse_pml_yaml(heightfield_job("relief.png", tools_block)), source_dir=str(tmp_path))
     flat = resolve_layout(comp_ast)
     intents = ast_to_removal_intents(flat)
     finish = intents[0].heightfield_tools[1]
@@ -274,7 +249,7 @@ def test_pml_missing_tools_list_resolves_but_skips_at_ir(tmp_path: Path):
     """Without a tools: list, adapter hint conversion raises — the item is logged-and-skipped."""
     _write_synthetic_png(tmp_path / "relief.png")
     tools_block = ""
-    comp_ast = replace(parse_pml_yaml(_pml_with_tools("relief.png", tools_block)), source_dir=str(tmp_path))
+    comp_ast = replace(parse_pml_yaml(heightfield_job("relief.png", tools_block)), source_dir=str(tmp_path))
     flat = resolve_layout(comp_ast)
     warnings: list[str] = []
     intents = ast_to_removal_intents(flat, warnings=warnings)

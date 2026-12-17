@@ -247,13 +247,10 @@ class TestPickToolForHole:
 
 
 class TestPickToolForEngrave:
-    def test_prefers_ball_or_v(self):
-        tool = pick_tool_for_engrave(ALL_TOOLS)
-        assert tool.kind in {"ball", "v"}
-
     def test_picks_smallest_specialty_tool(self):
         tool = pick_tool_for_engrave(ALL_TOOLS)
         assert tool.diameter == 1.0
+        assert tool.kind in {"ball", "v"}
 
     def test_falls_back_to_flat_when_no_specialty(self):
         tool = pick_tool_for_engrave(FLAT_ONLY)
@@ -325,18 +322,6 @@ class TestStepoverFor:
 
 
 class TestPocketCircleConcentric:
-    def test_produces_moves(self):
-        setup = _setup(tool_diameter=3.0)
-        moves = pocket_circle_concentric(
-            (50.0, 50.0),
-            20.0,
-            setup,
-            depth_mm=5.0,
-            stepover_mm=1.0,
-            stepdown_mm=2.0,
-        )
-        assert len(moves) > 0
-
     def test_cutting_moves_reach_target_depth(self):
         setup = _setup(tool_diameter=3.0)
         moves = pocket_circle_concentric(
@@ -348,7 +333,18 @@ class TestPocketCircleConcentric:
             stepdown_mm=2.0,
         )
         cut_zs = [m.z for m in moves if isinstance(m, CutMove) and m.z is not None]
-        assert min(cut_zs) == pytest.approx(-5.0, abs=0.01)
+        assert list(dict.fromkeys(cut_zs)) == [-2, -4, -5]
+        assert isinstance(moves[-1], RetractMove)
+        current_z = setup.safe_z
+        for move in moves:
+            if isinstance(move, RapidMove):
+                assert current_z >= setup.safe_z
+                assert move.z is None or move.z >= setup.safe_z
+            if isinstance(move, RetractMove):
+                assert move.z >= setup.safe_z
+            if isinstance(move, (RapidMove, CutMove, RetractMove)) and move.z is not None:
+                current_z = move.z
+        assert current_z >= setup.safe_z
 
     def test_zero_wall_radius_returns_empty(self):
         setup = _setup(tool_diameter=20.0)
@@ -362,26 +358,8 @@ class TestPocketCircleConcentric:
         )
         assert moves == []
 
-    def test_retracts_above_safe_z(self):
-        setup = _setup(tool_diameter=3.0)
-        moves = pocket_circle_concentric(
-            (50.0, 50.0),
-            20.0,
-            setup,
-            depth_mm=5.0,
-            stepover_mm=1.0,
-            stepdown_mm=2.0,
-        )
-        retracts = [m for m in moves if isinstance(m, RetractMove)]
-        assert all(m.z >= setup.safe_z for m in retracts)
-
 
 class TestEngraveLines:
-    def test_single_line(self):
-        setup = _setup()
-        moves = engrave_lines([[(0, 0), (10, 10)]], setup, z=-0.3)
-        assert any(isinstance(m, CutMove) for m in moves)
-
     def test_depth(self):
         setup = _setup()
         moves = engrave_lines([[(0, 0), (10, 10)]], setup, z=-0.5)
@@ -400,8 +378,8 @@ class TestEngraveLines:
             setup,
             z=-0.3,
         )
-        rapids = [m for m in moves if isinstance(m, RapidMove)]
-        assert len(rapids) >= 2
+        assert [(m.x, m.y) for m in moves if isinstance(m, RapidMove) and m.x is not None] == [(0, 0), (20, 20)]
+        assert [(m.x, m.y) for m in moves if isinstance(m, CutMove) and m.x is not None] == [(10, 0), (30, 20)]
 
 
 class TestFaceZigzag:
@@ -2118,3 +2096,11 @@ def test_move_attribution_is_explicit_across_reused_pass_records():
     with pytest.raises(ValueError, match="explicit contributing feature IDs"):
         record.add_moves([CutMove(x=20)], feature_ids=())
     assert record.move_ranges == [(0, 1, ("first",)), (1, 2, ("second",))]
+
+
+def test_empty_work_produces_no_passes_or_errors():
+    passes, _, warnings, errors = plan_passes(
+        PlannerInput(), config=Config(), tool_db=(), machine=Machine(), stock=Stock(200, 120, 19)
+    )
+    assert passes == []
+    assert errors == warnings == []

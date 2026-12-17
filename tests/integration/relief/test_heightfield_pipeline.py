@@ -13,6 +13,7 @@ from layout_ast.compositional import HeightfieldGen
 from pml.yaml_formatter import format_pml_yaml
 from pml.yaml_parser import parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
+from tests.integration.relief.job import heightfield_job
 
 pytestmark = pytest.mark.usefixtures("machining_config")
 
@@ -27,34 +28,15 @@ def _write_synthetic_png(path: Path, size: int = 32) -> None:
 
 
 def _minimal_pml(image_rel: str) -> str:
-    return f"""Sheet:
-  width: 200mm
-  height: 200mm
-  thickness: 19mm
-  material: mdf
-
-children:
-- Rect:
-    id: relief
-    at:
-      x: 100mm
-      y: 100mm
-      width: 120mm
-      height: 120mm
-    children:
-      - Heightfield:
-          image: {image_rel}
-          size:
-            width: 100mm
-            height: 100mm
-          depth: 4mm
-          white_is_high: true
+    return heightfield_job(
+        image_rel,
+        """          white_is_high: true
           tools:
             - tool: 1_4_flat
               role: rough
               stepover: 60%
-              stepdown: 2mm
-"""
+              stepdown: 2mm""",
+    )
 
 
 def test_heightfield_pml_parses_to_ast_node(tmp_path: Path):

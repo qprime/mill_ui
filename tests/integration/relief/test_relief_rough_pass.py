@@ -96,56 +96,14 @@ def test_rough_pass_produces_one_record_per_tool(tmp_path: Path):
     diameters = sorted(r.tool_selection.diameter for r in records)
     assert diameters == [3.0, 6.0]
 
-
-def test_rough_pass_emits_z_stepped_slices(tmp_path: Path):
-    planner_input = _build_planner_input(tmp_path)
-    tool_db = [_fake_tool("tool_6", 6.0), _fake_tool("tool_3", 3.0)]
-    accumulator = PassAccumulator(
-        machine=_fake_machine(),
-        stock=Stock(width=200.0, height=200.0, thickness=19.0),
-        safe_z=5.0,
-        prime_spindle=False,
-    )
-    plan_heightfield_passes(planner_input.heightfields, accumulator=accumulator, tool_db=tool_db, config=Config())
-    records = accumulator.passes()
-    record_6 = next(r for r in records if abs(r.tool_selection.diameter - 6.0) < 1e-6)
-
-    cut_zs = [m.z for m in record_6.moves if isinstance(m, CutMove) and m.z is not None]
-    assert len(cut_zs) > 0
-    assert min(cut_zs) >= -4.0 - 1e-3
-
-
-def test_rough_pass_rapids_only_at_or_above_safe_z(tmp_path: Path):
-    planner_input = _build_planner_input(tmp_path)
-    tool_db = [_fake_tool("tool_6", 6.0), _fake_tool("tool_3", 3.0)]
-    accumulator = PassAccumulator(
-        machine=_fake_machine(),
-        stock=Stock(width=200.0, height=200.0, thickness=19.0),
-        safe_z=5.0,
-        prime_spindle=False,
-    )
-    plan_heightfield_passes(planner_input.heightfields, accumulator=accumulator, tool_db=tool_db, config=Config())
-    for record in accumulator.passes():
+    for record in records:
+        depths = [m.z for m in record.moves if isinstance(m, CutMove) and m.z is not None]
+        if record.tool_selection.diameter == 6:
+            assert depths
+        assert all(z >= -4.0 - 1e-3 for z in depths)
         for move in record.moves:
             if isinstance(move, RapidMove) and move.z is not None:
                 assert move.z >= 5.0 - 1e-3, f"rapid below safe_z: {move}"
-
-
-def test_rough_pass_never_cuts_below_depth(tmp_path: Path):
-    planner_input = _build_planner_input(tmp_path)
-    tool_db = [_fake_tool("tool_6", 6.0), _fake_tool("tool_3", 3.0)]
-    accumulator = PassAccumulator(
-        machine=_fake_machine(),
-        stock=Stock(width=200.0, height=200.0, thickness=19.0),
-        safe_z=5.0,
-        prime_spindle=False,
-    )
-    plan_heightfield_passes(planner_input.heightfields, accumulator=accumulator, tool_db=tool_db, config=Config())
-    depth_mm = 4.0
-    for record in accumulator.passes():
-        for move in record.moves:
-            if isinstance(move, CutMove) and move.z is not None:
-                assert move.z >= -depth_mm - 1e-3, f"cut below bottom: z={move.z}"
 
 
 def test_rough_pass_missing_tool_errors(tmp_path: Path):

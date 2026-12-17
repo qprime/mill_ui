@@ -16,7 +16,8 @@ from pml.yaml_parser import parse_pml_yaml
 from resolution.layout_resolver import resolve_layout
 
 
-def test_planner_receives_layout(monkeypatch):
+@pytest.mark.parametrize("fail", [False, True], ids=["coordinates", "native-error"])
+def test_planner_receives_layout(monkeypatch, fail):
     native = import_module("cam.native._native")
     layout = resolve_layout(
         parse_pml_yaml("""
@@ -37,18 +38,28 @@ children:
 
     def record(face, tool, *args, **kwargs):
         received.append((set(face["outer"]), face["depth"], face["safe_z"], tool.diameter))
+        if fail:
+            raise RuntimeError("native pocket planning failed")
         return original(face, tool, *args, **kwargs)
 
     monkeypatch.setattr(native, "plan_pocket", record)
-    passes, _, _, errors = plan_passes(
-        removal_intents_to_planner_input(intents),
-        config=Config(pocket_finish_perimeter=False),
-        tool_db=normalize_tool_entries(
-            [dict(name="10mm", diameter=10.0, kind="flat", rpm=12000, feed_xy=900, feed_z=300)]
-        ),
-        machine=Machine(),
-        stock=Stock(400, 600, 19),
-    )
+
+    def plan():
+        return plan_passes(
+            removal_intents_to_planner_input(intents),
+            config=Config(pocket_finish_perimeter=False),
+            tool_db=normalize_tool_entries(
+                [dict(name="10mm", diameter=10.0, kind="flat", rpm=12000, feed_xy=900, feed_z=300)]
+            ),
+            machine=Machine(),
+            stock=Stock(400, 600, 19),
+        )
+
+    if fail:
+        with pytest.raises(RuntimeError, match="native pocket planning failed"):
+            plan()
+        return
+    passes, _, _, errors = plan()
     assert not errors
     assert received == [({(25, 25), (375, 25), (375, 575), (25, 575)}, 6, 5, 10)]
     coords = {

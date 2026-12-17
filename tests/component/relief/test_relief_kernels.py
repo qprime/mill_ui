@@ -12,9 +12,8 @@ from cam.planner.passes.relief.kernels import (
 )
 
 
-def test_spherical_cap_kernel_values_match_closed_form():
-    radius_mm = 3.0
-    pitch_mm = 0.5
+@pytest.mark.parametrize("radius_mm,pitch_mm", [(3.0, 0.5), (2.5, 0.25), (1.0, 0.5)])
+def test_spherical_cap_kernel_values_match_closed_form(radius_mm, pitch_mm):
     kernel = spherical_cap_kernel(radius_mm, pitch_mm)
     r_px = kernel.shape[0] // 2
     for i in range(kernel.shape[0]):
@@ -27,18 +26,6 @@ def test_spherical_cap_kernel_values_match_closed_form():
                 assert kernel[i, j] == pytest.approx(expected, abs=1e-5)
             else:
                 assert kernel[i, j] == -np.inf
-
-
-def test_spherical_cap_kernel_center_equals_radius():
-    kernel = spherical_cap_kernel(2.5, 0.25)
-    r_px = kernel.shape[0] // 2
-    assert kernel[r_px, r_px] == pytest.approx(2.5, abs=1e-5)
-
-
-def test_spherical_cap_kernel_outside_disk_is_neg_inf():
-    kernel = spherical_cap_kernel(1.0, 0.5)
-    corner = kernel[0, 0]
-    assert corner == -np.inf
 
 
 def test_spherical_cap_kernel_is_cached():

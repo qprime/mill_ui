@@ -10,21 +10,21 @@ from cam.planner.passes.tools import normalize_tool_entries
 from layout_ast.layout import Feature, Geometry, Item, LayoutAST, Placement, Sheet
 
 
+def _pocket(diameter: float | None, *, circular: bool = False) -> LayoutAST:
+    item = Item(
+        kind="shape",
+        type="Circle" if circular else "Rect",
+        geometry=Geometry(data={"diameter_mm": 80} if circular else {"w_mm": 100, "h_mm": 80}),
+        placement=Placement(center_xy_mm=(100, 75)),
+        feature=Feature(type="pocket", depth_mm=6, corner_cleanup_tool_diameter_mm=diameter),
+        shape_id="round_pocket" if circular else "panel",
+    )
+    return LayoutAST(sheet=Sheet(width_mm=200, height_mm=150, thickness_mm=19, margin_mm=0), items=(item,))
+
+
 def test_corner_cleanup_basic():
 
-    ast = LayoutAST(
-        sheet=Sheet(width_mm=200, height_mm=150, thickness_mm=19, margin_mm=0.0),
-        items=(
-            Item(
-                kind="shape",
-                type="Rect",
-                geometry=Geometry(data={"w_mm": 100, "h_mm": 80}),
-                placement=Placement(center_xy_mm=(100, 75)),
-                feature=Feature(type="pocket", depth_mm=6.0, corner_cleanup_tool_diameter_mm=3.175),
-                shape_id="panel",
-            ),
-        ),
-    )
+    ast = _pocket(3.175)
 
     intents = ast_to_removal_intents(ast)
     assert len(intents) == 1
@@ -46,19 +46,7 @@ def test_corner_cleanup_basic():
 
 
 def test_corner_cleanup_planner():
-    ast = LayoutAST(
-        sheet=Sheet(width_mm=200, height_mm=150, thickness_mm=19, margin_mm=0.0),
-        items=(
-            Item(
-                kind="shape",
-                type="Rect",
-                geometry=Geometry(data={"w_mm": 100, "h_mm": 80}),
-                placement=Placement(center_xy_mm=(100, 75)),
-                feature=Feature(type="pocket", depth_mm=6.0, corner_cleanup_tool_diameter_mm=3.175),
-                shape_id="panel",
-            ),
-        ),
-    )
+    ast = _pocket(3.175)
 
     intents = ast_to_removal_intents(ast)
     planner_input = removal_intents_to_planner_input(intents, kerf_width_mm=3.175)
@@ -105,19 +93,7 @@ def test_corner_cleanup_planner():
 
 
 def test_corner_cleanup_tool_not_found():
-    ast = LayoutAST(
-        sheet=Sheet(width_mm=200, height_mm=150, thickness_mm=19, margin_mm=0.0),
-        items=(
-            Item(
-                kind="shape",
-                type="Rect",
-                geometry=Geometry(data={"w_mm": 100, "h_mm": 80}),
-                placement=Placement(center_xy_mm=(100, 75)),
-                feature=Feature(type="pocket", depth_mm=6.0, corner_cleanup_tool_diameter_mm=2.0),
-                shape_id="panel",
-            ),
-        ),
-    )
+    ast = _pocket(2.0)
 
     intents = ast_to_removal_intents(ast)
     planner_input = removal_intents_to_planner_input(intents)
@@ -144,19 +120,7 @@ def test_corner_cleanup_tool_not_found():
 
 
 def test_corner_cleanup_non_rect_error():
-    ast = LayoutAST(
-        sheet=Sheet(width_mm=200, height_mm=150, thickness_mm=19, margin_mm=0.0),
-        items=(
-            Item(
-                kind="shape",
-                type="Circle",
-                geometry=Geometry(data={"diameter_mm": 80}),
-                placement=Placement(center_xy_mm=(100, 75)),
-                feature=Feature(type="pocket", depth_mm=6.0, corner_cleanup_tool_diameter_mm=3.175),
-                shape_id="round_pocket",
-            ),
-        ),
-    )
+    ast = _pocket(3.175, circular=True)
 
     intents = ast_to_removal_intents(ast)
     warnings: list[str] = []
@@ -166,22 +130,7 @@ def test_corner_cleanup_non_rect_error():
 
 
 def test_corner_cleanup_without_flag():
-    ast = LayoutAST(
-        sheet=Sheet(width_mm=200, height_mm=150, thickness_mm=19, margin_mm=0.0),
-        items=(
-            Item(
-                kind="shape",
-                type="Rect",
-                geometry=Geometry(data={"w_mm": 100, "h_mm": 80}),
-                placement=Placement(center_xy_mm=(100, 75)),
-                feature=Feature(
-                    type="pocket",
-                    depth_mm=6.0,
-                ),
-                shape_id="panel",
-            ),
-        ),
-    )
+    ast = _pocket(None)
 
     intents = ast_to_removal_intents(ast)
     planner_input = removal_intents_to_planner_input(intents)

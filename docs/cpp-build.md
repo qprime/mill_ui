@@ -1,21 +1,20 @@
 # C++ build and policy
 
-Native source lives in `src/cpp/`. The Python facade lives in `src/python/cam/native/`.
+The C++ CAM engine is in `src/cpp/`. The Python wrapper is in `src/python/cam/native/`.
 
 ## 1. What this is
 
-The native CAM core provides C++20 planners compiled via pybind11 for the
-heavy toolpath operations (pocket, profile, drill, bore) and the G-code
-emitter. Python shims in `core.py` map project data structures into the
-compiled engine and translate the results back into `cam.moves` dataclasses.
+The engine uses C++20 for geometry calculations, toolpath planning and G-code generation. CMake builds the engine and its pybind11 bindings into a Python extension named `cam.native._native`.
 
-See the [native boundary contract](contracts/native-boundary.md) for ownership, units, and the move schema.
+`core.py` prepares the inputs for the C++ toolpath planner and converts the returned moves into `cam.moves` dataclasses. The G-code emitter converts the move sequence to text.
+
+See the [Python interface contract](contracts/native-boundary.md) for ownership, units, and the move schema.
 
 ## 2. When to use it
 
 - Produce pocket, profile, drilling, or bore toolpaths.
-- Validate native builds on a new platform or toolchain.
-- Extend the CAM kernel with additional planners or geometry primitives.
+- Validate the C++ CAM engine build on a new platform or toolchain.
+- Extend the C++ CAM engine with additional planners or geometry primitives.
 
 ## 3. How to build
 
@@ -44,7 +43,7 @@ cmake --install build/cpp --prefix "$PWD/src/python"
   the `Move` variant.
 - `src/cpp/bindings/py/cam_native_pybind.cpp` — dict ↔ struct
   conversion and module init.
-- `src/python/cam/native/core.py` — Python facade gating native access.
+- `src/python/cam/native/core.py` — Python wrapper for the C++ CAM engine.
 
 ## 5. Public surface
 
@@ -59,7 +58,7 @@ cmake --install build/cpp --prefix "$PWD/src/python"
 
 ## 6. Tests
 
-Native unit tests use doctest (fetched via CMake `FetchContent`) and run
+C++ unit tests use doctest (fetched via CMake `FetchContent`) and run
 under CTest:
 
 ```bash
@@ -76,8 +75,8 @@ output.
 ## 7. Invariants & guardrails
 
 - Requires a C++20 compiler and pybind11 headers.
-- Native API raises `RuntimeError` when accessed before a successful build;
-  callers guard with `is_native_available()`.
+- The Python wrapper raises `RuntimeError` if the extension is unavailable.
+  Callers can check `is_native_available()` before invoking the engine.
 - All geometry is in millimetres.
 - Bindings are deterministic; no randomised behaviour inside C++ code.
 - The build compiles clean under `-Wall -Wextra -Wpedantic -Werror`.
@@ -103,7 +102,7 @@ disable carries a one-line comment explaining it, per the guidelines.
 
 ## C++ policy
 
-Mill UI uses the same neutral policy compiler as SentinelSender, with a C++20 / GCC / application profile and Mill UI's own layer and invariant context. The profile selects guidance for the native extension. See the [generation index](../policy/generation/index.md) before editing C++ and the [review index](../policy/review/index.md) before reviewing it.
+Mill UI uses the same neutral policy compiler as SentinelSender, with a C++20 / GCC / application profile and Mill UI's own layer and invariant context. The profile selects guidance for the C++ CAM engine and its bindings. See the [generation index](../policy/generation/index.md) before editing C++ and the [review index](../policy/review/index.md) before reviewing it.
 
 From the repository root, install the pinned compiler into an isolated environment. It requires Git and Python 3.12 or later.
 
@@ -115,6 +114,6 @@ build/polc-venv/bin/polc project build --root .
 build/polc-venv/bin/polc project check --root .
 ```
 
-Edit the authored [profile](../.polc/project.md), [layer rules](../.polc/context/layers.md), or [native invariants](../.polc/context/invariants.md) to change the C++ guidance. Regenerate both projections with `project build`. `project check` compares the checked-in projections with the locked inputs without writing files. Commit the context and generated changes together. Each projection includes a copy of the profile. [Generation profile](../policy/generation/configuration.md) · [Review profile](../policy/review/configuration.md)
+Edit the authored [profile](../.polc/project.md), [layer rules](../.polc/context/layers.md), or [C++ invariants](../.polc/context/invariants.md) to change the C++ guidance. Regenerate both projections with `project build`. `project check` compares the checked-in projections with the locked inputs without writing files. Commit the context and generated changes together. Each projection includes a copy of the profile. [Generation profile](../policy/generation/configuration.md) · [Review profile](../policy/review/configuration.md)
 
 To evaluate a compiler upgrade, install the candidate in a separate environment and run its `polc project diff --root .`. After reviewing the diff, `polc project accept --root .` updates the lock and both projections. Update the source pin in the profile and installation command in the same change.

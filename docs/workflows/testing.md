@@ -11,14 +11,14 @@ Start with the [architecture map](../contracts/architecture.md), contracts, inva
 | Domain | Which rules, units, physical constraints and general properties must hold? |
 | Interface | Check valid and invalid partitions, limits and neighboring values, defaults, side effects, errors and resulting state. |
 | Control flow | Inventory functions, meaningful decisions, exceptional exits, loop counts including zero and one, state transitions and recovery. |
-| Data flow | Trace identities, units and values across transformations and at the real receiver, including native ownership and representation. |
-| System | Check representative workflows, failures and final artifacts in simulation. Include negative controls for high-risk checks and run applicable native sanitizers. |
+| Data flow | Trace identities, units and values across transformations and at the real receiver, including ownership and representation in C++. |
+| System | Check representative workflows, failures and final artifacts in simulation. Include negative controls for high-risk checks and run applicable C++ sanitizers. |
 
 For each function, record direct proof, proof through a caller, a gap, or an exclusion with a reviewed reason. Link the requirement to its assertion and run result. Treat dynamic dispatch, overload signatures, headers compiled in different configurations and generated paths explicitly. A line hit alone proves no output. Revisit affected plans whenever inputs, behavior or dependencies change.
 
 ## Place and reconcile checks
 
-Group pytest cases by purpose under `tests/{unit,component,integration,system}/<owner>/`. Keep native cases in `src/cpp/tests`. The shipped marker and recipe gate remain separate. Give a requirement a stable name such as `domain.offset.bounds` independent of the pytest path. Keep parameter IDs deterministic. Record moves, splits and merges in the issue with the previous and current case IDs and the assertions they protect.
+Group pytest cases by purpose under `tests/{unit,component,integration,system}/<owner>/`. Keep C++ unit tests in `src/cpp/tests`. The shipped marker and recipe gate remain separate. Give a requirement a stable name such as `domain.offset.bounds` independent of the pytest path. Keep parameter IDs deterministic. Record moves, splits and merges in the issue with the previous and current case IDs and the assertions they protect.
 
 Compare planned observations with the old tests. For example, two rectangle expansion cases using identical inputs and checking only area can become one that checks area, exact bounds and input preservation. A separate check for shrinking a hole must survive unless the replacement also proves that behavior. A translation can preserve area while changing every edge. Demonstrate detection with a temporary fault and rerun clean.
 
@@ -34,7 +34,7 @@ Paths below are relative to `src/python/` unless specified. Assign new paths to 
 | B | [Authored inputs, templates and catalog](input-tests.md) |
 | C | [Generators](generator-tests.md), [assembly and resolution](assembly-tests.md), [nesting](nesting-tests.md) |
 | D | [Configuration](configuration-tests.md), [intent, validation and compilation](intent-tests.md) |
-| E | [Planning](planning-tests.md), [native algorithms and bindings](native-tests.md), [G-code](gcode-tests.md) |
+| E | [Planning](planning-tests.md), [C++ CAM engine and bindings](native-tests.md), [G-code](gcode-tests.md) |
 | F | [Previews and exports](export-tests.md), [CLI and job artifacts](cli-tests.md) |
 | G | [Recipes, verification tools and shared inputs](tooling-tests.md) |
 
@@ -48,7 +48,7 @@ To inspect a removed test without restoring a legacy suite, use `git show pre-te
 
 ## Reviewed selections
 
-[The current selection](../../verification/cases.json) lists native case names and recipe directories. Each pytest module has a case count and SHA-256 of its sorted full node IDs, including parameters, joined with a newline and no trailing newline (UTF-8). Default and shipped selections are disjoint. Retain the individual IDs and outcomes in each run. Review the changed IDs before updating the corresponding entries. Never refresh expectations automatically after a failure.
+[The current selection](../../verification/cases.json) lists C++ test case names and recipe directories. Each pytest module has a case count and SHA-256 of its sorted full node IDs, including parameters, joined with a newline and no trailing newline (UTF-8). Default and shipped selections are disjoint. Retain the individual IDs and outcomes in each run. Review the changed IDs before updating the corresponding entries. Never refresh expectations automatically after a failure.
 
 ## Verify a checkout
 
@@ -65,9 +65,9 @@ cmake --install build/cpp --prefix "$PWD/src/python"
 python tools/verify.py
 ```
 
-Run the same verification command after every completed change. After modifying native sources, rebuild and reinstall first. A fresh verification rebuilds the native target, compares its digest to the extension loaded by pytest, runs a separate sanitizer configuration and checks CTest plus individual doctest results. Doctest 2.4.11 is fetched by CMake. The [native policy workflow](../cpp-build.md#c-policy) applies when policy inputs change. After a refactor run `python tools/run_duplication.py` on the affected files and review the findings.
+Run the same verification command after every completed change. After modifying C++ sources, rebuild and reinstall first. A fresh verification rebuilds the Python extension, compares its digest to the extension loaded by pytest, runs a separate sanitizer configuration and checks CTest plus individual doctest results. Doctest 2.4.11 is fetched by CMake. The [C++ policy workflow](../cpp-build.md#c-policy) applies when policy inputs change. After a refactor run `python tools/run_duplication.py` on the affected files and review the findings.
 
-Each invocation prints a new directory under `build/verification`. Read the stage logs, both pytest reports including assertion failures in the logs, native XML, observed selections and decision together. Check the command's exit status and the current decision. An interrupted run or missing decision provides no approval. The verdict covers regressions only. Track unresolved requirements in the owning issue.
+Each invocation prints a new directory under `build/verification`. Read the stage logs, both pytest reports including assertion failures in the logs, the C++ test results in XML, observed selections and decision together. Check the command's exit status and the current decision. An interrupted run or missing decision provides no approval. The verdict covers regressions only. Track unresolved requirements in the owning issue.
 
 For a deliberate inventory change compare the full IDs against the previous run, explain the change in the issue and update only the affected entries in `verification/cases.json` from `observed.json`. Review and rerun. Never replace the manifest with an unreviewed discovery result. The last two pytest selections must partition the same suite. All phases must pass exactly once.
 

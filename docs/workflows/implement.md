@@ -23,7 +23,7 @@ Run the relevant checks from the repository root with the environment from the [
 .venv/bin/python -m cli.recipes
 ```
 
-The first command illustrates a focused test run. Choose a file that exercises the change. Use `tools/run_tests.py -m shipped_configuration` for shipped machine, tool, and preset checks. For native changes, see the [native tests](../cpp-build.md#6-tests) and [tooling gates](../cpp-build.md#tooling-gates). Use `tools/run_duplication.py` for duplication checks after refactors. The [pre-commit configuration](../../.pre-commit-config.yaml) applies mypy, native static checks for matching files, and the recipe gate.
+The first command illustrates a focused test run. Choose a file that exercises the change. Use `tools/run_tests.py -m shipped_configuration` for shipped machine, tool, and preset checks. For changes to the C++ CAM engine, see the [C++ unit tests](../cpp-build.md#6-tests) and [tooling gates](../cpp-build.md#tooling-gates). Use `tools/run_duplication.py` for duplication checks after refactors. The [pre-commit configuration](../../.pre-commit-config.yaml) applies mypy, C++ static checks for matching files, and the recipe gate.
 
 Verify any changed C++ policy projection with `polc project check --root .`.
 

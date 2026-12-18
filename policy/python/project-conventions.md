@@ -119,7 +119,7 @@ Two pipelines apply margin and y-flip at different points. Never mix.
 - Renderer receives `ViewportSpec(y_flip=False)` — no second flip
 
 **CAM pipeline** — transforms late, at G-code export (`src/python/cam/post/gcode.py`):
-- `_move_to_dict()` folds margin and optional Y-flip into the native-call dict in a single pass
+- `_move_to_dict()` folds margin and optional Y-flip into the dictionary passed to the C++ G-code emitter in a single pass
 - X: `x + margin_mm`
 - Y: `sheet_height - (y + margin_mm)` when `y_origin="front"`, else `y + margin_mm`
 
@@ -190,4 +190,4 @@ This preserves PL-8 spirit (DepthProfile is semantic, not computed geometry) whi
 
 - Reordering fields on `RemovalIntent`, `Constraints`, or `Feature` can change positional constructor calls. Review call sites if changing field order.
 - `Domain` splitting methods repeat some child-domain construction. Any shared implementation must preserve each child's geometry and local coordinate frame.
-- Native move conversion repeats dictionary lookups, and `check_overlap()` compares pairs of intents. Measure each stage on representative jobs before changing it. See [Diagnose and measure](../../docs/workflows/diagnose-and-measure.md).
+- Converting moves from the C++ toolpath planner to Python objects requires repeated dictionary lookups, and `check_overlap()` compares pairs of intents. Measure each stage on representative jobs before changing it. See [Diagnose and measure](../../docs/workflows/diagnose-and-measure.md).

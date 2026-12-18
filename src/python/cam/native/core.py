@@ -59,8 +59,8 @@ def is_native_available() -> bool:
 def _require_native() -> None:
     if _native is None:
         raise RuntimeError(
-            "cam.native._native is not available. Build the native CAM core with a "
-            "modern C++ toolchain (see docs/cpp-build.md) before using it."
+            "cam.native._native is not available. Build and install the Python extension "
+            "for the C++ CAM engine (see docs/cpp-build.md)."
         )
 
 

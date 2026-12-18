@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Configure, build, and run the native (C++) unit tests via CTest.
+"""Configure, build, and run the C++ CAM engine unit tests via CTest.
 
 Exists so agent invocations stay within the allowed `Bash(python:*)` prefix
 without needing per-flag permission prompts, mirroring tools/run_tests.py.
 
-The native extension is built manually (not via pip); this wrapper drives the
-CMake project in src/cpp, building both the pybind module and the test
-target so every translation unit is compiled under -Werror, then runs CTest.
+CMake builds the Python extension and C++ test executable from src/cpp
+with -Werror enabled. This wrapper runs the resulting tests with CTest.
 
 Examples:
     python tools/run_native_tests.py
@@ -44,7 +43,7 @@ def run(cmd: list[str]) -> int:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="run_native_tests.py",
-        description="Build and run the native C++ unit tests via CTest.",
+        description="Build and run the C++ CAM engine unit tests via CTest.",
     )
     parser.add_argument("--build-dir", help="CMake build directory.")
     parser.add_argument("--sanitize", action="store_true", help="Build and run under ASan + UBSan.")

@@ -4,7 +4,7 @@
 
 Most CAM systems begin with a drawing and a series of toolpath decisions made in a GUI. `mill_ui` begins with a description of what you want to build.
 
-The compiler turns declarative panel layouts into validated G-code and blueprints. [Python](src/python/cam/native/core.py) passes geometry and tool settings through [pybind11](src/cpp/bindings/py/cam_native_pybind.cpp) to the [C++20 toolpath planner](src/cpp/algo/plan_2d.cpp).
+The compiler turns declarative panel layouts into validated G-code and blueprints. Python coordinates machining operations and generates the blueprints. The [C++ CAM engine](docs/cpp-build.md) performs geometry calculations, plans toolpaths and generates G-code.
 
 For a small example, compare the [box recipe](recipes/assemblies/finger_jointed_box/finger_jointed_box.pml.yml) with its [five-panel blueprint](recipes/assemblies/finger_jointed_box/output/finger_jointed_box.svg). The `.nc` files in the [output directory](recipes/assemblies/finger_jointed_box/output/) are generated G-code.
 
@@ -234,7 +234,7 @@ mill_ui/
 ├── docs/               # Contracts, invariants, and workflows
 ├── src/
 │   ├── python/         # CLI, layout compiler, CAM planning, and validation
-│   └── cpp/            # Native algorithms, pybind11 bindings, and C++ tests
+│   └── cpp/            # C++ CAM engine, pybind11 bindings and C++ tests
 ├── tests/              # Python tests and fixtures
 ├── recipes/            # Authored examples and generated artifacts
 ├── machines/           # Machine profiles and tool libraries
@@ -258,17 +258,19 @@ The [recipe output contract](docs/contracts/recipe_outputs.md) covers regenerati
 
 ## Tests
 
-Follow the [Linux verification setup](docs/workflows/testing.md#verify-a-checkout) for development. It installs the constrained development dependencies and builds the native extension. From the root of the activated checkout run the same command as GitHub Actions.
+Follow the [Linux verification setup](docs/workflows/testing.md#verify-a-checkout) for development. It installs the constrained development dependencies and builds the Python extension for the C++ CAM engine. From the root of the activated checkout run the same command as GitHub Actions.
 
 ```bash
 python tools/verify.py
 ```
 
-Inspect the new decision under `build/verification/`. The command checks the default and shipped selections separately, native tests, recipes and the required static and sanitizer checks. Use [focused commands](docs/workflows/implement.md#verify-a-change) during diagnosis. Keep the [area plans and reviewed case selections](docs/workflows/testing.md) current when changing behavior.
+Inspect the new decision under `build/verification/`. The command runs the default and shipped Python test selections separately. It also runs C++ tests, recipe checks, static analysis and sanitizers. Use [focused commands](docs/workflows/implement.md#verify-a-change) during diagnosis. Keep the [area plans and reviewed case selections](docs/workflows/testing.md) current when changing behavior.
 
-## Building the Native Backend
+## Building the C++ CAM engine
 
-`cli.mill` uses the native backend for profile, pocket, drill, and bore toolpaths and G-code output. Rebuild it after changing `src/cpp/`. The [native build guide](docs/cpp-build.md#3-how-to-build) covers installation, tests, and sanitizer builds.
+[Python](src/python/cam/native/core.py) passes geometry and tool settings through [pybind11](src/cpp/bindings/py/cam_native_pybind.cpp) to the [C++ toolpath planner](src/cpp/algo/plan_2d.cpp) for profiling, pocketing, drilling and boring. The [G-code emitter](src/cpp/algo/post_gcode.cpp) converts the planned moves into machine instructions.
+
+Rebuild the Python extension after changing `src/cpp/`. The [C++ build guide](docs/cpp-build.md#3-how-to-build) covers installation, tests, and sanitizer builds.
 
 ## Further Reading
 

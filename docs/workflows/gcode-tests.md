@@ -1,6 +1,6 @@
 # G-code test plan
 
-Use the [G-code invariants](../invariants/gcode.md), [native plan](native-tests.md) and [planning plan](planning-tests.md). All observations are simulated.
+Use the [G-code invariants](../invariants/gcode.md), [C++ CAM engine tests](native-tests.md) and [planner tests](planning-tests.md). All observations are simulated.
 
 | Requirement | Observation and owner |
 | --- | --- |

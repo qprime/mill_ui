@@ -4,7 +4,7 @@
 
 - Read the [Python coding convention](standard.md) for the affected constructs and the [Mill UI conventions](project-conventions.md) for layer boundaries, dispatch, and deterministic geometry.
 - Use the [error message convention](error-conventions.md) and [system invariants](../../docs/invariants/README.md) at affected validation boundaries.
-- For a change that crosses into C++, read the [native contract](../../docs/contracts/native-boundary.md) and the [C++ generation guide](../generation/index.md).
+- For a change that crosses into C++, read the [Python interface to the C++ CAM engine](../../docs/contracts/native-boundary.md) and the [C++ generation guide](../generation/index.md).
 
 ## Review
 

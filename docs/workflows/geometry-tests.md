@@ -1,6 +1,6 @@
 # Geometry test plan
 
-Use [the coverage workflow](testing.md) when an input to this area changes. The contracts are [domains](../invariants/domains.md), [bounds](../invariants/bounds_geometry.md), [coordinates](../invariants/coordinates.md) and the [native boundary](../contracts/native-boundary.md). Inputs and results use millimeters, areas use square millimeters and domain rotations use radians.
+Use [the coverage workflow](testing.md) when an input to this area changes. The contracts are [domains](../invariants/domains.md), [bounds](../invariants/bounds_geometry.md), [coordinates](../invariants/coordinates.md) and the [Python interface to the C++ CAM engine](../contracts/native-boundary.md). Inputs and results use millimeters, areas use square millimeters and domain rotations use radians.
 
 ## Obligations and ownership
 
@@ -15,7 +15,7 @@ The table groups the 95 function definitions in this area by the assertions that
 | core.input | Shape dispatch through the bounds checks and [depth modes](../../tests/unit/core/test_depth_spec.py) cover core/constants.py (8). Check depth at the [intent adapter](../../tests/integration/intent/test_depth_transfer.py) separately. |
 | core.work | The geometry tests cover rounding, margin, X and reflected Y through WorkCoordinates (5). [Margin integration](../../tests/integration/gcode/test_margin_transform.py) protects the application of these values to actual output. |
 | cam.outlines | [Primitive tests](../../tests/unit/cam/test_primitives.py) cover cam/primitives.py (5), shape.py (1), types.py (5) and transforms.py (1) through vectors, translated shapes, winding and closure, mixed radii and computed extents. |
-| integration.pocket | [Planner handoff](../../tests/integration/layout_to_native/test_planner.py) observes inputs on the real call and resulting compensated corners independently. Reject a short coordinate pair at the binding. Native tests and simulated jobs retain separate responsibility for algorithm and output correctness. |
+| integration.pocket | [Planner handoff](../../tests/integration/layout_to_native/test_planner.py) observes inputs on the real call and resulting compensated corners independently. Reject a short coordinate pair at the binding. C++ tests and simulated jobs retain separate responsibility for algorithm and output correctness. |
 
 ## Decisions
 

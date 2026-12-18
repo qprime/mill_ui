@@ -210,7 +210,7 @@ profile operation; ramp entries follow boundary segments without corner shortcut
 Shared open paths enter once and alternate traversal direction at successive
 depths. Between layers the cutter feeds down at its current endpoint by at most
 one stepdown, then covers every path segment once at the new depth. Only the
-final layer retracts. This is an explicit native option enabled by the shared
+final layer retracts. This is an option in the C++ toolpath planner enabled by the shared
 profile planner; ordinary open paths retain their existing entry/retract cycles,
 and closed contours retain their existing ramp behavior. Separate shared paths
 remain separate, with unchanged ordering, contributor IDs and holding exclusions.

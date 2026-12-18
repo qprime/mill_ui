@@ -21,8 +21,8 @@ from a clean checkout before sharing. This runs the [collector](collect.sh)
 using python-uv reporting for src/python with the existing CPython 3.12 .venv
 and cpp-cmake for src/cpp with GCC, C++20, pybind11, CTest and doctest.
 Keep the [existing wrappers](../docs/workflows/implement.md#verify-a-change),
-Clang 18, policy environment and native dependencies. The native wrapper builds
-the extension and CMake installs it under ignored src/python/cam/native.
+Clang 18, policy environment and C++ dependencies. The build wrapper compiles
+the C++ CAM engine and its Python bindings and CMake installs it under ignored src/python/cam/native.
 Use the optional sheet music recipe pins in build/tools/optional and the
 py-spy 0.4.4 executable at build/tools/py-spy. Version 0.4.1 intermittently
 failed to detach during shutdown on this host. Keep sampler exit checks
@@ -31,6 +31,6 @@ then `install -m 0755 build/tools/sampler/bin/py-spy build/tools/py-spy`. Instal
 svgelements and tinycss2 pins there using pip --target. Keep the existing
 coverage settings and run the default and shipped selections separately.
 
-Inspect the native suite, sanitizers, policy, static checks, recipe outputs,
+Inspect the C++ test suite, sanitizers, policy, static checks, recipe outputs,
 both pytest suites, CLI startup, two door recipes and parallel batches. Profiling
 runs in an isolated source archive. No controller access or motion is involved.

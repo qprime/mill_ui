@@ -35,7 +35,7 @@ What mill_ui does today:
 - Nine machining feature types: profile (with tabs), pocket, surface facing, hole, engrave, bevel, chamfer, roundover, wave
 - SVG and PDF blueprint export with dimensions
 - Machine configuration (endmill library, feed rates, per-machine profiles)
-- Native C++ planning and G-code generation. [Native boundary](docs/contracts/native-boundary.md)
+- [C++ CAM engine](docs/cpp-build.md) for geometry calculations, toolpath planning and G-code generation. [Python bindings](docs/contracts/native-boundary.md)
 
 What it deliberately doesn't do:
 

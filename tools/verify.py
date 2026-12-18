@@ -1,4 +1,4 @@
-"""Verify the current Mill UI tree. Run from the repository root after the native install."""
+"""Verify Mill UI from the repository root after installing the C++ CAM engine's Python extension."""
 
 from __future__ import annotations
 
@@ -67,17 +67,17 @@ def native_ids(report: Path) -> list[str]:
     for case in tree.findall(".//TestCase"):
         result = case.find("OverallResultsAsserts")
         if result is None or result.get("test_case_success") != "true" or case.get("skipped") == "true":
-            raise ValueError(f"Unverified native case {case.get('name')}")
+            raise ValueError(f"Unverified C++ test case {case.get('name')}")
         names.append("native_tests::" + case.attrib["name"])
     if not names or len(set(names)) != len(names):
-        raise ValueError("Native cases absent or duplicated")
+        raise ValueError("C++ test cases absent or duplicated")
     return sorted(names)
 
 
 def check_extension(report: dict[str, Any], binary: Path) -> None:
     installed = ROOT / "src/python/cam/native" / binary.name
     if report["extension"] != str(installed) or report["extension_sha256"] != digest(binary):
-        raise ValueError("Wrong or stale native extension. Reinstall build/cpp as described in README.md.")
+        raise ValueError("Wrong or stale C++ CAM engine extension. Reinstall build/cpp as described in README.md.")
 
 
 def compare(expected: dict[str, Any], observed: dict[str, Any]) -> None:

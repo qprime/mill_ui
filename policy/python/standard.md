@@ -595,7 +595,7 @@ The boundary between languages is where each language's conventions disagree mos
 | Rule | Mechanism |
 |------|-----------|
 | Names cross unchanged | `parse_layout` in Python pairs with `parse_layout` in C++. No `parseLayout`, no `_parse_layout_impl` shim. |
-| Validate at each boundary | Python validates the machining context before calling native operations. The pybind11 binding checks the input representation and required numeric arguments before passing values to the native algorithms. See the [native boundary contract](../../docs/contracts/native-boundary.md). |
+| Validate at each boundary | Python validates the machining context before calling the C++ CAM engine. The pybind11 binding checks the input representation and required numeric arguments before passing values to the C++ algorithms. See the [Python interface contract](../../docs/contracts/native-boundary.md). |
 | Errors translate exactly once | C++ exception → Python exception at the pybind11 layer. Python does not wrap pybind11-translated exceptions; original type and message preserved. |
 | Absence maps to absence | `Optional[T]` ↔ `std::optional<T>`; `None` ↔ `std::nullopt`. NaN does not appear. Empty collections do not signal failure (use `Optional` or raise). |
 | Units survive the trip | Conversion happens at the *outer* boundary (user input, file parsing). Never at the FFI seam — converting at the FFI is a category error. |

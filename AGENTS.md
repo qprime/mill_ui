@@ -9,9 +9,11 @@
 
 - For Python, follow the [Python policy](policy/python/index.md) for implementation and review.
 - For C++, read the [generation index](policy/generation/index.md) before implementing a change and the [review index](policy/review/index.md) when reviewing it. Update C++ policy inputs under `.polc/` and follow the [policy maintenance workflow](docs/cpp-build.md#c-policy).
-- Apply both policies and the [native boundary contract](docs/contracts/native-boundary.md) when a change crosses between Python and C++.
+- Apply both policies and the [Python and C++ interface contract](docs/contracts/native-boundary.md) when a change crosses between Python and C++.
 
 ## Implementation
+
+Use **C++ CAM engine** for the geometry, toolpath planning and G-code components together. Use **C++ toolpath planner** for the code that computes cutting paths and **Python extension** for the compiled module that exposes the engine to Python. Preserve literal names such as `cam.native._native` in commands and code references.
 
 - Keep machining features expressible in [PML](docs/contracts/pml_syntax.md). Author layouts and nesting jobs through their [normal project workflows](docs/tasks.md#author-and-review-a-job).
 - Preserve the `LayoutAST → RemovalIntent → Planner` boundary. Keep machining intent in the semantic layer and computed toolpath geometry in the planner.

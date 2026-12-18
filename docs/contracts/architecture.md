@@ -26,7 +26,7 @@ flowchart LR
 | PML keys, defaults, or round-tripping | [Authored input](#authored-input) |
 | Part geometry, assemblies, nesting, or cutter-aware packing | [Layout and machining context](#layout-and-machining-context) |
 | Feature meaning, bounds, depth, or overlaps | [Removal intent and validation](#removal-intent-and-validation) |
-| Tool selection, pass ordering, cut motion, or pen strokes | [Planning and native code](#planning-and-native-code) |
+| Tool selection, pass ordering, cut motion, or pen strokes | [Planning and the C++ CAM engine](#planning-and-the-c-cam-engine) |
 | G-code, SVG, reports, or the review handoff | [Artifacts and execution handoff](#artifacts-and-execution-handoff) |
 | Recipe discovery, reproducibility, or output verification | [Recipe output contract](recipe_outputs.md) |
 
@@ -59,9 +59,9 @@ For [catalog orders](nest_syntax.md#catalog-products), [`cli.nest`](../../src/py
 
 `ast_to_removal_intents` converts resolved features into semantic machining regions and constraints. `run_pipeline` checks them before planning, including overlap and cross-face web. A cross-face web breach blocks both setups before planning. Machine and toolpath checks cover later boundaries that require an actual setup or planned motion. Preserve feature and part identity across these handoffs. [AST adapter](../../src/python/adapters/ast_to_removal.py) · [Pipeline](../../src/python/cam/pipeline.py) · [Removal checks](../../src/python/validation/removal_checks.py) · [Validation invariants](../invariants/validation.md)
 
-## Planning and native code
+## Planning and the C++ CAM engine
 
-`removal_intents_to_hints` adapts semantic intent for planning. `plan_passes` dispatches operations and accumulates moves. Native C++ provides selected geometry and planning algorithms and the G-code emitter through the Python facade. Pen mode uses `compile_plot` and `plan_pen` to select and validate strokes before producing a shared plan for motion and preview. [Planner adapter](../../src/python/adapters/removal_to_planner.py) · [Planner](../../src/python/cam/planner/passes/__init__.py) · [Native boundary](native-boundary.md) · [Pen compiler](../../src/python/cam/plot.py) · [Planner invariants](../invariants/planner.md)
+`removal_intents_to_hints` adapts semantic intent for planning. `plan_passes` dispatches operations and accumulates moves. The C++ CAM engine provides geometry calculations, the C++ toolpath planner and the G-code emitter. Python calls these functions through the pybind11 bindings. Pen mode uses `compile_plot` and `plan_pen` to select and validate strokes before producing a shared plan for motion and preview. [Planner adapter](../../src/python/adapters/removal_to_planner.py) · [Planner](../../src/python/cam/planner/passes/__init__.py) · [Python interface to the C++ CAM engine](native-boundary.md) · [Pen compiler](../../src/python/cam/plot.py) · [Planner invariants](../invariants/planner.md)
 
 ## Artifacts and execution handoff
 

@@ -1,5 +1,8 @@
 name: Verify Mill UI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 
@@ -14,10 +17,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Select verification
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mode=$(python -B .github/check_docs.py --scope "$BASE")
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Verification mode: $mode" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$mode" == docs ]]; then
+            git diff --check "$BASE" HEAD
+          fi
+      - name: Check Markdown and local links
+        run: |
+          python -m pip install --target "$RUNNER_TEMP/docs" markdown-it-py==3.0.0
+          PYTHONPATH="$RUNNER_TEMP/docs" python -B .github/check_docs.py
       - name: Install build and verification dependencies
+        if: steps.scope.outputs.mode != 'docs'
         run: |
           sudo apt-get update
           sudo apt-get install -y clang-format-18 clang-tidy-18 g++-14 libcairo2
@@ -25,9 +45,11 @@ jobs:
           cmake -S src/cpp -B build/cpp -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
           cmake --build build/cpp
           cmake --install build/cpp --prefix "$PWD/src/python"
-      - run: python tools/verify.py
+      - name: Run full verification
+        if: steps.scope.outputs.mode != 'docs'
+        run: python tools/verify.py
       - name: Show failure details
-        if: failure()
+        if: failure() && steps.scope.outputs.mode == 'full'
         run: |
           for log in build/verification/*/*.log; do
             echo "$log"

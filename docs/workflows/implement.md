@@ -8,6 +8,21 @@
 
 ## Verify a change
 
+Use the [repository rules](../../AGENTS.md#required-verification) to select the checks. The [GitHub workflow](../../.github/workflows/verify.yml) compares the entire push or pull request. It runs full verification when the comparison is unavailable. Use **Actions → Verify Mill UI → Run workflow** to request a full run manually.
+
+### Documentation checks
+
+For documentation-only edits, use a Python environment with `markdown-it-py==3.0.0`. Run these commands from the repository root.
+
+```sh
+git diff --check HEAD
+python -B .github/check_docs.py
+```
+
+The checker verifies headings, fenced code blocks, local files and links to sections in the checked guides. Review edited commands, paths and agent instructions yourself. External URLs are outside this check. For a committed change, use `git diff --check BASE HEAD` with the revision before the change in place of `BASE`.
+
+### Full verification
+
 Run the [complete verification command](testing.md#verify-a-checkout) for final acceptance. Use individual wrappers below for focused diagnosis.
 
 Use the [coverage review workflow](testing.md) to plan observations and reconcile added, moved and retired cases.
@@ -27,4 +42,4 @@ The first command illustrates a focused test run. Choose a file that exercises t
 
 Verify any changed C++ policy projection with `polc project check --root .`.
 
-For documentation changes, check links and verify the command examples and their paths. Run `git diff --check` on the final patch.
+Run `git diff --check` on the final patch.

@@ -1,6 +1,6 @@
 # Reviewing test coverage
 
-Use this workflow for every change. Keep the [testing invariants](../invariants/testing.md) in force.
+Use this workflow for changes that require [full verification](../../AGENTS.md#required-verification). For documentation alone, follow the [documentation checks](implement.md#documentation-checks). Keep the [testing invariants](../invariants/testing.md) in force.
 
 ## Plan before reading the tests
 
@@ -42,7 +42,7 @@ The owner of the observed behavior reviews each existing test and any associated
 
 ## Complete the change
 
-Run the [full verification workflow](implement.md#verify-a-change) after every completed change. Compare complete selections, attempts, errors, skips and results against reviewed expectations. Compare coverage only across matching builds and source scopes. A successful regression run leaves any unassessed behavior open. Report the commit, observations gained or retired, outstanding decisions and verification evidence in the issue.
+For changes requiring full verification, follow the [implementation workflow](implement.md#full-verification). Compare complete selections, attempts, errors, skips and results against reviewed expectations. Compare coverage only across matching builds and source scopes. A successful regression run leaves any unassessed behavior open. Report the commit, observations gained or retired, outstanding decisions and verification evidence in the issue.
 
 To inspect a removed test without restoring a legacy suite, use `git show pre-test-migration-d902a264:tests/test_domain.py`. For an immediate rollback, revert the relevant commits in reverse order and verify again.
 
@@ -65,7 +65,7 @@ cmake --install build/cpp --prefix "$PWD/src/python"
 python tools/verify.py
 ```
 
-Run the same verification command after every completed change. After modifying C++ sources, rebuild and reinstall first. A fresh verification rebuilds the Python extension, compares its digest to the extension loaded by pytest, runs a separate sanitizer configuration and checks CTest plus individual doctest results. Doctest 2.4.11 is fetched by CMake. The [C++ policy workflow](../cpp-build.md#c-policy) applies when policy inputs change. After a refactor run `python tools/run_duplication.py` on the affected files and review the findings.
+After modifying C++ sources, rebuild and reinstall the extension before running the verifier. A fresh verification rebuilds the Python extension, compares its digest to the extension loaded by pytest, runs a separate sanitizer configuration and checks CTest plus individual doctest results. Doctest 2.4.11 is fetched by CMake. The [C++ policy workflow](../cpp-build.md#c-policy) applies when policy inputs change. After a refactor run `python tools/run_duplication.py` on the affected files and review the findings.
 
 Each invocation prints a new directory under `build/verification`. Read the stage logs, both pytest reports including assertion failures in the logs, the C++ test results in XML, observed selections and decision together. Check the command's exit status and the current decision. An interrupted run or missing decision provides no approval. The verdict covers regressions only. Track unresolved requirements in the owning issue.
 

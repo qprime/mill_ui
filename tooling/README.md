@@ -1,6 +1,6 @@
 # Project verification
 
-The [pin](pin.json) locks the Tooling Profiles revision and contents. The project
+The [pin](pin.json) locks the Analysis Profiles revision and contents. The project
 owns the [plan](default.json) and local evidence. Run from the project root.
 Read the command exit status and `build/tooling/default.latest`, which names the
 directory inside `build/tooling/` containing `iteration.json`, `collection.log`,
@@ -10,14 +10,15 @@ printed directory and revision. Keep curated runs separately and prune unused
 directories. No viewer or network service is needed for local verification.
 
 To restore a missing profile cache, use Python 3.11+ and run
-`python3 -B tooling/verify.py --install-from /path/to/Tooling-Profiles`
-with [qprime/tooling-profiles](https://github.com/qprime/tooling-profiles)
+`python3 -B tooling/verify.py --install-from /path/to/analysis-profiles`
+with [qprime/analysis-profiles](https://github.com/qprime/analysis-profiles)
 checked out at the pinned SHA. Verification requires jsonschema 4.
 
 ## Skytech · Ubuntu Linux x86-64
 
-Run `python3 -B tooling/verify.py` after focused checks and the local commit
-from a clean checkout before sharing. This runs the [collector](collect.sh)
+For changes requiring [full verification](../AGENTS.md#required-verification), run
+`python3 -B tooling/verify.py` from a clean checkout after the local commit.
+Documentation-only changes skip project analysis. The full command runs the [collector](collect.sh)
 using python-uv reporting for src/python with the existing CPython 3.12 .venv
 and cpp-cmake for src/cpp with GCC, C++20, pybind11, CTest and doctest.
 Keep the [existing wrappers](../docs/workflows/implement.md#verify-a-change),

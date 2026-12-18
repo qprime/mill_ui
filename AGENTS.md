@@ -19,7 +19,7 @@ Use **C++ CAM engine** for the geometry, toolpath planning and G-code components
 - Preserve the `LayoutAST → RemovalIntent → Planner` boundary. Keep machining intent in the semantic layer and computed toolpath geometry in the planner.
 - Make the smallest complete change through the normal entry points. Update the owning specification or invariant when behavior changes. Review and commit regenerated recipe artifacts with any change that affects them. [Recipe output rules](docs/contracts/recipe_outputs.md#the-rule)
 - Update the architecture map in the same change when code ownership or a handoff changes. Follow the [test plan](docs/workflows/testing.md) before changing tests. Update affected observations, ownership and reviewed case IDs with the change. Retire duplicate checks and unused fixtures in the same commit.
-- After every completed change run `python tools/verify.py` from the root using the [Linux setup](docs/workflows/testing.md#verify-a-checkout). Inspect the fresh decision and compare CI for the pushed commit. Record missing evidence and failures in the issue.
+- Choose the [verification level](#required-verification) from the complete change, including renamed and deleted files.
 - Use local compilation, artifact checks, and simulation for verification. Physical machine motion requires explicit operator authorization.
 
 ## Development workflows
@@ -33,9 +33,8 @@ Use **C++ CAM engine** for the geometry, toolpath planning and G-code components
 
 ## Required verification
 
-Follow [project verification](tooling/README.md) on every development iteration,
-including a full verification request. Run all configured applicable checks before
-reporting completion. Preserve existing checks. Report missing evidence, errors and
-the exact iteration path. Verify fixes with a fresh run. A measurement alone does
-not justify optimization. Require a demonstrated need and repeatable improvement
-on representative inputs with correctness checks intact.
+**Documentation only.** Use the [documentation checks](docs/workflows/implement.md#documentation-checks) when every changed file is Markdown under `docs/` or one of `README.md`, `ABOUT.md`, `AGENTS.md`, `machines/README.md` and `tooling/README.md`. Review changed instructions and command examples for accuracy. Skip the build, regression suite and project analysis for these changes.
+
+**Full verification.** Use the [Linux setup](docs/workflows/testing.md#verify-a-checkout) and run `python tools/verify.py` and the [project analysis](tooling/README.md) for all other changes, mixed changes, uncertain scope or an explicit request for full verification. This includes code, dependencies, workflows, tests, machine settings and all files under `.polc/`, `policy/` and `recipes/`, including Markdown.
+
+Report which checks ran. For full verification, compare the fresh decision with CI for the same revision. Record failures, missing evidence and the iteration path. Verify fixes with a fresh run. Require a demonstrated need and repeatable improvement on representative inputs before optimizing.

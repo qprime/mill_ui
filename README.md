@@ -258,7 +258,7 @@ The [recipe output contract](docs/contracts/recipe_outputs.md) covers regenerati
 
 ## Tests
 
-Follow the [Linux verification setup](docs/workflows/testing.md#verify-a-checkout) for development. It installs the constrained development dependencies and builds the Python extension for the C++ CAM engine. From the root of the activated checkout run the same command as GitHub Actions.
+For documentation-only changes, follow the [documentation checks](docs/workflows/implement.md#documentation-checks). For changes that require [full verification](AGENTS.md#required-verification), follow the [Linux setup](docs/workflows/testing.md#verify-a-checkout). It installs the constrained development dependencies and builds the Python extension for the C++ CAM engine. From the root of the activated checkout run the same command as GitHub Actions.
 
 ```bash
 python tools/verify.py

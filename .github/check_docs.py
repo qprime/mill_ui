@@ -22,17 +22,21 @@ def docs_only(base):
         return False
     other = [":(exclude)" + pattern for pattern in PATHS]
     diff = ["git", "diff", "--quiet", "--no-renames", base, "HEAD", "--"]
-    return (subprocess.run([*diff, "."]).returncode == 1
-            and subprocess.run([*diff, ".", *other]).returncode == 0)
+    changed = subprocess.run([*diff, "."]).returncode
+    return changed == 1 and subprocess.run([*diff, ".", *other]).returncode == 0
+
+
+def markdown_parser():
+    from markdown_it import MarkdownIt
+
+    return MarkdownIt().enable("table")
 
 
 if sys.argv[1:2] == ["--scope"]:
     print("docs" if docs_only(sys.argv[2]) else "full")
     sys.exit(0)
 
-from markdown_it import MarkdownIt
-
-markdown = MarkdownIt().enable("table")
+markdown = markdown_parser()
 files = subprocess.check_output(["git", "ls-files", "-z", "--", *PATHS]).decode().split("\0")
 headings = {}
 links = []
